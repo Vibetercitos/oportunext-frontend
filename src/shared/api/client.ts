@@ -24,7 +24,7 @@ export function configureApi(sessionHooks: ApiSessionHooks): void {
 }
 
 export interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
   /**
    * false for the public /auth endpoints: no access token is sent and a 401
