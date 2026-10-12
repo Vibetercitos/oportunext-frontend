@@ -27,10 +27,10 @@ Se ejecuta en cada push a `main`. Despliega a **Railway** (mismo proyecto que el
 
 ## Variables y secretos necesarios
 
-**Secreto de GitHub** (*Settings → Environments → production* del repo): solo **`RAILWAY_TOKEN`** — un token de proyecto generado desde el dashboard de Railway (*Project Settings → Tokens*), con acceso al proyecto `oportunext-backend`.
+**Secreto de GitHub** (*Settings → Environments → development* del repo): solo **`RAILWAY_TOKEN`** — un token de proyecto generado desde el dashboard de Railway (*Project Settings → Tokens*), con acceso al proyecto `oportunext-backend`.
 
 `VITE_API_URL` **no** es un secreto de GitHub — es una variable del servicio `frontend` en Railway (ver arriba), administrada con `railway variable set VITE_API_URL=... --service frontend` o desde el dashboard.
 
 ## Ambientes
 
-Por ahora, un solo entorno (`production` en Railway, usado como entorno de desarrollo del equipo — ver `CLAUDE.md`). Si el proyecto necesita un ambiente de preview por PR más adelante, Railway lo soporta creando un environment nuevo por rama.
+Por ahora, un solo entorno (`development` en Railway, usado como entorno de desarrollo del equipo — ver `CLAUDE.md`). Si el proyecto necesita un ambiente de preview por PR más adelante, Railway lo soporta creando un environment nuevo por rama.
