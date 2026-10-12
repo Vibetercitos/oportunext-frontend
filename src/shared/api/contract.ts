@@ -1,6 +1,8 @@
 /**
  * Types of the identity API contract. Source of truth: the "Contrato de la
- * API" table in oportunext-backend (add-identidad-auth/design.md).
+ * API" table in oportunext-backend
+ * (openspec/changes/archive/2026-10-12-add-identidad-auth/design.md); the
+ * behavior is in its main specs `identidad` and `organizaciones`.
  */
 
 export type Role = 'volunteer' | 'manager' | 'admin'

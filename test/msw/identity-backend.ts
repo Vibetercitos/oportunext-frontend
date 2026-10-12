@@ -9,7 +9,8 @@ import { API_URL } from '@/shared/config'
 
 /**
  * In-memory fake of oportunext-backend's identity API, following the
- * "Contrato de la API" table of add-identidad-auth/design.md. Refresh token
+ * "Contrato de la API" table of oportunext-backend's archived change
+ * openspec/changes/archive/2026-10-12-add-identidad-auth/design.md. Refresh token
  * rotation is strict (no 30-second grace), so tests catch any reuse.
  */
 

@@ -15,7 +15,7 @@ Consume la API de [`oportunext-backend`](https://github.com/Vibetercitos/oportun
 - Node 24 (fijado en `.nvmrc` y `engines`; usa `nvm use`), React + Vite + TypeScript.
 - Tailwind CSS v4 para los estilos; los componentes base viven en `shared/ui`.
 - Oxlint para lint y Steiger para las reglas de Feature-Sliced Design.
-- React Router, React Hook Form y Zod (definidos en `add-autenticacion`).
+- React Router, React Hook Form y Zod (decididos en el change archivado `2026-10-12-add-autenticacion`; el comportamiento vigente está en la spec `openspec/specs/autenticacion`).
 - Pruebas de componentes en navegador real: Vitest Browser Mode + Playwright + MSW (ADR-013).
 
 ## Roles y pantallas (MVP 1)
