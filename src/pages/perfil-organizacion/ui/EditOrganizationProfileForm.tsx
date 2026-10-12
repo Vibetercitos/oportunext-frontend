@@ -1,97 +1,169 @@
 import { useState, type FormEvent } from 'react'
-import { describeError } from '@/shared/api'
-import { Button, TextField } from '@/shared/ui'
+import { Avatar, ImageUploadButton, TextField } from '@/shared/ui'
 import { organizationProfileApi } from '../api/organization-profile-api'
 import { categoryOptions, type OrganizationProfile } from '../model/organization-profile'
 
 const empty = (value: string | null | undefined) => value ?? ''
 
+const CATEGORY_CLASSES: Record<string, string> = {
+  educacion: 'bg-cat-educacion-soft text-cat-educacion-text',
+  medio_ambiente: 'bg-cat-ambiente-soft text-cat-ambiente-text',
+  salud: 'bg-cat-salud-soft text-cat-salud-text',
+  cultura: 'bg-cat-cultura-soft text-cat-cultura-text',
+  alimentacion: 'bg-cat-alimentacion-soft text-cat-alimentacion-text',
+}
+
+export const ORGANIZATION_FORM_ID = 'organizacion-form'
+
 export function EditOrganizationProfileForm({
   profile,
   onSaved,
+  onStatusChange,
+  onUploadLogo,
+  logoError,
 }: {
   profile: OrganizationProfile
   onSaved: (profile: OrganizationProfile) => void
+  onStatusChange?: (status: 'idle' | 'saving' | 'saved' | 'error') => void
+  onUploadLogo: (file: File) => void
+  logoError?: string | null
 }) {
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [error, setError] = useState<string | null>(null)
-  const [socialLinks, setSocialLinks] = useState(profile.socialLinks.join('\n'))
+  const [category, setCategory] = useState(profile.category)
+  const [socialLinks, setSocialLinks] = useState(profile.socialLinks.length > 0 ? profile.socialLinks : [''])
+
+  function setStatusAndNotify(next: typeof status) {
+    setStatus(next)
+    onStatusChange?.(next)
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
 
-    setStatus('saving')
+    setStatusAndNotify('saving')
     setError(null)
     try {
       const saved = await organizationProfileApi.save(profile.id, {
         description: String(form.get('description') ?? '') || null,
-        category: String(form.get('category') ?? '') || null,
+        category,
         department: String(form.get('department') ?? '') || null,
         province: String(form.get('province') ?? '') || null,
         district: String(form.get('district') ?? '') || null,
-        socialLinks: socialLinks
-          .split('\n')
-          .map((link) => link.trim())
-          .filter(Boolean),
+        socialLinks: socialLinks.map((link) => link.trim()).filter(Boolean),
       })
       onSaved(saved)
-      setStatus('saved')
-    } catch (caught) {
-      setStatus('error')
-      setError(describeError(caught))
+      setStatusAndNotify('saved')
+    } catch {
+      setStatusAndNotify('error')
+      setError('No pudimos guardar el perfil. Revisa los campos e inténtalo otra vez.')
     }
   }
 
+  function updateLink(index: number, value: string) {
+    setSocialLinks((current) => current.map((link, i) => (i === index ? value : link)))
+  }
+
+  function removeLink(index: number) {
+    setSocialLinks((current) => current.filter((_, i) => i !== index))
+  }
+
   return (
-    <form className="grid gap-5 rounded-xl border border-line bg-surface p-5" onSubmit={save}>
-      <label className="space-y-1 text-sm font-medium text-muted">
-        Descripción
-        <textarea
-          name="description"
-          defaultValue={empty(profile.description)}
-          rows={4}
-          className="focus-ring block w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-ink shadow-sm outline-none focus:border-brand"
-        />
-      </label>
+    <form id={ORGANIZATION_FORM_ID} className="grid gap-5" onSubmit={save}>
+      <section className="rounded-xl border border-line bg-surface p-7">
+        <h2 className="font-display text-xl font-bold">Identidad</h2>
+        <div className="mt-4 flex items-center gap-5">
+          <div className="relative inline-block shrink-0">
+            {profile.logoUrl ? (
+              <img src={profile.logoUrl} alt={profile.name} className="size-16 rounded-full object-cover" />
+            ) : (
+              <Avatar name={profile.name} size="lg" />
+            )}
+            <ImageUploadButton label="Cambiar logo" onSelect={onUploadLogo} className="absolute -bottom-1.5 -right-1.5 size-8" />
+          </div>
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-ink">Nombre de la organización</p>
+            <p className="mt-1 text-lg font-semibold">{profile.name}</p>
+            {logoError && <p role="alert" className="mt-1 text-sm text-danger-text">{logoError}</p>}
+          </div>
+        </div>
+        <label className="mt-5 block space-y-1 text-sm font-semibold text-ink">
+          Descripción
+          <textarea
+            name="description"
+            defaultValue={empty(profile.description)}
+            rows={3}
+            className="focus-ring block w-full resize-none rounded-sm border-[1.5px] border-line bg-surface px-4 py-3 text-[15px] text-ink outline-none focus:border-brand"
+          />
+        </label>
+      </section>
 
-      <label className="space-y-1 text-sm font-medium text-muted">
-        Rubro
-        <select
-          name="category"
-          defaultValue={profile.category ?? ''}
-          className="focus-ring block w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-ink shadow-sm outline-none focus:border-brand"
-        >
-          <option value="">Selecciona una opción</option>
+      <section className="rounded-xl border border-line bg-surface p-7">
+        <h2 className="font-display text-xl font-bold">En qué trabajan</h2>
+        <p className="mt-1 text-sm text-muted">La causa que más publican — ayuda a que te encuentren.</p>
+        <div className="mt-4 flex flex-wrap gap-2">
           {categoryOptions.map((option) => (
-            <option key={option.value} value={option.value}>
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => setCategory((current) => (current === option.value ? null : option.value))}
+              className={`focus-ring inline-flex min-h-9 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition ${
+                category === option.value
+                  ? `border-transparent ${CATEGORY_CLASSES[option.value]}`
+                  : 'border-dashed border-line text-muted hover:bg-paper'
+              }`}
+            >
+              {category === option.value && <span className="size-2 rounded-full bg-current" />}
               {option.label}
-            </option>
+            </button>
           ))}
-        </select>
-      </label>
+        </div>
+      </section>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <TextField label="Departamento" name="department" defaultValue={empty(profile.department)} />
-        <TextField label="Provincia" name="province" defaultValue={empty(profile.province)} />
-        <TextField label="Distrito" name="district" defaultValue={empty(profile.district)} />
-      </div>
+      <section className="rounded-xl border border-line bg-surface p-7">
+        <h2 className="font-display text-xl font-bold">Ubicación</h2>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          <TextField label="Departamento" name="department" defaultValue={empty(profile.department)} />
+          <TextField label="Provincia" name="province" defaultValue={empty(profile.province)} />
+          <TextField label="Distrito" name="district" defaultValue={empty(profile.district)} />
+        </div>
+      </section>
 
-      <label className="space-y-1 text-sm font-medium text-muted">
-        Redes sociales (una por línea)
-        <textarea
-          value={socialLinks}
-          onChange={(event) => setSocialLinks(event.target.value)}
-          rows={3}
-          className="focus-ring block w-full rounded-sm border border-line bg-white px-3 py-2.5 text-sm text-ink shadow-sm outline-none focus:border-brand"
-        />
-      </label>
+      <section className="rounded-xl border border-line bg-surface p-7">
+        <h2 className="font-display text-xl font-bold">Redes y contacto</h2>
+        <div className="mt-4 grid gap-3">
+          {socialLinks.map((link, index) => (
+            <div key={index} className="flex gap-2">
+              <TextField
+                label={`Enlace ${index + 1}`}
+                value={link}
+                onChange={(event) => updateLink(index, event.target.value)}
+                placeholder="https://instagram.com/tuorganizacion"
+                className="min-w-0"
+              />
+              <button
+                type="button"
+                onClick={() => removeLink(index)}
+                aria-label={`Quitar enlace ${index + 1}`}
+                className="focus-ring shrink-0 rounded-sm border-[1.5px] border-line px-3 text-sm font-semibold text-muted transition hover:bg-paper"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => setSocialLinks((current) => [...current, ''])}
+            className="focus-ring justify-self-start rounded-full border-[1.5px] border-dashed border-line px-4 py-2 text-sm font-semibold text-muted transition hover:bg-paper"
+          >
+            + Añadir enlace
+          </button>
+        </div>
+      </section>
 
       {error && <p role="alert" className="text-sm text-danger-text">{error}</p>}
       {status === 'saved' && <p role="status" className="text-sm text-success-text">Perfil guardado</p>}
-      <Button type="submit" loading={status === 'saving'} loadingText="Guardando…" fullWidth={false}>
-        Guardar cambios
-      </Button>
     </form>
   )
 }

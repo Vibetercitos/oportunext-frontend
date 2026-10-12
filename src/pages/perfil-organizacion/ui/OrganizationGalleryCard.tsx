@@ -30,15 +30,14 @@ export function OrganizationGalleryCard({
   }
 
   return (
-    <section className="rounded-xl border border-line bg-surface p-5 shadow-soft">
-      <h2 className="font-display text-2xl font-extrabold">Galería</h2>
-      <p className="mt-1 text-sm text-muted">Fotos del trabajo de la organización.</p>
-      <div className="mt-4 flex flex-wrap gap-3">
+    <section className="rounded-xl border border-line bg-surface p-7">
+      <h2 className="font-display text-xl font-bold">Galería</h2>
+      <div className="mt-4 grid grid-cols-4 gap-3">
         {profile.galleryUrls.map((url) => (
-          <img key={url} src={url} alt="Foto de la galería" className="size-20 rounded-lg object-cover" />
+          <img key={url} src={url} alt="Foto de la galería" className="aspect-square w-full rounded-xl object-cover" />
         ))}
-        <div className="relative flex size-20 items-center justify-center rounded-lg border border-dashed border-line bg-paper">
-          <ImageUploadButton label="Agregar foto a la galería" onSelect={upload} className="size-9" />
+        <div className="relative flex aspect-square w-full items-center justify-center rounded-xl border-[1.5px] border-dashed border-line bg-paper">
+          <ImageUploadButton label="Agregar foto a la galería" onSelect={upload} variant="ghost" className="size-10" />
         </div>
       </div>
       {message && (

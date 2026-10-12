@@ -61,6 +61,18 @@ describe('Mi organización (gestor)', () => {
     expect(backend.currentProfile().logoUrl).toBeTruthy()
   })
 
+  it('Elegir una causa: guarda la categoría seleccionada', async () => {
+    loginAsManager()
+    await renderRoute(<MiOrganizacionPage />, { path: '/manager/organization' })
+    await expect.element(page.getByLabelText('Descripción')).toBeInTheDocument()
+
+    await page.getByRole('button', { name: 'Educación' }).click()
+    await page.getByRole('button', { name: 'Guardar cambios' }).click()
+
+    await expect.element(page.getByRole('status')).toHaveTextContent('Perfil guardado')
+    expect(backend.currentProfile().category).toBe('educacion')
+  })
+
   it('Agregar foto a la galería: la sube y la agrega', async () => {
     loginAsManager()
     await renderRoute(<MiOrganizacionPage />, { path: '/manager/organization' })

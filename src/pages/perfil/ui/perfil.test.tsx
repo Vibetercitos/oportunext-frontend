@@ -69,11 +69,11 @@ describe('Mi perfil', () => {
     await openProfile()
     const pdf = new File(['%PDF-1.4'], 'cv.pdf', { type: 'application/pdf' })
 
-    await expect.element(page.getByRole('heading', { name: 'Sube tu CV' })).toBeVisible()
+    await expect.element(page.getByText('Aún no subes tu CV')).toBeVisible()
     await page.getByLabelText('Subir CV').upload(pdf)
 
     await expect.element(page.getByRole('status')).toHaveTextContent('CV actualizado')
-    await expect.element(page.getByRole('heading', { name: 'CV vigente cargado' })).toBeVisible()
+    await expect.element(page.getByText('CV cargado')).toBeVisible()
     expect(backend.currentProfile().hasCv).toBe(true)
   })
 
@@ -87,7 +87,7 @@ describe('Mi perfil', () => {
     expect(backend.currentProfile().hasCv).toBe(false)
   })
 
-  it('Subir foto de perfil: la sube, la refleja en la foto y en la vista previa', async () => {
+  it('Subir foto de perfil: la sube y la refleja en la vista previa', async () => {
     backend.setProfile({
       firstName: 'Ana',
       lastName: 'Torres',
@@ -109,39 +109,9 @@ describe('Mi perfil', () => {
 
     await page.getByLabelText('Cambiar foto de perfil').upload(photo)
 
-    await expect.element(page.getByText('Perfil completo')).toBeVisible()
+    await expect.element(page.getByText('¡Listo para postular!')).toBeVisible()
     expect(backend.currentProfile().isComplete).toBe(true)
     expect(backend.currentProfile().profilePhotoUrl).toBeTruthy()
-  })
-
-  it('Cambiar banner: lo sube y lo refleja', async () => {
-    await openProfile()
-    const banner = new File(['img'], 'banner.png', { type: 'image/png' })
-
-    await page.getByLabelText('Cambiar banner').upload(banner)
-
-    await expect.element(page.getByRole('img', { name: 'Banner de tu perfil' })).toBeVisible()
-    expect(backend.currentProfile().bannerPhotoUrl).toBeTruthy()
-  })
-
-  it('Agregar foto a la galería: la sube y la agrega', async () => {
-    await openProfile()
-    const photo = new File(['img'], 'foto.png', { type: 'image/png' })
-
-    await page.getByLabelText('Agregar foto a la galería').upload(photo)
-
-    await expect.element(page.getByRole('img', { name: 'Foto de la galería' })).toBeVisible()
-    expect(backend.currentProfile().galleryPhotoUrls).toHaveLength(1)
-  })
-
-  it('Galería: archivo no soportado, lo rechaza antes de subirlo', async () => {
-    await openProfile()
-    const notImage = new File(['hola'], 'foto.txt', { type: 'text/plain' })
-
-    await page.getByLabelText('Agregar foto a la galería').upload(notImage)
-
-    await expect.element(page.getByRole('alert')).toHaveTextContent('La imagen debe ser JPG, PNG o WebP.')
-    expect(backend.currentProfile().galleryPhotoUrls).toHaveLength(0)
   })
 
   it('Perfil incompleto: muestra qué falta', async () => {

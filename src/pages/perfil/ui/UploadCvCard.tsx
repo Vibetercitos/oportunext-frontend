@@ -39,17 +39,23 @@ export function UploadCvCard({
   }
 
   return (
-    <section className="rounded-xl border border-line bg-surface p-5 shadow-soft">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold text-muted">CV</p>
-          <h2 className="font-display text-2xl font-extrabold">
-            {profile.hasCv ? 'CV vigente cargado' : 'Sube tu CV'}
-          </h2>
-          <p className="mt-1 text-sm text-muted">PDF, máximo 5 MB.</p>
+    <section className="rounded-xl border border-line bg-surface p-7">
+      <h2 className="font-display text-xl font-bold">Tu CV</h2>
+      <div className="mt-4 flex items-center gap-4 rounded-xl border-[1.5px] border-dashed border-line bg-paper px-5 py-4">
+        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-deep">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <path d="M14 2v6h6" />
+          </svg>
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-semibold">{profile.hasCv ? 'CV cargado' : 'Aún no subes tu CV'}</p>
+          <p className="text-sm text-muted">
+            {profile.hasCv ? 'PDF · solo lo ven las organizaciones a las que postulas' : 'PDF, máximo 5 MB.'}
+          </p>
         </div>
         <Button
-          variant="outline"
+          variant="secondary"
           fullWidth={false}
           loading={status === 'uploading'}
           loadingText="Subiendo…"
