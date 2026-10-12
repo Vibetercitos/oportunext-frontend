@@ -1,15 +1,15 @@
 import { useState, type FormEvent } from 'react'
+import { Button, Chip, TextField } from '@/shared/ui'
+import { profileApi } from '../api/profile-api'
 import {
   availabilityOptions,
   documentTypes,
   interestOptions,
-  profileApi,
   skillSuggestions,
   type ProfileSkill,
   type SaveProfilePayload,
   type VolunteerProfile,
-} from '@/entities/perfil'
-import { Button, Chip, TextField } from '@/shared/ui'
+} from '../model/profile'
 
 const empty = (value: string | null | undefined) => value ?? ''
 

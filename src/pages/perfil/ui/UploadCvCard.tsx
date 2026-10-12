@@ -1,6 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react'
-import { profileApi, uploadToTarget, type VolunteerProfile } from '@/entities/perfil'
 import { Button } from '@/shared/ui'
+import { profileApi, uploadToTarget } from '../api/profile-api'
+import type { VolunteerProfile } from '../model/profile'
 
 export function UploadCvCard({
   profile,
@@ -57,7 +58,14 @@ export function UploadCvCard({
           {profile.hasCv ? 'Reemplazar' : 'Subir PDF'}
         </Button>
       </div>
-      <input ref={inputRef} className="hidden" type="file" accept="application/pdf" onChange={selectFile} />
+      <input
+        ref={inputRef}
+        className="hidden"
+        type="file"
+        accept="application/pdf"
+        aria-label="Subir CV"
+        onChange={selectFile}
+      />
       {message && (
         <p role={status === 'error' ? 'alert' : 'status'} className={`mt-3 text-sm ${status === 'error' ? 'text-danger-text' : 'text-success-text'}`}>
           {message}

@@ -7,6 +7,7 @@ import {
   type IdentityBackend,
   PASSWORD,
 } from '@test/msw/identity-backend'
+import { createProfileBackend } from '@test/msw/profile-backend'
 import { worker } from '@test/msw/worker'
 import {
   endSession,
@@ -22,7 +23,7 @@ let backend: IdentityBackend
 
 beforeEach(() => {
   backend = createIdentityBackend()
-  worker.use(...backend.handlers)
+  worker.use(...backend.handlers, ...createProfileBackend().handlers)
   configureApi({ getAccessToken, refreshSession, onSessionExpired: endSession })
   endSession()
 })

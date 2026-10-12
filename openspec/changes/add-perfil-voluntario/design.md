@@ -21,12 +21,16 @@ El diseño visual debe respetar `docs/design-system`: pantalla vivaz para volunt
 
 ## Decisions
 
-### Ubicación en FSD
-- `entities/perfil`: tipos, cliente API, mapeo de `missingFields`, componentes de resumen/completitud.
-- `features/editar-perfil`: formulario completo del perfil.
-- `features/subir-cv`: flujo de 2 pasos (pedir URL → subir → confirmar).
-- `features/subir-imagen-perfil`: flujo equivalente para foto de perfil/banner/galería.
-- `pages/perfil`: compone formulario, CV, imágenes e indicador de completitud.
+### Ubicación en FSD (revisado al implementar)
+Plan original: `entities/perfil` + 3 slices en `features/`. Al implementar, Steiger (regla `fsd/insignificant-slice`, parte del CI) marcó las 4 como de una sola referencia — ninguna otra capability consume todavía `VolunteerProfile`/`profileApi` ni esos formularios. Se fusionaron en la página:
+
+- `pages/perfil/model/profile.ts`: tipos y catálogos locales.
+- `pages/perfil/api/profile-api.ts`: cliente API (perfil, CV, imágenes).
+- `pages/perfil/ui/ProfileCompleteness.tsx`: resumen/completitud.
+- `pages/perfil/ui/EditProfileForm.tsx`, `UploadCvCard.tsx`, `UploadProfileImageCard.tsx`: antes planeados como `features/*`.
+- `pages/perfil/ui/PerfilPage.tsx`: compone todo lo anterior, con carga real desde `GET /perfil`.
+
+**Por qué no se peleó contra Steiger:** es una regla del proyecto ya aplicada a otras slices (ADR-006), no una preferencia de esta propuesta. Promover de vuelta a `entities/`/`features/` cuando una segunda capability (ej. `revision-postulantes` del gestor, que en el backend ya tiene `ManagerProfileView`) necesite reusar estos módulos es un `git mv` simple, sin tocar lógica.
 
 ### El indicador de completitud es el que devuelve el backend
 La pantalla muestra `isComplete` y `missingFields` tal como los devuelve la API. El cliente no reimplementa reglas como "todo excepto banner/galería/CV".

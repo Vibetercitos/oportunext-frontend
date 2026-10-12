@@ -1,11 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react'
-import {
-  profileApi,
-  uploadToTarget,
-  type ProfileImageType,
-  type VolunteerProfile,
-} from '@/entities/perfil'
 import { Button } from '@/shared/ui'
+import { profileApi, uploadToTarget, type ProfileImageType } from '../api/profile-api'
+import type { VolunteerProfile } from '../model/profile'
 
 export function UploadProfileImageCard({
   onUploaded,
@@ -70,7 +66,14 @@ export function UploadProfileImageCard({
       >
         Subir imagen
       </Button>
-      <input ref={inputRef} className="hidden" type="file" accept="image/png,image/jpeg,image/webp" onChange={selectFile} />
+      <input
+        ref={inputRef}
+        className="hidden"
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        aria-label="Subir imagen"
+        onChange={selectFile}
+      />
       {message && (
         <p role={status === 'error' ? 'alert' : 'status'} className={`mt-3 text-sm ${status === 'error' ? 'text-danger-text' : 'text-success-text'}`}>
           {message}
