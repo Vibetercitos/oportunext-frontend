@@ -15,10 +15,10 @@
 
 ## 3. Páginas (con tests de componente: Vitest Browser Mode + MSW)
 
-- [ ] 3.1 `pages/register`: formulario con política de contraseña y texto y versión del consentimiento, y verificar "Registro exitoso", "Correo ya registrado", "Contraseña que no cumple la política" (incluido el límite de 72 bytes) y "Texto del consentimiento desactualizado". **Datos:** el formulario es estado local; la versión del consentimiento viene de `shared/config`; la creación de la cuenta la confirma el backend
-- [ ] 3.2 `pages/login`: formulario e inicio por rol, y verificar "Login exitoso", "Credenciales inválidas o cuenta desactivada", "Demasiados intentos" (429) y "Servicio no disponible". **Datos:** tokens, rol y organización vienen del backend; lo escrito en el formulario es estado local
-- [ ] 3.3 `pages/set-password`: lee el token del fragmento, lo quita de la URL y lo comprueba con `POST /auth/verify-link` antes de mostrar el formulario, y verificar "Definir contraseña con enlace vigente", "Enlace vencido o ya usado" y "Token fuera de la barra de direcciones". **Datos:** el token viene del enlace; la validez la decide el backend
-- [ ] 3.4 `pages/reset-password` (solicitud y nueva contraseña): igual que 3.3 para el enlace de recuperación, y verificar "Solicitar recuperación", "Demasiados intentos al pedir la recuperación", "Nueva contraseña con enlace vigente" y "Enlace de recuperación vencido o ya usado". **Datos:** igual que 3.3
+- [x] 3.1 `pages/register`: formulario con política de contraseña y texto y versión del consentimiento, y verificar "Registro exitoso", "Correo ya registrado", "Contraseña que no cumple la política" (incluido el límite de 72 bytes) y "Texto del consentimiento desactualizado". **Datos:** el formulario es estado local; la versión del consentimiento viene de `shared/config`; la creación de la cuenta la confirma el backend
+- [x] 3.2 `pages/login`: formulario e inicio por rol, y verificar "Login exitoso", "Credenciales inválidas o cuenta desactivada", "Demasiados intentos" (429) y "Servicio no disponible". **Datos:** tokens, rol y organización vienen del backend; lo escrito en el formulario es estado local
+- [x] 3.3 `pages/set-password` (con `features/password-link`): lee el token del fragmento, lo quita de la URL y lo comprueba con `POST /auth/verify-link` antes de mostrar el formulario, y verificar "Definir contraseña con enlace vigente", "Enlace vencido o ya usado" y "Token fuera de la barra de direcciones". **Datos:** el token viene del enlace; la validez la decide el backend
+- [x] 3.4 `pages/reset-password` (solicitud y nueva contraseña): igual que 3.3 para el enlace de recuperación, y verificar "Solicitar recuperación", "Demasiados intentos al pedir la recuperación", "Nueva contraseña con enlace vigente" y "Enlace de recuperación vencido o ya usado". **Datos:** igual que 3.3
 
 ## 4. Feature, widget y app
 

@@ -1,0 +1,31 @@
+import { z } from 'zod'
+
+/** Same policy as the backend: 10 characters to 72 bytes. */
+export const PASSWORD_MIN_LENGTH = 10
+export const PASSWORD_MAX_BYTES = 72
+
+const encoder = new TextEncoder()
+const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+
+/** Characters as the user sees them (an emoji or "á" is one), like the backend. */
+export function characterCount(value: string): number {
+  let count = 0
+  for (const _segment of segmenter.segment(value)) count++
+  return count
+}
+
+export const emailSchema = z
+  .string()
+  .trim()
+  .min(1, 'Ingresa tu correo.')
+  .pipe(z.email('Ingresa un correo válido.'))
+
+/** For new passwords; the login only checks that one was written. */
+export const newPasswordSchema = z
+  .string()
+  .refine((value) => characterCount(value) >= PASSWORD_MIN_LENGTH, {
+    message: `La contraseña debe tener al menos ${PASSWORD_MIN_LENGTH} caracteres.`,
+  })
+  .refine((value) => encoder.encode(value).length <= PASSWORD_MAX_BYTES, {
+    message: 'La contraseña es demasiado larga. Usa menos caracteres o menos tildes.',
+  })

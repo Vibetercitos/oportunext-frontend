@@ -32,6 +32,7 @@ Ver `proposal.md` (Why). Consume `identidad` de `oportunext-backend`. El reposit
 
 ### Ubicación en FSD (pages first)
 - `pages/login`, `pages/register`, `pages/set-password`, `pages/reset-password` (solicitud y nueva contraseña): cada flujo vive en su página porque solo lo usa esa página.
+- `features/password-link`: lee el token del enlace, lo verifica y define la contraseña. Lo usan `pages/set-password` y `pages/reset-password`, que hacen el mismo flujo con distinto tipo de enlace; por eso se extrae en vez de duplicarlo en cada página.
 - `features/logout`: es una feature porque la usa el menú en todas las páginas.
 - `entities/session`: modelo y store de la sesión (usuario, rol, organización y estado).
 - `widgets/role-menu`: el menú, presente en todas las páginas.

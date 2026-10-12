@@ -1,0 +1,26 @@
+import type { Role } from '@/shared/api'
+
+export const ROUTES = {
+  login: '/login',
+  register: '/register',
+  forgotPassword: '/forgot-password',
+  /** Paths of the email links sent by the backend (#token=...). */
+  setPassword: '/set-password',
+  resetPassword: '/reset-password',
+  // Volunteer
+  search: '/opportunities',
+  myApplications: '/applications',
+  profile: '/profile',
+  // Manager
+  myOpportunities: '/manager/opportunities',
+  newOpportunity: '/manager/opportunities/new',
+  // Admin
+  admin: '/admin',
+} as const
+
+/** Home of each role after login. */
+export const HOME_BY_ROLE: Record<Role, string> = {
+  volunteer: ROUTES.search,
+  manager: ROUTES.myOpportunities,
+  admin: ROUTES.admin,
+}
