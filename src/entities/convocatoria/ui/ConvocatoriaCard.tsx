@@ -9,33 +9,61 @@ export interface ConvocatoriaCardProps {
   href?: string
 }
 
-const CATEGORY_META: Record<CategoriaConvocatoria, { label: string; classes: string; dot: string }> = {
+const CATEGORY_META: Record<
+  CategoriaConvocatoria,
+  { label: string; classes: string; dot: string; gradient: string }
+> = {
   educacion: {
     label: 'Educación',
     classes: 'bg-cat-educacion-soft text-cat-educacion-text',
     dot: 'bg-cat-educacion',
+    gradient: 'bg-gradient-to-br from-cat-educacion to-cat-educacion-text',
   },
   ambiente: {
     label: 'Ambiente',
     classes: 'bg-cat-ambiente-soft text-cat-ambiente-text',
     dot: 'bg-cat-ambiente',
+    gradient: 'bg-gradient-to-br from-cat-ambiente to-cat-ambiente-text',
   },
-  salud: { label: 'Salud', classes: 'bg-cat-salud-soft text-cat-salud-text', dot: 'bg-cat-salud' },
+  salud: {
+    label: 'Salud',
+    classes: 'bg-cat-salud-soft text-cat-salud-text',
+    dot: 'bg-cat-salud',
+    gradient: 'bg-gradient-to-br from-cat-salud to-cat-salud-text',
+  },
   cultura: {
     label: 'Cultura',
     classes: 'bg-cat-cultura-soft text-cat-cultura-text',
     dot: 'bg-cat-cultura',
+    gradient: 'bg-gradient-to-br from-cat-cultura to-cat-cultura-text',
   },
   animales: {
     label: 'Animales',
     classes: 'bg-cat-animales-soft text-cat-animales-text',
     dot: 'bg-cat-animales',
+    gradient: 'bg-gradient-to-br from-cat-animales to-cat-animales-text',
   },
   alimentacion: {
     label: 'Alimentación',
     classes: 'bg-cat-alimentacion-soft text-cat-alimentacion-text',
     dot: 'bg-cat-alimentacion',
+    gradient: 'bg-gradient-to-br from-cat-alimentacion to-cat-alimentacion-text',
   },
+}
+
+function SaveButton() {
+  return (
+    <button
+      type="button"
+      aria-label="Guardar convocatoria"
+      onClick={(event) => event.preventDefault()}
+      className="focus-ring absolute left-3 top-3 flex size-9 items-center justify-center rounded-full bg-surface/90 text-ink shadow-soft transition hover:-translate-y-0.5"
+    >
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+      </svg>
+    </button>
+  )
 }
 
 function CategoryPill({ categoria }: { categoria: CategoriaConvocatoria }) {
@@ -76,41 +104,48 @@ export function ConvocatoriaCard({
     )
   }
 
+  const meta = CATEGORY_META[convocatoria.categoria]
+
   return (
     <article
       className={`group overflow-hidden rounded-xl border border-line bg-surface transition hover:-translate-y-1 hover:shadow-card ${
         variant === 'featured' ? 'md:grid md:grid-cols-[0.95fr_1.05fr]' : ''
       }`}
     >
-      <div className="min-h-48 bg-cat-educacion-soft p-5">
-        <div className="rounded-arch flex h-full min-h-40 items-end bg-gradient-to-br from-brand-soft via-surface to-cat-animales-soft p-5">
-          <Badge tone="info" dot={false}>
-            {convocatoria.distanciaKm ? `${convocatoria.distanciaKm} km` : convocatoria.modalidad}
-          </Badge>
-        </div>
+      <div className={`relative min-h-48 ${meta.gradient}`}>
+        <SaveButton />
       </div>
       <div className="space-y-4 p-5">
         <div className="flex flex-wrap items-center gap-2">
           <CategoryPill categoria={convocatoria.categoria} />
+          {variant === 'featured' && <Badge tone="neutral" dot={false}>Recomendada para ti</Badge>}
           <EstadoConvocatoriaBadge estado={convocatoria.estado} />
         </div>
         <div>
-          <h3 className="font-display text-2xl font-extrabold leading-tight text-ink">
+          <h3 className={`font-display font-extrabold leading-tight text-ink ${variant === 'featured' ? 'text-2xl' : 'text-lg'}`}>
             {convocatoria.titulo}
           </h3>
-          <p className="mt-2 text-sm text-muted">{convocatoria.organizacion}</p>
+          <p className="mt-1 text-sm text-muted">
+            {convocatoria.organizacion}
+            {variant === 'featured' ? ` · ${convocatoria.ubicacion} · ${convocatoria.horario}` : ''}
+          </p>
         </div>
-        <p className="text-sm leading-6 text-muted">{convocatoria.descripcion}</p>
-        <div className="grid gap-2 text-sm text-muted sm:grid-cols-2">
-          <span>{convocatoria.ubicacion}</span>
-          <span>{convocatoria.horario}</span>
+        {variant === 'featured' && <p className="text-sm leading-6 text-muted">{convocatoria.descripcion}</p>}
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-sm font-semibold text-success-text">
+            {convocatoria.distanciaKm ? `a ${convocatoria.distanciaKm} km de ti` : 'Sin ubicación'}
+          </span>
+          <Link
+            to={href}
+            className={
+              variant === 'featured'
+                ? 'focus-ring inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 py-3 text-[15px] font-medium text-white transition hover:bg-brand-deep'
+                : 'focus-ring text-sm font-semibold text-brand-deep hover:underline'
+            }
+          >
+            {variant === 'featured' ? 'Ver y postular' : 'Ver'}
+          </Link>
         </div>
-        <Link
-          to={href}
-          className="focus-ring inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 py-3 text-[15px] font-medium text-white transition hover:bg-brand-deep"
-        >
-          Ver detalle
-        </Link>
       </div>
     </article>
   )

@@ -49,7 +49,7 @@ describe('Flujos de autenticación', () => {
     await page.getByLabelText('Contraseña').fill(PASSWORD)
     await page.getByRole('button', { name: 'Ingresar' }).click()
 
-    await expect.element(page.getByRole('heading', { name: 'Buscar convocatorias' })).toBeVisible()
+    await expect.element(page.getByRole('heading', { name: /Hola, Ana/ })).toBeVisible()
     await page.getByRole('link', { name: 'Mis postulaciones' }).click()
     await expect.element(page.getByRole('heading', { name: 'Mis postulaciones' })).toBeVisible()
     await expect
@@ -70,7 +70,7 @@ describe('Flujos de autenticación', () => {
     await page.getByLabelText('Correo').fill('ana@correo.com')
     await page.getByLabelText('Contraseña').fill(PASSWORD)
     await page.getByRole('button', { name: 'Ingresar' }).click()
-    await expect.element(page.getByRole('heading', { name: 'Buscar convocatorias' })).toBeVisible()
+    await expect.element(page.getByRole('heading', { name: /Hola, Ana/ })).toBeVisible()
     const firstRefreshToken = getRefreshToken()
 
     backend.expireAccessTokens()

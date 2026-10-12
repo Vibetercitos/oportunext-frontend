@@ -64,7 +64,7 @@ describe('Rutas protegidas', () => {
     startSession(backend.sessionFor(volunteer()))
     const router = await openApp('/admin')
 
-    await expect.element(page.getByRole('heading', { name: 'Buscar convocatorias' })).toBeVisible()
+    await expect.element(page.getByRole('heading', { name: /Hola, Ana/ })).toBeVisible()
     expect(router.state.location.pathname).toBe('/opportunities')
   })
 
@@ -74,7 +74,7 @@ describe('Rutas protegidas', () => {
 
     await signIn('ana@correo.com')
 
-    await expect.element(page.getByRole('heading', { name: 'Buscar convocatorias' })).toBeVisible()
+    await expect.element(page.getByRole('heading', { name: /Hola, Ana/ })).toBeVisible()
     expect(router.state.location.pathname).toBe('/opportunities')
   })
 
