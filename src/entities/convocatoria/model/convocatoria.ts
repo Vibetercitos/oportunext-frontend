@@ -22,6 +22,8 @@ export interface Convocatoria {
   estado: EstadoConvocatoria
   descripcion: string
   distanciaKm?: number
+  buscan?: string[]
+  requisito?: string
 }
 
 export const CONVOCATORIAS_MOCK: Convocatoria[] = [
@@ -37,8 +39,11 @@ export const CONVOCATORIAS_MOCK: Convocatoria[] = [
     cupos: 24,
     postulantes: 16,
     estado: 'publicada',
-    descripcion: 'Acompañamiento académico y actividades de lectura para estudiantes de primaria.',
+    descripcion:
+      'Acompañarás a niñas y niños de 6 a 10 años en sesiones de lectura los sábados por la mañana: leerás cuentos en voz alta, guiarás pequeñas dinámicas y ayudarás a que la lectura se vuelva un gusto, no una tarea. El equipo te acompaña en tu primera sesión.',
     distanciaKm: 3.2,
+    buscan: ['Trabajo con niños', 'Lectura en voz alta', 'Paciencia', 'Comunicación'],
+    requisito: 'Ser mayor de edad y tener disponibilidad los sábados por la mañana durante noviembre.',
   },
   {
     id: 'cnv-1025',

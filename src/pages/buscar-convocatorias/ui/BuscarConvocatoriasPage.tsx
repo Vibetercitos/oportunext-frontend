@@ -3,6 +3,7 @@ import { useSession } from '@/entities/session'
 import { CATEGORY_META, type Categoria } from '@/entities/categoria'
 import { CONVOCATORIAS_MOCK, ConvocatoriaCard } from '@/entities/convocatoria'
 import { Chip, SegmentedControl, Toggle } from '@/shared/ui'
+import { MapaConvocatorias } from './MapaConvocatorias'
 
 type Vista = 'lista' | 'mapa'
 
@@ -23,6 +24,38 @@ export function BuscarConvocatoriasPage() {
 
   const filtered =
     categoria === 'todas' ? CONVOCATORIAS_MOCK : CONVOCATORIAS_MOCK.filter((c) => c.categoria === categoria)
+
+  const vistaToggle = (
+    <SegmentedControl
+      label="Vista de resultados"
+      options={[
+        { label: 'Lista', value: 'lista' },
+        { label: 'Mapa', value: 'mapa' },
+      ]}
+      value={vista}
+      onChange={setVista}
+    />
+  )
+
+  if (vista === 'mapa') {
+    return (
+      <main className="mx-auto max-w-[1600px] px-5 py-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Chip selected>Presencial</Chip>
+            <Chip selected>{categoria === 'todas' ? 'Todas' : CATEGORY_META[categoria].label}</Chip>
+            <Chip selected>Fines de semana</Chip>
+            <span className="ml-2 text-sm font-semibold text-muted">Radio</span>
+            <Chip selected>10 km</Chip>
+          </div>
+          {vistaToggle}
+        </div>
+        <div className="mt-5">
+          <MapaConvocatorias items={filtered} />
+        </div>
+      </main>
+    )
+  }
 
   return (
     <main className="mx-auto max-w-7xl px-5 py-8">
@@ -59,15 +92,7 @@ export function BuscarConvocatoriasPage() {
             </button>
           ))}
         </div>
-        <SegmentedControl
-          label="Vista de resultados"
-          options={[
-            { label: 'Lista', value: 'lista' },
-            { label: 'Mapa', value: 'mapa' },
-          ]}
-          value={vista}
-          onChange={setVista}
-        />
+        {vistaToggle}
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr]">
@@ -113,39 +138,15 @@ export function BuscarConvocatoriasPage() {
           </div>
         </aside>
 
-        <section>
-          {vista === 'mapa' ? (
-            <div className="grid min-h-[560px] gap-4 rounded-xl border border-line bg-surface p-5 shadow-soft lg:grid-cols-[1fr_320px]">
-              <div className="rounded-arch relative min-h-96 overflow-hidden bg-gradient-to-br from-brand-soft via-paper to-cat-ambiente-soft">
-                {filtered.map((convocatoria, index) => (
-                  <button
-                    key={convocatoria.id}
-                    type="button"
-                    className="focus-ring absolute rounded-full bg-brand px-3 py-2 text-sm font-bold text-white shadow-card"
-                    style={{ left: `${24 + index * 21}%`, top: `${28 + index * 15}%` }}
-                  >
-                    {index + 1}
-                  </button>
-                ))}
-              </div>
-              <div className="space-y-3">
-                {filtered.map((convocatoria) => (
-                  <ConvocatoriaCard key={convocatoria.id} convocatoria={convocatoria} variant="row" />
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="grid gap-5 xl:grid-cols-2">
-              {filtered[0] && (
-                <div className="xl:col-span-2">
-                  <ConvocatoriaCard convocatoria={filtered[0]} variant="featured" />
-                </div>
-              )}
-              {filtered.slice(1).map((convocatoria) => (
-                <ConvocatoriaCard key={convocatoria.id} convocatoria={convocatoria} />
-              ))}
+        <section className="grid gap-5 xl:grid-cols-2">
+          {filtered[0] && (
+            <div className="xl:col-span-2">
+              <ConvocatoriaCard convocatoria={filtered[0]} variant="featured" />
             </div>
           )}
+          {filtered.slice(1).map((convocatoria) => (
+            <ConvocatoriaCard key={convocatoria.id} convocatoria={convocatoria} />
+          ))}
         </section>
       </div>
     </main>
