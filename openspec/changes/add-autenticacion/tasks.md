@@ -28,8 +28,8 @@
 
 ## 5. Verificación de extremo a extremo (integración con MSW)
 
-- [ ] 5.1 Registro → login → navegación según el rol → logout, y verificar que pasa en CI
-- [ ] 5.2 El access token expira durante una sesión → renovación con un nuevo refresh token → la petición original se completa, y verificar que pasa en CI
+- [x] 5.1 Registro → login → navegación según el rol → logout, y verificar que pasa en CI
+- [x] 5.2 El access token expira durante una sesión → renovación con un nuevo refresh token → la petición original se completa, y verificar que pasa en CI
 
 ## Workflow follow-up
 
