@@ -49,16 +49,39 @@ describe('Mi organización (gestor)', () => {
     expect(backend.currentProfile().description).toBe('Apoyamos campañas comunitarias')
   })
 
-  it('Subir logo: lo sube y lo refleja', async () => {
+  it('Cambiar logo: lo sube y lo refleja', async () => {
     loginAsManager()
     await renderRoute(<MiOrganizacionPage />, { path: '/manager/organization' })
     await expect.element(page.getByLabelText('Descripción')).toBeInTheDocument()
     const image = new File(['img'], 'logo.png', { type: 'image/png' })
 
-    await page.getByLabelText('Subir imagen').upload(image)
+    await page.getByLabelText('Cambiar logo').upload(image)
 
-    await expect.element(page.getByRole('status')).toHaveTextContent('Imagen actualizada')
+    await expect.element(page.getByRole('img', { name: 'Techo Perú' }).first()).toBeVisible()
     expect(backend.currentProfile().logoUrl).toBeTruthy()
+  })
+
+  it('Agregar foto a la galería: la sube y la agrega', async () => {
+    loginAsManager()
+    await renderRoute(<MiOrganizacionPage />, { path: '/manager/organization' })
+    await expect.element(page.getByLabelText('Descripción')).toBeInTheDocument()
+    const image = new File(['img'], 'foto.png', { type: 'image/png' })
+
+    await page.getByLabelText('Agregar foto a la galería').upload(image)
+
+    await expect.element(page.getByRole('img', { name: 'Foto de la galería' }).first()).toBeVisible()
+    expect(backend.currentProfile().galleryUrls).toHaveLength(1)
+  })
+
+  it('Página pública: la vista previa refleja los datos guardados', async () => {
+    loginAsManager()
+    backend.setProfile({ description: 'Apoyamos campañas comunitarias' })
+    await renderRoute(<MiOrganizacionPage />, { path: '/manager/organization' })
+
+    await expect.element(page.getByText('PÁGINA PÚBLICA')).toBeVisible()
+    await expect
+      .element(page.getByRole('complementary').getByText('Apoyamos campañas comunitarias'))
+      .toBeVisible()
   })
 })
 

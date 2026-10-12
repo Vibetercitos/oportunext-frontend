@@ -7,6 +7,7 @@ export { buttonClassName, type ButtonSize, type ButtonVariant } from './button/b
 export { CheckboxField, type CheckboxFieldProps } from './checkbox-field/CheckboxField'
 export { Divider } from './divider/Divider'
 export { Chip, type ChipProps } from './chip/Chip'
+export { ImageUploadButton } from './image-upload-button/ImageUploadButton'
 export { Logo, type LogoProps } from './logo/Logo'
 export { PageSpinner, type PageSpinnerProps } from './spinner/PageSpinner'
 export { SegmentedControl, type SegmentedControlProps } from './segmented-control/SegmentedControl'

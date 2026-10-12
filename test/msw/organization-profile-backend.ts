@@ -103,6 +103,9 @@ export function createOrganizationProfileBackend(organizationId = 'org-1') {
 
     // Stands in for the presigned S3 PUT the client uploads the file to.
     http.put(url('/__upload__/:key'), () => new HttpResponse(null, { status: 200 })),
+
+    // Stands in for the CDN the client renders uploaded images from.
+    http.get('https://cdn.test/*', () => new HttpResponse(null, { status: 200 })),
   ]
 
   return {
