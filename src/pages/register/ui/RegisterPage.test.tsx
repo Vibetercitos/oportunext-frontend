@@ -22,14 +22,23 @@ async function fillForm(email: string, password: string, accept = true) {
   await page.getByLabelText('Correo').fill(email)
   await page.getByLabelText('Contraseña').fill(password)
   if (accept) await page.getByLabelText('Acepto el tratamiento de mis datos personales.').click()
-  await page.getByRole('button', { name: 'Crear cuenta' }).click()
+  await page.getByRole('button', { name: 'Crear mi cuenta' }).click()
 }
 
 describe('Registro de voluntario', () => {
-  it('muestra el texto del consentimiento con su versión', async () => {
-    await expect
-      .element(page.getByRole('heading', { name: /Tratamiento de datos personales \(versión 2026-10\)/ }))
-      .toBeVisible()
+  it('permite leer el texto del consentimiento con su versión', async () => {
+    await page.getByText('Leer la política de tratamiento de datos (versión 2026-10)').click()
+
+    await expect.element(page.getByText(/OportuNext trata tu correo/)).toBeVisible()
+  })
+
+  it('cambiar entre crear cuenta e iniciar sesión', async () => {
+    const tabs = page.getByRole('navigation', { name: 'Acceso' })
+    await expect.element(tabs.getByRole('link', { name: 'Crear cuenta' })).toHaveAttribute('aria-current', 'page')
+
+    await tabs.getByRole('link', { name: 'Iniciar sesión' }).click()
+
+    await expect.element(page.getByTestId('location')).toHaveTextContent('/login')
   })
 
   it('Registro exitoso: lleva al login con un mensaje, sin iniciar sesión', async () => {

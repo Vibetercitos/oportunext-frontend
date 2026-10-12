@@ -31,6 +31,13 @@
 - [x] 5.1 Registro → login → navegación según el rol → logout, y verificar que pasa en CI
 - [x] 5.2 El access token expira durante una sesión → renovación con un nuevo refresh token → la petición original se completa, y verificar que pasa en CI
 
+## 6. Diseño visual (design system del MVP 1)
+
+- [x] 6.1 Cargar las fuentes del design system (Gabarito y Figtree) con `@fontsource`, servidas por el propio sitio para respetar la política de seguridad de contenido, y verificar en el build que la página no pide recursos a otros dominios
+- [x] 6.2 `shared/ui`: `AuthLayout` (pantalla dividida del mock: panel oscuro con los arcos de colores y el formulario; una sola columna en móvil), `AuthTabs` y `Logo`, y alertas y casillas con los tokens del design system; verificar con test de componente que el panel decorativo queda oculto para lectores de pantalla
+- [x] 6.3 Login y registro con el diseño "Crear cuenta / Iniciar sesión": selector entre ambas pantallas, textos y botones del mock y el texto del consentimiento desplegable junto a la casilla; verificar que las pruebas de 3.1 y 3.2 siguen pasando y agregar "cambiar entre crear cuenta e iniciar sesión"
+- [x] 6.4 Definir contraseña, solicitar recuperación y nueva contraseña con el mismo diseño, y verificar que las pruebas de 3.3, 3.4 y del grupo 5 siguen pasando
+
 ## Workflow follow-up
 
 - Mantener los handlers de MSW alineados con la tabla "Contrato de la API" del `design.md` de `add-identidad-auth` en `oportunext-backend`.

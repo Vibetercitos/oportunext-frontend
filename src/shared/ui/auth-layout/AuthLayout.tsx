@@ -1,0 +1,62 @@
+import type { ReactNode } from 'react'
+import { Logo } from '../logo/Logo'
+
+export interface AuthLayoutProps {
+  title: string
+  description?: string
+  /** Navigation above the title, e.g. "Crear cuenta / Iniciar sesión". */
+  tabs?: ReactNode
+  children: ReactNode
+  footer?: ReactNode
+}
+
+/**
+ * Access screens (login, registration, passwords) as in the design mock: a
+ * dark panel with the category arches next to the form. On small screens only
+ * the form is shown. The panel is decorative, so screen readers skip it.
+ */
+export function AuthLayout({ title, description, tabs, children, footer }: AuthLayoutProps) {
+  return (
+    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,560px)_1fr]">
+      <aside
+        aria-hidden="true"
+        data-testid="auth-brand-panel"
+        className="relative hidden overflow-hidden bg-admin-panel px-14 py-12 text-white lg:flex lg:flex-col"
+      >
+        <Logo tone="light" />
+        <span className="absolute top-10 right-0 h-[190px] w-[100px] rounded-t-full bg-cat-educacion" />
+        <span className="absolute top-[130px] right-[120px] h-[150px] w-[110px] rounded-t-full bg-cat-animales" />
+        <span className="absolute top-[250px] right-[30px] h-[120px] w-[90px] rounded-t-full bg-cat-alimentacion" />
+        <div className="my-auto max-w-sm space-y-6 pt-48">
+          <p className="font-display text-5xl leading-[1.05] font-extrabold tracking-tight">
+            Cada causa
+            <br />
+            tiene tu color.
+          </p>
+          <p className="text-[17px] leading-relaxed text-white/70">
+            Encuentra voluntariados cerca de ti y postula en un toque. Lo que hoy vive disperso,
+            aquí, en un solo lugar.
+          </p>
+        </div>
+        <span className="absolute -bottom-36 -left-28 size-72 rounded-full border border-white/15" />
+      </aside>
+
+      <main className="flex items-center justify-center bg-paper px-5 py-10 sm:px-10">
+        <div className="w-full max-w-[420px] space-y-7">
+          <div className="lg:hidden">
+            <Logo />
+          </div>
+          {tabs}
+          <header className="space-y-1.5">
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">
+              {title}
+            </h1>
+            {description && <p className="text-[15px] text-muted">{description}</p>}
+          </header>
+          {children}
+          {footer && <div className="space-y-3 text-center text-sm text-muted">{footer}</div>}
+        </div>
+      </main>
+    </div>
+  )
+}

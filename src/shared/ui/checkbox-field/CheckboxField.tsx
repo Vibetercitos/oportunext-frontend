@@ -14,21 +14,21 @@ export function CheckboxField({ label, error, id, ...props }: CheckboxFieldProps
 
   return (
     <div className="space-y-1">
-      <div className="flex items-start gap-2">
+      <div className="flex items-start gap-3">
         <input
           id={inputId}
           type="checkbox"
           aria-invalid={error ? true : undefined}
           aria-describedby={errorId}
-          className="mt-0.5 size-4 rounded border-slate-300 accent-emerald-700"
+          className="focus-ring mt-0.5 size-5 shrink-0 cursor-pointer rounded-xs accent-brand"
           {...props}
         />
-        <label htmlFor={inputId} className="text-sm text-slate-700">
+        <label htmlFor={inputId} className="text-sm leading-relaxed text-muted">
           {label}
         </label>
       </div>
       {error && (
-        <p id={errorId} className="text-xs text-red-600">
+        <p id={errorId} className="text-xs text-danger-text">
           {error}
         </p>
       )}
