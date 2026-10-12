@@ -19,6 +19,7 @@ export const MENU_BY_ROLE: Record<Role, MenuItem[]> = {
   manager: [
     { label: 'Mis convocatorias', to: ROUTES.myOpportunities },
     { label: 'Nueva convocatoria', to: ROUTES.newOpportunity },
+    { label: 'Mi organización', to: ROUTES.myOrganization },
   ],
   admin: [{ label: 'Panel de administración', to: ROUTES.admin }],
 }

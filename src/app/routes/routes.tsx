@@ -8,6 +8,7 @@ import { LoginPage } from '@/pages/login'
 import { MisPostulacionesPage } from '@/pages/mis-postulaciones'
 import { NotFoundPage } from '@/pages/not-found'
 import { PerfilPage } from '@/pages/perfil'
+import { MiOrganizacionPage, OrganizacionPage } from '@/pages/perfil-organizacion'
 import { RegisterPage } from '@/pages/register'
 import { ForgotPasswordPage, ResetPasswordPage } from '@/pages/reset-password'
 import { SetPasswordPage } from '@/pages/set-password'
@@ -72,6 +73,22 @@ export const routes: RouteObject[] = [
         element: (
           <RequireSession roles={['manager']}>
             <GestorConvocatoriaNuevaPage />
+          </RequireSession>
+        ),
+      },
+      {
+        path: ROUTES.myOrganization,
+        element: (
+          <RequireSession roles={['manager']}>
+            <MiOrganizacionPage />
+          </RequireSession>
+        ),
+      },
+      {
+        path: ROUTES.organizationDetail,
+        element: (
+          <RequireSession roles={['volunteer', 'manager', 'admin']}>
+            <OrganizacionPage />
           </RequireSession>
         ),
       },

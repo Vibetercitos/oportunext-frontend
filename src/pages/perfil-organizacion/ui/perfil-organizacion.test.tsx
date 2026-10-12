@@ -1,0 +1,88 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
+import {
+  createOrganizationProfileBackend,
+  type OrganizationProfileBackend,
+} from '@test/msw/organization-profile-backend'
+import { worker } from '@test/msw/worker'
+import { renderRoute } from '@test/support/render-route'
+import { endSession, startSession } from '@/entities/session'
+import { configureApi } from '@/shared/api'
+import { MiOrganizacionPage } from './MiOrganizacionPage'
+import { OrganizacionPage } from './OrganizacionPage'
+
+let backend: OrganizationProfileBackend
+
+beforeEach(() => {
+  backend = createOrganizationProfileBackend('org-1')
+  worker.use(...backend.handlers)
+  configureApi({
+    getAccessToken: () => 'access-token',
+    refreshSession: async () => false,
+    onSessionExpired: endSession,
+  })
+})
+
+function loginAsManager() {
+  startSession({
+    accessToken: 'access-token',
+    refreshToken: 'refresh-token',
+    user: {
+      id: 'manager-1',
+      email: 'gestor@techo.org',
+      role: 'manager',
+      organization: { id: 'org-1', name: 'Techo Perú' },
+    },
+  })
+}
+
+describe('Mi organización (gestor)', () => {
+  it('Guardar el perfil: confirma el guardado y refleja los nuevos datos', async () => {
+    loginAsManager()
+    await renderRoute(<MiOrganizacionPage />, { path: '/manager/organization' })
+    await expect.element(page.getByLabelText('Descripción')).toBeInTheDocument()
+
+    await page.getByLabelText('Descripción').fill('Apoyamos campañas comunitarias')
+    await page.getByRole('button', { name: 'Guardar cambios' }).click()
+
+    await expect.element(page.getByRole('status')).toHaveTextContent('Perfil guardado')
+    expect(backend.currentProfile().description).toBe('Apoyamos campañas comunitarias')
+  })
+
+  it('Subir logo: lo sube y lo refleja', async () => {
+    loginAsManager()
+    await renderRoute(<MiOrganizacionPage />, { path: '/manager/organization' })
+    await expect.element(page.getByLabelText('Descripción')).toBeInTheDocument()
+    const image = new File(['img'], 'logo.png', { type: 'image/png' })
+
+    await page.getByLabelText('Subir imagen').upload(image)
+
+    await expect.element(page.getByRole('status')).toHaveTextContent('Imagen actualizada')
+    expect(backend.currentProfile().logoUrl).toBeTruthy()
+  })
+})
+
+describe('Perfil público de la organización', () => {
+  it('cualquier rol autenticado ve el perfil publicado', async () => {
+    backend.setProfile({
+      description: 'Brindamos apoyo comunitario',
+      category: 'educacion',
+      district: 'Miraflores',
+      department: 'Lima',
+    })
+    startSession({
+      accessToken: 'access-token',
+      refreshToken: 'refresh-token',
+      user: { id: 'volunteer-1', email: 'ana@correo.com', role: 'volunteer', organization: null },
+    })
+
+    await renderRoute(<OrganizacionPage />, {
+      path: '/organizations/:id',
+      initialEntry: '/organizations/org-1',
+    })
+
+    await expect.element(page.getByRole('heading', { name: 'Techo Perú' })).toBeVisible()
+    await expect.element(page.getByText('Brindamos apoyo comunitario')).toBeVisible()
+    await expect.element(page.getByText('Miraflores, Lima')).toBeVisible()
+  })
+})
