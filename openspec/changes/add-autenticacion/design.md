@@ -29,17 +29,19 @@ Ver `proposal.md` (Why). Consume `identidad` de `oportunext-backend`. El reposit
 **Por qué:** son las opciones más difundidas en el ecosistema React y no se solapan entre sí. **Alternativas descartadas:** TanStack Router (menos difundido en el equipo), axios (no aporta frente a `fetch` para este uso) y jsdom (simula el DOM, contrario al ADR-013).
 
 ### Ubicación en FSD (pages first)
-- `pages/login`, `pages/registro`, `pages/definir-contrasena`, `pages/recuperar-contrasena` (solicitud y nueva contraseña): cada flujo vive en su página porque solo lo usa esa página.
+- `pages/login`, `pages/register`, `pages/set-password`, `pages/reset-password` (solicitud y nueva contraseña): cada flujo vive en su página porque solo lo usa esa página.
 - `features/logout`: es una feature porque la usa el menú en todas las páginas.
 - `entities/session`: modelo y store de la sesión (usuario, rol, organización y estado).
-- `widgets/menu-por-rol`: el menú, presente en todas las páginas.
+- `widgets/role-menu`: el menú, presente en todas las páginas.
 - `app/routes`: rutas, guardas, inicio por rol y restauración de la sesión al arrancar.
-- `shared/api`: cliente HTTP. `shared/lib/sesion-entre-pestanas`: coordinación entre pestañas. `shared/config`: inicio de cada rol y versión del consentimiento.
+- `shared/api`: cliente HTTP. `shared/lib/cross-tab`: lock y aviso entre pestañas, genéricos (no conocen la sesión; los usa `entities/session`). `shared/config`: inicio de cada rol y versión del consentimiento.
+
+Los nombres de carpetas, slices, archivos e identificadores van en inglés; los textos de la interfaz, en español (ver `CLAUDE.md`).
 
 **Por qué:** pages first evita features usadas por una sola página, que Steiger marca con `insignificant-slice`.
 
 ### El cliente HTTP no importa capas superiores
-`shared/api` expone `configurarApi({ obtenerAccessToken, renovarSesion, alExpirarSesion })`, y `app` lo configura al arrancar. Ante un 401, el cliente llama a `renovarSesion`, reintenta una vez y, si falla, llama a `alExpirarSesion`.
+`shared/api` expone `configureApi({ getAccessToken, refreshSession, onSessionExpired })`, y `app` lo configura al arrancar. Ante un 401, el cliente llama a `refreshSession`, reintenta una vez y, si falla, llama a `onSessionExpired`.
 
 **Por qué:** FSD prohíbe que `shared` importe `entities` o `app`. Inyectar las funciones mantiene la regla y deja el comportamiento en un solo lugar.
 
@@ -51,7 +53,7 @@ El access token vive solo en memoria. El refresh token se guarda en `localStorag
 **Alternativa descartada por ahora:** cookie `httpOnly`, porque requiere cambiar la spec de `identidad`. Queda como mejora futura.
 
 ### Coordinación entre pestañas
-La renovación se serializa con `navigator.locks.request('oportunext-renovacion', ...)`: al obtener el lock, la pestaña revisa si otra ya guardó un refresh token nuevo y, en ese caso, lo usa en lugar de renovar. El cierre de sesión se propaga con el evento `storage` sobre la clave del refresh token.
+La renovación se serializa con `navigator.locks.request('oportunext-session-refresh', ...)`: al obtener el lock, la pestaña revisa si otra ya guardó un refresh token nuevo y, en ese caso, lo usa en lugar de renovar. El cierre de sesión se propaga con el evento `storage` sobre la clave del refresh token.
 
 **Por qué:** sin coordinación, dos pestañas renuevan con el mismo token y la detección de reuso del backend podría revocar la sesión. El margen de 30 segundos del backend cubre los navegadores sin `navigator.locks`.
 
@@ -61,7 +63,7 @@ Al arrancar, si hay un refresh token, `app` renueva la sesión y consulta `GET /
 **Por qué:** el cliente no decodifica el JWT; la fuente de verdad de la sesión es el backend.
 
 ### Enlaces con token
-Las páginas de definir contraseña y de recuperación leen el token de la URL al abrirse y lo quitan con `history.replaceState`. `index.html` declara `Referrer-Policy: no-referrer` y una política de seguridad de contenido mediante `<meta>`, y esas páginas no cargan scripts de terceros (por ejemplo, mapas).
+Las páginas de definir contraseña y de recuperación leen el token de la URL al abrirse y lo quitan con `history.replaceState`. El build de producción agrega a `index.html` la política de seguridad de contenido y `Referrer-Policy: no-referrer` mediante `<meta>`, con un plugin de Vite que solo se aplica en `build` (`apply: 'build'`). En desarrollo no se agregan: el servidor de Vite inyecta scripts en línea para la recarga en vivo y la política los bloquearía. Esas páginas no cargan scripts de terceros (por ejemplo, mapas).
 
 **Por qué:** un token en la URL queda en el historial y puede filtrarse por el encabezado `Referer` hacia otros sitios.
 

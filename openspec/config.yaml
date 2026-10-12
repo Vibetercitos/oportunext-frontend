@@ -23,6 +23,8 @@ context: |
   - Cada slice expone su API pública en index.ts, sin export *.
   - La UI oculta acciones según el rol, pero quien autoriza es el backend.
   - Pruebas de componentes con Vitest Browser Mode y MSW (ADR-013).
+  - Código en inglés (carpetas, slices, archivos, identificadores); los
+    textos de la interfaz y la documentación, en español. Glosario en CLAUDE.md.
 
 rules:
   tasks:

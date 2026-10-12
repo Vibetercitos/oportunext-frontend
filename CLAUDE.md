@@ -35,6 +35,28 @@ Fuera del MVP 1: Matching IA, ingesta automática de convocatorias, métricas pa
 - El menú y las guardas por rol son ayudas de navegación: la autorización la aplica el backend.
 - Steiger valida estas reglas en CI.
 
+## Idioma del código
+
+- **Código siempre en inglés:** carpetas, archivos, slices, módulos, clases, funciones, variables, tipos, rutas de la API, tablas, columnas y valores de enums.
+- **En español:** los textos que ve el usuario y la documentación (specs de OpenSpec, ADRs, README, CLAUDE.md).
+- Las specs usan los términos del negocio en español; al implementar se traducen con este glosario. Si aparece un término nuevo, se agrega aquí antes de usarlo en el código.
+
+| Dominio (specs) | Código |
+|---|---|
+| Roles: voluntario, gestor, administrador | `volunteer`, `manager`, `admin` |
+| identidad | `identity` |
+| organización | `organization` |
+| perfil | `profile` |
+| convocatoria | `opportunity` |
+| postulación | `application` |
+| denuncia | `report` |
+| moderación | `moderation` |
+| notificación | `notification` |
+| búsqueda, cerca de mí | `search`, `nearby` |
+| Estados de convocatoria: borrador, publicada, cerrada/vencida, dada de baja | `draft`, `published`, `closed`, `removed` |
+| Estados de postulación: enviada, en revisión, aceptada, rechazada, retirada | `submitted`, `in_review`, `accepted`, `rejected`, `withdrawn` |
+| Estados de denuncia: pendiente, desestimada, confirmada | `pending`, `dismissed`, `upheld` |
+
 ## Especificaciones: OpenSpec (obligatorio antes de implementar)
 
 Este repo usa [OpenSpec](https://github.com/Fission-AI/OpenSpec) para spec-driven development. **Toda funcionalidad nueva o cambio de comportamiento debe tener su spec en `openspec/` antes de escribir código de implementación.**
