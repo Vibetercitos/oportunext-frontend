@@ -6,22 +6,34 @@ Instrucciones de proyecto para cualquier asistente de IA (Claude Code u otro) qu
 
 SPA frontend de **OportuNext**, plataforma que centraliza convocatorias de voluntariado (búsqueda por área, modalidad, horario y ubicación, postulación, seguimiento) para el curso *Taller de Aplicaciones Sociales* (UNMSM, Grupo 4).
 
-El contexto de producto completo — hipótesis, alcance del MVP, flujos, criterios de aceptación, ADRs y diagramas C4 — vive en el repo hermano [`oportunext-arquitectura`](https://github.com/Vibetercitos/oportunext-arquitectura) (`docs/mvp.md`, `docs/mvp1-alcance-y-flujos.md`, `plataforma-voluntariados.dsl`). Este repo es solo la SPA; no dupliques esa documentación acá, enlázala.
+El contexto de producto completo — hipótesis, alcance del MVP, flujos, criterios de aceptación, ADRs y diagramas C4 — vive en el repo hermano [`oportunext-arquitectura`](https://github.com/Vibetercitos/oportunext-arquitectura) (`docs/mvp1-alcance-y-flujos.md`, `docs/erd.md`, `docs/adr/`, `plataforma-voluntariados.dsl`). Este repo es solo la SPA; no dupliques esa documentación acá, enlázala.
 
 Consume la API de [`oportunext-backend`](https://github.com/Vibetercitos/oportunext-backend) (NestJS hexagonal).
 
 ## Stack
 
 - React + Vite + TypeScript.
-- Oxlint para lint.
+- Oxlint para lint y Steiger para las reglas de Feature-Sliced Design.
+- React Router, React Hook Form y Zod (definidos en `add-autenticacion`).
+- Pruebas de componentes en navegador real: Vitest Browser Mode + Playwright + MSW (ADR-013).
 
 ## Roles y pantallas (MVP 1)
 
 - **Voluntario**: registro/login, perfil, búsqueda (lista y mapa), detalle de convocatoria, mis postulaciones, denunciar convocatoria.
 - **Gestor** (solo organizaciones piloto): publicar convocatoria con ubicación geocodificada, revisar postulantes.
-- **Administrador**: revisar denuncias, dar de alta organizaciones piloto.
+- **Administrador**: panel de administración (organizaciones, convocatorias, usuarios y denuncias) y alta de organizaciones piloto con su gestor.
 
 Fuera del MVP 1: Matching IA, ingesta automática de convocatorias, métricas para el administrador.
+
+## Convenciones de Feature-Sliced Design v2.1
+
+- Capas: `app`, `pages`, `widgets`, `features`, `entities`, `shared` (sin `processes`).
+- **Pages first:** el código vive en la página; se extrae a `widgets`, `features` o `entities` solo cuando lo usan varias páginas.
+- Cada capa importa solo de las capas inferiores. `shared` no importa de `entities`, `features` ni `app`: si necesita comportamiento de arriba, `app` se lo inyecta.
+- Sin imports entre slices de la misma capa, salvo `@x` entre `entities`.
+- Cada slice expone su API pública en `index.ts`, sin `export *`; entre slices se importa con el alias `@/`.
+- El menú y las guardas por rol son ayudas de navegación: la autorización la aplica el backend.
+- Steiger valida estas reglas en CI.
 
 ## Especificaciones: OpenSpec (obligatorio antes de implementar)
 

@@ -22,4 +22,4 @@ El administrador necesita una vista única donde gestionar lo que ya existe en l
 ## Impact
 
 - **Frontend**: depende de `autenticacion` (rol `administrador`).
-- Consume: `identidad` (organizaciones, usuarios, alta) y `moderacion` (convocatorias, denuncias) en `oportunext-backend`.
+- Consume: `identidad` (usuarios), `organizaciones` (alta, listado, activar/desactivar) y `moderacion` (convocatorias, denuncias) en `oportunext-backend`.
