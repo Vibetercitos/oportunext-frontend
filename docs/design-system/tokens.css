@@ -1,0 +1,76 @@
+/* ============================================================
+   OportuNext · Design Tokens (fuente de verdad)
+   Lenguaje visual del mock. NO usar hex sueltos en componentes:
+   siempre referenciar estas variables (o los alias de Tailwind,
+   ver tailwind.preset.ts). Mock de referencia: artefacto Design
+   "OportuNext — MVP 1 · UI".
+   ============================================================ */
+
+:root {
+  /* ---- Marca (acción) ---- */
+  --on-teal:        #0E8577; /* color de acción: botones primarios, foco, enlaces, logo */
+  --on-teal-deep:   #0A6B60; /* hover/press y texto sobre fondo claro */
+  --on-teal-soft:   #DCF0ED; /* fondos tenues, chips seleccionados suaves, anillos de foco */
+
+  /* ---- Neutros (lienzo) ---- */
+  --on-ink:         #1A1A1F; /* texto principal, botones "dark", paneles de énfasis */
+  --on-muted:       #55555E; /* texto secundario */
+  --on-faint:       #8A8A90; /* placeholders, metadatos */
+  --on-line:        #E6E6E2; /* bordes y divisores */
+  --on-paper:       #F4F4F2; /* fondo de app (neutro cálido) */
+  --on-surface:     #FFFFFF; /* tarjetas y superficies */
+
+  /* ---- Chrome del panel de administración (utilitario) ---- */
+  --on-admin-panel:  #1C1C22; /* barra lateral / cabeceras de tabla oscuras */
+  --on-admin-panel2: #26262E; /* hover dentro del panel oscuro */
+
+  /* ---- Categorías (código de color por causa) ----
+     Cada categoría: base (sólido), -soft (fondo pill), -text (texto sobre -soft, AA). */
+  --cat-educacion:        #2F6FE0;  --cat-educacion-soft:   #E3ECFC;  --cat-educacion-text:   #234FB5;
+  --cat-ambiente:         #5FAE3C;  --cat-ambiente-soft:    #E8F3D8;  --cat-ambiente-text:    #3E6B1A;
+  --cat-salud:            #EF5A62;  --cat-salud-soft:       #FBE4E4;  --cat-salud-text:       #B5323B;
+  --cat-cultura:          #8257E5;  --cat-cultura-soft:     #EFE7FC;  --cat-cultura-text:     #5B36B0;
+  --cat-animales:         #F0A52A;  --cat-animales-soft:    #FBEFD6;  --cat-animales-text:    #8A5A0C;
+  --cat-alimentacion:     #D6457A;  --cat-alimentacion-soft:#FBE3EE;  --cat-alimentacion-text:#A72C63;
+
+  /* ---- Semánticos / estados ----
+     Mapeo de estados de dominio a color:
+       Convocatoria: publicada=success · borrador=neutral · oculta_por_denuncias=warning · dada_de_baja=danger
+       Postulación:  enviada=info · en_revision=warning · aceptada=success · rechazada=danger · retirada=neutral
+       Denuncia:     pendiente=warning · desestimada=neutral · confirmada=danger */
+  --on-success:  #0FA17C;  --on-success-soft:  #E6F3EC;  --on-success-text:  #0B7A52;
+  --on-warning:  #E9A72F;  --on-warning-soft:  #FBEFD6;  --on-warning-text:  #8A5A0C;
+  --on-danger:   #E0344B;  --on-danger-soft:   #FBE3E6;  --on-danger-text:   #A81D30;
+  --on-info:     #2F6FE0;  --on-info-soft:     #E3ECFC;  --on-info-text:     #234FB5;
+  --on-neutral:  #A8A8A2;  --on-neutral-soft:  #EFEFEB;  --on-neutral-text:  #55555E;
+
+  /* ---- Rol (etiqueta de rol) ---- */
+  --role-voluntario-soft: #E3ECFC; --role-voluntario-text: #234FB5;
+  --role-gestor-soft:     #FBE3EE; --role-gestor-text:     #A72C63;
+  --role-admin-bg:        #1A1A1F; --role-admin-text:      #FFFFFF;
+
+  /* ---- Radios ---- */
+  --radius-xs: 7px;    /* lozenge de estado (admin) */
+  --radius-sm: 11px;   /* inputs, botones pequeños */
+  --radius-md: 14px;   /* botones, tiles */
+  --radius-lg: 18px;   /* tarjetas estándar */
+  --radius-xl: 22px;   /* tarjetas destacadas, modales */
+  --radius-pill: 999px;
+  /* Firma de marca: el "arco" (parte superior redondeada de imágenes).
+     Úsalo en el área de imagen de tarjetas destacadas y portadas. */
+  --radius-arch: 120px; /* radio superior; variar 110–200 según altura */
+
+  /* ---- Sombras (solo en elementos elevados/interactivos; el resto es plano) ---- */
+  --shadow-soft:  0 16px 36px -18px rgba(26, 26, 31, 0.22);
+  --shadow-card:  0 22px 44px -22px rgba(26, 26, 31, 0.32); /* hover de tarjeta */
+  --shadow-pop:   0 20px 48px -28px rgba(26, 26, 31, 0.35); /* tarjeta sobre portada */
+
+  /* ---- Tipografía ---- */
+  --font-display: 'Gabarito', system-ui, sans-serif; /* titulares, números grandes, categorías */
+  --font-body:    'Figtree', system-ui, sans-serif;  /* interfaz y texto */
+  --font-mono:    'Spline Sans Mono', ui-monospace, monospace; /* IDs, coordenadas, datos (solo admin) */
+
+  /* ---- Escala tipográfica (tamaño / peso sugerido) ----
+     display 44–74 / 800 (Gabarito) · h1 32–40 / 800 · h2 20–22 / 700
+     body-lg 18 / 400 · body 15–16 / 400 · small 13–14 / 500 · caption 12 / 600 */
+}
