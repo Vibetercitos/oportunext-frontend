@@ -4,6 +4,7 @@ import { BuscarConvocatoriasPage } from '@/pages/buscar-convocatorias'
 import { ConvocatoriaDetallePage } from '@/pages/convocatoria-detalle'
 import { GestorConvocatoriaNuevaPage } from '@/pages/gestor-convocatoria-nueva'
 import { GestorConvocatoriasPage } from '@/pages/gestor-convocatorias'
+import { GestorPostulantesPage, PostulantePerfilPage } from '@/pages/gestor-postulantes'
 import { LoginPage } from '@/pages/login'
 import { MisPostulacionesPage } from '@/pages/mis-postulaciones'
 import { NotFoundPage } from '@/pages/not-found'
@@ -73,6 +74,22 @@ export const routes: RouteObject[] = [
         element: (
           <RequireSession roles={['manager']}>
             <GestorConvocatoriaNuevaPage />
+          </RequireSession>
+        ),
+      },
+      {
+        path: ROUTES.applicants,
+        element: (
+          <RequireSession roles={['manager']}>
+            <GestorPostulantesPage />
+          </RequireSession>
+        ),
+      },
+      {
+        path: ROUTES.applicantProfile,
+        element: (
+          <RequireSession roles={['manager']}>
+            <PostulantePerfilPage />
           </RequireSession>
         ),
       },

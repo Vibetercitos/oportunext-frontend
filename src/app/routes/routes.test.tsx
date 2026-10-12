@@ -87,10 +87,10 @@ describe('Rutas protegidas', () => {
     startSession(backend.sessionFor(manager))
 
     const router = await openApp('/')
-    await expect.element(page.getByRole('heading', { name: 'Mis convocatorias' })).toBeVisible()
+    await expect.element(page.getByRole('heading', { name: 'Tus convocatorias' })).toBeVisible()
 
     await router.navigate('/login')
-    await expect.element(page.getByRole('heading', { name: 'Mis convocatorias' })).toBeVisible()
+    await expect.element(page.getByRole('heading', { name: 'Tus convocatorias' })).toBeVisible()
   })
 
   it('las pantallas mock principales renderizan sobre las rutas protegidas', async () => {
