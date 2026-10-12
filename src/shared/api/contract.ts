@@ -1,0 +1,36 @@
+/**
+ * Types of the identity API contract. Source of truth: the "Contrato de la
+ * API" table in oportunext-backend (add-identidad-auth/design.md).
+ */
+
+export type Role = 'volunteer' | 'manager' | 'admin'
+
+export interface SessionUser {
+  id: string
+  email: string
+  role: Role
+  organization: { id: string; name: string } | null
+}
+
+export interface TokenPair {
+  accessToken: string
+  refreshToken: string
+}
+
+export interface LoginResponse extends TokenPair {
+  user: SessionUser
+}
+
+export type AccountLinkType = 'set_password' | 'password_reset'
+
+export interface FieldError {
+  field: string
+  message: string
+}
+
+export interface ApiErrorBody {
+  statusCode: number
+  code: string
+  message: string
+  fields?: FieldError[]
+}

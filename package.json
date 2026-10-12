@@ -3,23 +3,47 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint:fsd": "steiger ./src"
   },
   "dependencies": {
+    "@hookform/resolvers": "^5.9.1",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "react-hook-form": "^7.89.0",
+    "react-router": "^8.4.0",
+    "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@feature-sliced/steiger-plugin": "^0.7.0",
+    "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
+    "@vitest/browser-playwright": "^4.1.11",
+    "msw": "^2.15.0",
     "oxlint": "^1.81.0",
+    "playwright": "^1.63.0",
+    "steiger": "^0.6.0",
+    "tailwindcss": "^4.3.3",
     "typescript": "~6.0.2",
-    "vite": "^8.3.0"
+    "vite": "^8.3.0",
+    "vitest": "^4.1.11",
+    "vitest-browser-react": "^2.3.0"
+  },
+  "msw": {
+    "workerDirectory": [
+      "test/msw/public"
+    ]
   }
 }

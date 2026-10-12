@@ -1,0 +1,97 @@
+import { HttpResponse } from 'msw'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
+import {
+  createIdentityBackend,
+  type IdentityBackend,
+  PASSWORD,
+} from '@test/msw/identity-backend'
+import { worker } from '@test/msw/worker'
+import { renderRoute } from '@test/support/render-route'
+import { RegisterPage } from './RegisterPage'
+
+let backend: IdentityBackend
+
+beforeEach(async () => {
+  backend = createIdentityBackend()
+  worker.use(...backend.handlers)
+  await renderRoute(<RegisterPage />, { path: '/register' })
+})
+
+async function fillForm(email: string, password: string, accept = true) {
+  await page.getByLabelText('Correo').fill(email)
+  await page.getByLabelText('Contraseña').fill(password)
+  if (accept) await page.getByLabelText('Acepto el tratamiento de mis datos personales.').click()
+  await page.getByRole('button', { name: 'Crear cuenta' }).click()
+}
+
+describe('Registro de voluntario', () => {
+  it('muestra el texto del consentimiento con su versión', async () => {
+    await expect
+      .element(page.getByRole('heading', { name: /Tratamiento de datos personales \(versión 2026-10\)/ }))
+      .toBeVisible()
+  })
+
+  it('Registro exitoso: lleva al login con un mensaje, sin iniciar sesión', async () => {
+    await fillForm('ana@correo.com', PASSWORD)
+
+    await expect.element(page.getByTestId('location')).toHaveTextContent('/login')
+    await expect.element(page.getByTestId('notice')).toHaveTextContent('Tu cuenta fue creada')
+    expect(backend.requestsTo('/auth/register')[0].body).toEqual({
+      email: 'ana@correo.com',
+      password: PASSWORD,
+      consentAccepted: true,
+      consentVersion: '2026-10',
+    })
+    expect(localStorage.length).toBe(0)
+  })
+
+  it('Correo ya registrado: mensaje genérico que no confirma la cuenta', async () => {
+    backend.addUser({ email: 'ana@correo.com' })
+
+    await fillForm('ana@correo.com', PASSWORD)
+
+    await expect
+      .element(page.getByRole('alert'))
+      .toHaveTextContent('No pudimos crear la cuenta con ese correo')
+    await expect.element(page.getByTestId('location')).not.toBeInTheDocument()
+  })
+
+  it('Contraseña que no cumple la política: indica el requisito y no envía', async () => {
+    await fillForm('ana@correo.com', '123456789')
+
+    await expect
+      .element(page.getByText('La contraseña debe tener al menos 10 caracteres.'))
+      .toBeVisible()
+    expect(backend.requestsTo('/auth/register')).toHaveLength(0)
+  })
+
+  it('Contraseña que no cumple la política: más de 72 bytes por las tildes', async () => {
+    await fillForm('ana@correo.com', 'á'.repeat(40))
+
+    await expect.element(page.getByText(/La contraseña es demasiado larga/)).toBeVisible()
+    expect(backend.requestsTo('/auth/register')).toHaveLength(0)
+  })
+
+  it('no envía el formulario sin aceptar el consentimiento', async () => {
+    await fillForm('ana@correo.com', PASSWORD, false)
+
+    await expect.element(page.getByText(/Debes aceptar el tratamiento/)).toBeVisible()
+    expect(backend.requestsTo('/auth/register')).toHaveLength(0)
+  })
+
+  it('Texto del consentimiento desactualizado: pide recargar la página', async () => {
+    backend.failNext('POST', '/auth/register', () =>
+      HttpResponse.json(
+        { statusCode: 400, code: 'CONSENT_VERSION_MISMATCH', message: 'x' },
+        { status: 400 },
+      ),
+    )
+
+    await fillForm('ana@correo.com', PASSWORD)
+
+    await expect
+      .element(page.getByRole('alert'))
+      .toHaveTextContent('Recarga la página para leer la versión vigente')
+  })
+})

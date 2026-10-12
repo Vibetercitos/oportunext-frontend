@@ -2,7 +2,7 @@
 
 ## Context
 
-Depende de `autenticacion` (rol `administrador`). Consume `identidad` (organizaciones, usuarios, alta) y `moderacion` (convocatorias, denuncias) de `oportunext-backend` — dos capabilities de backend distintas detrás de una sola vista de frontend.
+Depende de `autenticacion` (rol `administrador`). Consume `identidad` (usuarios), `organizaciones` (alta, listado, activar/desactivar) y `moderacion` (convocatorias, denuncias) de `oportunext-backend` — tres capabilities de backend detrás de una sola vista de frontend.
 
 ## Goals / Non-Goals
 
@@ -32,4 +32,4 @@ Cada sección (organizaciones, convocatorias, usuarios, denuncias) es su propia 
 
 ## Riesgos / Trade-offs
 
-- **[Riesgo]** El panel consume 2 capabilities de backend distintas (`identidad` y `moderacion`); si una cambia su contrato sin avisar, rompe una sección sin afectar a las otras → **[Mitigación]** aceptado — es justamente la ventaja de tenerlas separadas por capability en vez de una sola "admin API" monolítica, el radio de impacto queda acotado a la sección correspondiente.
+- **[Riesgo]** El panel consume 3 capabilities de backend distintas (`identidad`, `organizaciones` y `moderacion`); si una cambia su contrato sin avisar, rompe una sección sin afectar a las otras → **[Mitigación]** aceptado — es justamente la ventaja de tenerlas separadas por capability en vez de una sola "admin API" monolítica, el radio de impacto queda acotado a la sección correspondiente.

@@ -23,8 +23,18 @@ Fuera del MVP 1 (quedan para después): Matching IA, ingesta automática de conv
 ## Desarrollo local
 
 ```bash
+nvm use                         # Node 24, la versión de .nvmrc
+cp .env.example .env            # VITE_API_URL apunta al backend local
 npm install
 npm run dev
+```
+
+## Pruebas
+
+```bash
+npx playwright install chromium # una sola vez: navegador para las pruebas
+npm test                        # pruebas de componentes en Chromium real (Vitest Browser Mode + MSW)
+npm run lint:fsd                # reglas de Feature-Sliced Design (Steiger)
 ```
 
 ## Build
