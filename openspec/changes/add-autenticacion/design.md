@@ -65,7 +65,7 @@ El access token vive solo en memoria. El refresh token se guarda en `localStorag
 **Alternativa descartada por ahora:** cookie `httpOnly`, porque requiere cambiar la spec de `identidad`. Queda como mejora futura.
 
 ### Coordinación entre pestañas
-La renovación se serializa con `navigator.locks.request('oportunext-session-refresh', ...)`: al obtener el lock, la pestaña revisa si otra ya guardó un refresh token nuevo y, en ese caso, lo usa en lugar de renovar. El cierre de sesión se propaga con el evento `storage` sobre la clave del refresh token.
+La renovación se serializa con `navigator.locks.request('oportunext-session-refresh', ...)`: al obtener el lock, la pestaña lee el refresh token más reciente de `localStorage` (otra pestaña pudo haberlo rotado) y renueva con ese. Como el access token vive en la memoria de cada pestaña, cada una necesita su propia renovación; el lock garantiza que nunca se use un refresh token ya reemplazado. Dentro de una pestaña, varias peticiones con 401 comparten una sola renovación en curso. El cierre de sesión se propaga con el evento `storage` sobre la clave del refresh token.
 
 **Por qué:** sin coordinación, dos pestañas renuevan con el mismo token y la detección de reuso del backend podría revocar la sesión. El margen de 30 segundos del backend cubre los navegadores sin `navigator.locks`.
 

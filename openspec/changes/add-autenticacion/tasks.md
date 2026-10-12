@@ -9,9 +9,9 @@
 
 ## 2. Shared y entidad de sesión
 
-- [ ] 2.1 `shared/api`: cliente sobre `fetch` configurable con `configureApi` (renovar ante 401 salvo en los endpoints públicos de `/auth/*`, un solo reintento, aviso de sesión expirada) y lectura de los errores del contrato (`code`, `fields` y `Retry-After`), y verificar con tests unitarios "Token expirado durante una sesión activa", "Renovación fallida" y que un 401 del login no dispara la renovación. **Datos:** tokens y respuestas vienen del backend; el cliente no persiste nada
-- [ ] 2.2 `shared/lib/cross-tab`: lock (`navigator.locks`) y aviso entre pestañas (evento `storage`) genéricos, que `entities/session` usa para serializar la renovación y propagar el cierre de sesión, y verificar con tests "Dos pestañas con el token expirado" y "Cerrar sesión en una pestaña". **Datos:** estado local del navegador
-- [ ] 2.3 `entities/session`: store de sesión (usuario, rol, organización, estado) y refresh token en `localStorage`, reemplazado en cada renovación, y verificar con test unitario que todo se limpia al cerrar sesión. **Datos:** usuario, rol y organización vienen del backend (`GET /auth/me`); access token en memoria; refresh token en `localStorage`
+- [x] 2.1 `shared/api`: cliente sobre `fetch` configurable con `configureApi` (renovar ante 401 salvo en los endpoints públicos de `/auth/*`, un solo reintento, aviso de sesión expirada) y lectura de los errores del contrato (`code`, `fields` y `Retry-After`), y verificar con tests unitarios "Token expirado durante una sesión activa", "Renovación fallida" y que un 401 del login no dispara la renovación. **Datos:** tokens y respuestas vienen del backend; el cliente no persiste nada
+- [x] 2.2 `shared/lib/cross-tab`: lock (`navigator.locks`) y aviso entre pestañas (evento `storage`) genéricos, que `entities/session` usa para serializar la renovación y propagar el cierre de sesión, y verificar con tests "Dos pestañas con el token expirado" y "Cerrar sesión en una pestaña". **Datos:** estado local del navegador
+- [x] 2.3 `entities/session`: store de sesión (usuario, rol, organización, estado) y refresh token en `localStorage`, reemplazado en cada renovación, y verificar con test unitario que todo se limpia al cerrar sesión. **Datos:** usuario, rol y organización vienen del backend (`GET /auth/me`); access token en memoria; refresh token en `localStorage`
 
 ## 3. Páginas (con tests de componente: Vitest Browser Mode + MSW)
 

@@ -137,11 +137,11 @@ El sistema SHALL renovar la sesión al recibir una respuesta de token expirado y
 - **THEN** la aplicación cierra la sesión local y lleva al login
 
 ### Requirement: Sesión coordinada entre pestañas
-El sistema SHALL coordinar la renovación entre las pestañas abiertas para que solo una renueve a la vez, y SHALL cerrar la sesión en todas las pestañas cuando se cierra en una.
+El sistema SHALL coordinar la renovación entre las pestañas abiertas para que solo una renueve a la vez y cada una use el refresh token más reciente, y SHALL cerrar la sesión en todas las pestañas cuando se cierra en una.
 
 #### Scenario: Dos pestañas con el token expirado
 - **WHEN** dos pestañas necesitan renovar la sesión al mismo tiempo
-- **THEN** solo una pide la renovación, la otra usa el resultado y ambas siguen con la sesión activa
+- **THEN** renuevan una después de la otra, la segunda con el refresh token que dejó la primera, ninguna usa un refresh token ya reemplazado y ambas siguen con la sesión activa
 
 #### Scenario: Cerrar sesión en una pestaña
 - **WHEN** la persona cierra sesión en una pestaña
