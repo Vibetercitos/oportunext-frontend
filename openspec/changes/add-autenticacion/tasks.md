@@ -2,10 +2,10 @@
 
 ## 1. Base del proyecto (Iteración 0)
 
-- [ ] 1.1 Instalar Vitest con `@vitest/browser-playwright` (Chromium, sin interfaz), `vitest-browser-react` y MSW; agregar el script `test` y un paso de pruebas en `.github/workflows/ci.yml`, y verificar con una prueba de humo que corre en CI
-- [ ] 1.2 Instalar Steiger con `@feature-sliced/steiger-plugin`; agregar el script `lint:fsd` y su paso en CI, y verificar que pasa sobre la estructura inicial
-- [ ] 1.3 Instalar React Router, React Hook Form y Zod; crear las capas FSD (`app`, `pages`, `widgets`, `features`, `entities`, `shared`) con el alias `@/`
-- [ ] 1.4 Plugin de Vite con `apply: 'build'` que agrega a `index.html` la política de seguridad de contenido y `Referrer-Policy: no-referrer` mediante `<meta>` solo en el build de producción, y verificar que `npm run dev` mantiene la recarga en vivo y que `npm run build` genera el `index.html` con ambas etiquetas
+- [x] 1.1 Instalar Vitest con `@vitest/browser-playwright` (Chromium, sin interfaz), `vitest-browser-react` y MSW; agregar el script `test` y un paso de pruebas en `.github/workflows/ci.yml`, y verificar con una prueba de humo que corre en CI
+- [x] 1.2 Instalar Steiger con `@feature-sliced/steiger-plugin`; agregar el script `lint:fsd` y su paso en CI, y verificar que pasa sobre la estructura inicial
+- [x] 1.3 Instalar React Router, React Hook Form y Zod; crear las capas FSD (`app`, `pages`, `widgets`, `features`, `entities`, `shared`) con el alias `@/`
+- [x] 1.4 Plugin de Vite con `apply: 'build'` que agrega a `index.html` la política de seguridad de contenido y `Referrer-Policy: no-referrer` mediante `<meta>` solo en el build de producción, y verificar que `npm run dev` mantiene la recarga en vivo y que `npm run build` genera el `index.html` con ambas etiquetas
 
 ## 2. Shared y entidad de sesión
 

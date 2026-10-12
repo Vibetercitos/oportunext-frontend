@@ -25,8 +25,10 @@ Ver `proposal.md` (Why). Consume `identidad` de `oportunext-backend`. El reposit
 - **Cliente HTTP:** un wrapper propio sobre `fetch` en `shared/api`.
 - **Pruebas:** Vitest Browser Mode con `@vitest/browser-playwright` (Chromium, sin interfaz en CI), `vitest-browser-react` y MSW (`msw/browser`) para simular la API.
 - **Arquitectura:** Steiger con `@feature-sliced/steiger-plugin`.
+- **Estilos:** Tailwind CSS v4 con su plugin de Vite; los componentes base (botón, campo de texto, alertas) viven en `shared/ui`.
+- **Versiones:** se fijan versiones estables con al menos dos semanas de publicadas (Vitest 4, como el backend, y MSW 2), y Node 24 en `.nvmrc`.
 
-**Por qué:** son las opciones más difundidas en el ecosistema React y no se solapan entre sí. **Alternativas descartadas:** TanStack Router (menos difundido en el equipo), axios (no aporta frente a `fetch` para este uso) y jsdom (simula el DOM, contrario al ADR-013).
+**Por qué:** son las opciones más difundidas en el ecosistema React y no se solapan entre sí. **Alternativas descartadas:** TanStack Router (menos difundido en el equipo), axios (no aporta frente a `fetch` para este uso), jsdom (simula el DOM, contrario al ADR-013) y una librería de componentes como MUI (más pesada y con su propio sistema de estilos).
 
 ### Ubicación en FSD (pages first)
 - `pages/login`, `pages/register`, `pages/set-password`, `pages/reset-password` (solicitud y nueva contraseña): cada flujo vive en su página porque solo lo usa esa página.
