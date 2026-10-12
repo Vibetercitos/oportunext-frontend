@@ -22,9 +22,9 @@
 
 ## 4. Feature, widget y app
 
-- [ ] 4.1 `features/logout`: envía el refresh token a `POST /auth/logout` sin pasar por la renovación, y verificar "Logout exitoso" y "Logout sin respuesta del backend". **Datos:** limpia el estado local aunque el backend no responda
-- [ ] 4.2 `widgets/role-menu`, y verificar "Menú de voluntario", "Menú de gestor" y "Menú de administrador". **Datos:** el rol viene de `entities/session`
-- [ ] 4.3 `app/routes`: rutas, guardas, inicio por rol, destino posterior al login solo interno y restauración de la sesión con `GET /auth/me`, y verificar "Ruta protegida sin sesión", "Ruta de otro rol", "Destino externo", "Recarga con sesión vigente" y "Recarga con sesión vencida"
+- [x] 4.1 Cierre de sesión en `widgets/role-menu`: envía el refresh token a `POST /auth/logout` sin pasar por la renovación, y verificar "Logout exitoso" y "Logout sin respuesta del backend". **Datos:** limpia el estado local aunque el backend no responda
+- [x] 4.2 `widgets/role-menu`, y verificar "Menú de voluntario", "Menú de gestor" y "Menú de administrador". **Datos:** el rol viene de `entities/session`
+- [x] 4.3 `app/routes`: rutas, guardas, inicio por rol, destino posterior al login solo interno y restauración de la sesión con `GET /auth/me`, y verificar "Ruta protegida sin sesión", "Ruta de otro rol", "Destino externo", "Recarga con sesión vigente" y "Recarga con sesión vencida"
 
 ## 5. Verificación de extremo a extremo (integración con MSW)
 

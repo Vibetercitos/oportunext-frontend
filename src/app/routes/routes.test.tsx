@@ -1,0 +1,120 @@
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
+import { render } from 'vitest-browser-react'
+import {
+  createIdentityBackend,
+  type IdentityBackend,
+  PASSWORD,
+} from '@test/msw/identity-backend'
+import { worker } from '@test/msw/worker'
+import {
+  endSession,
+  getAccessToken,
+  refreshSession,
+  restoreSession,
+  startSession,
+} from '@/entities/session'
+import { configureApi } from '@/shared/api'
+import { routes } from './routes'
+
+let backend: IdentityBackend
+
+beforeEach(() => {
+  backend = createIdentityBackend()
+  worker.use(...backend.handlers)
+  configureApi({ getAccessToken, refreshSession, onSessionExpired: endSession })
+  endSession()
+})
+
+async function openApp(path: string) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  await render(<RouterProvider router={router} />)
+  return router
+}
+
+function volunteer() {
+  return backend.addUser({ email: 'ana@correo.com' })
+}
+
+async function signIn(email: string) {
+  await page.getByLabelText('Correo').fill(email)
+  await page.getByLabelText('Contraseña').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Ingresar' }).click()
+}
+
+describe('Rutas protegidas', () => {
+  it('Ruta protegida sin sesión: va al login y, tras iniciar sesión, a la ruta pedida', async () => {
+    volunteer()
+    const router = await openApp('/profile')
+
+    await expect.element(page.getByRole('heading', { name: 'Inicia sesión' })).toBeVisible()
+    expect(router.state.location.pathname + router.state.location.search).toBe(
+      '/login?from=%2Fprofile',
+    )
+
+    await signIn('ana@correo.com')
+
+    await expect.element(page.getByRole('heading', { name: 'Mi perfil' })).toBeVisible()
+    expect(router.state.location.pathname).toBe('/profile')
+  })
+
+  it('Ruta de otro rol: un voluntario que abre el panel va a su inicio', async () => {
+    startSession(backend.sessionFor(volunteer()))
+    const router = await openApp('/admin')
+
+    await expect.element(page.getByRole('heading', { name: 'Buscar convocatorias' })).toBeVisible()
+    expect(router.state.location.pathname).toBe('/opportunities')
+  })
+
+  it('Destino externo: lo ignora y lleva al inicio del rol', async () => {
+    volunteer()
+    const router = await openApp(`/login?from=${encodeURIComponent('//sitio-malicioso.example')}`)
+
+    await signIn('ana@correo.com')
+
+    await expect.element(page.getByRole('heading', { name: 'Buscar convocatorias' })).toBeVisible()
+    expect(router.state.location.pathname).toBe('/opportunities')
+  })
+
+  it('el inicio "/" lleva a cada rol a su vista y una sesión no vuelve al login', async () => {
+    const manager = backend.addUser({
+      email: 'gestor@techo.org',
+      role: 'manager',
+      organization: { id: 'o1', name: 'Techo Perú' },
+    })
+    startSession(backend.sessionFor(manager))
+
+    const router = await openApp('/')
+    await expect.element(page.getByRole('heading', { name: 'Mis convocatorias' })).toBeVisible()
+
+    await router.navigate('/login')
+    await expect.element(page.getByRole('heading', { name: 'Mis convocatorias' })).toBeVisible()
+  })
+})
+
+describe('Restaurar la sesión al recargar', () => {
+  it('Recarga con sesión vigente: restaura la sesión y el rol sin mostrar el login', async () => {
+    const session = backend.sessionFor(volunteer())
+    localStorage.setItem('oportunext.refreshToken', session.refreshToken)
+
+    const restoring = restoreSession()
+    const router = await openApp('/applications')
+    await restoring
+
+    await expect.element(page.getByRole('heading', { name: 'Mis postulaciones' })).toBeVisible()
+    await expect.element(page.getByText('ana@correo.com')).toBeVisible()
+    expect(router.state.location.pathname).toBe('/applications')
+  })
+
+  it('Recarga con sesión vencida: lleva al login', async () => {
+    localStorage.setItem('oportunext.refreshToken', 'vencido')
+
+    const restoring = restoreSession()
+    const router = await openApp('/applications')
+    await restoring
+
+    await expect.element(page.getByRole('heading', { name: 'Inicia sesión' })).toBeVisible()
+    expect(router.state.location.pathname).toBe('/login')
+  })
+})

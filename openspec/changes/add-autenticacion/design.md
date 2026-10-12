@@ -33,9 +33,9 @@ Ver `proposal.md` (Why). Consume `identidad` de `oportunext-backend`. El reposit
 ### Ubicación en FSD (pages first)
 - `pages/login`, `pages/register`, `pages/set-password`, `pages/reset-password` (solicitud y nueva contraseña): cada flujo vive en su página porque solo lo usa esa página.
 - `features/password-link`: lee el token del enlace, lo verifica y define la contraseña. Lo usan `pages/set-password` y `pages/reset-password`, que hacen el mismo flujo con distinto tipo de enlace; por eso se extrae en vez de duplicarlo en cada página.
-- `features/logout`: es una feature porque la usa el menú en todas las páginas.
+- Cierre de sesión: vive en `widgets/role-menu` (segmentos `api`, `model` y `ui`), porque el menú es su único consumidor; Steiger marca una feature con una sola referencia (`insignificant-slice`). Si otra pantalla lo necesita, se extrae a `features/logout`.
 - `entities/session`: modelo y store de la sesión (usuario, rol, organización y estado).
-- `widgets/role-menu`: el menú, presente en todas las páginas.
+- `widgets/role-menu`: el menú según el rol, con el cierre de sesión, presente en todas las pantallas autenticadas.
 - `app/routes`: rutas, guardas, inicio por rol y restauración de la sesión al arrancar.
 - `shared/api`: cliente HTTP. `shared/lib/cross-tab`: lock y aviso entre pestañas, genéricos (no conocen la sesión; los usa `entities/session`). `shared/config`: inicio de cada rol y versión del consentimiento.
 

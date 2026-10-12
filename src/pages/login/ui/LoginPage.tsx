@@ -5,8 +5,8 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { z } from 'zod'
 import { startSession } from '@/entities/session'
 import { describeError, isApiError } from '@/shared/api'
-import { HOME_BY_ROLE, ROUTES } from '@/shared/config'
-import { safeInternalPath } from '@/shared/lib/navigation'
+import { ROUTES } from '@/shared/config'
+import { postLoginPath } from '@/shared/lib/navigation'
 import { emailSchema } from '@/shared/lib/validation'
 import { Alert, AuthCard, Button, TextField } from '@/shared/ui'
 import { login } from '../api/login'
@@ -39,9 +39,7 @@ export function LoginPage() {
     try {
       const session = await login(email, password)
       startSession(session)
-      const destination =
-        safeInternalPath(searchParams.get('from')) ?? HOME_BY_ROLE[session.user.role]
-      navigate(destination, { replace: true })
+      navigate(postLoginPath(searchParams.get('from'), session.user.role), { replace: true })
     } catch (error) {
       setFormError(
         // Same text for wrong credentials and inactive accounts.
