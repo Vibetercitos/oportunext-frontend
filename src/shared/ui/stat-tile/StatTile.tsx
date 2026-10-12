@@ -1,7 +1,7 @@
 export interface StatTileProps {
   value: string
   label: string
-  tone?: 'light' | 'dark' | 'brand' | 'warning'
+  tone?: 'light' | 'dark' | 'brand' | 'warning' | 'success'
 }
 
 const TONES = {
@@ -9,6 +9,7 @@ const TONES = {
   dark: 'border-ink bg-ink text-white',
   brand: 'border-brand-soft bg-brand-soft text-brand-deep',
   warning: 'border-warning-soft bg-warning-soft text-warning-text',
+  success: 'border-success-soft bg-success-soft text-success-text',
 } as const
 
 export function StatTile({ value, label, tone = 'light' }: StatTileProps) {

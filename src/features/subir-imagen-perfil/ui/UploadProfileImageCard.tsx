@@ -8,10 +8,8 @@ import {
 import { Button } from '@/shared/ui'
 
 export function UploadProfileImageCard({
-  profile,
   onUploaded,
 }: {
-  profile: VolunteerProfile
   onUploaded: (profile: VolunteerProfile) => void
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
