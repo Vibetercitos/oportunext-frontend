@@ -36,3 +36,11 @@ export interface ApiErrorBody {
   message: string
   fields?: FieldError[]
 }
+
+/** Paginated list of the API contract. */
+export interface Page<T> {
+  items: T[]
+  total: number
+  page: number
+  pageSize: number
+}

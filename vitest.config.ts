@@ -23,6 +23,8 @@ export default defineConfig((env) =>
         'msw',
         'msw/browser',
         'vitest-browser-react',
+        'leaflet',
+        'react-leaflet',
       ],
     },
     test: {

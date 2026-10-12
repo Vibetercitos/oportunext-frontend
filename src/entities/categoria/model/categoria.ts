@@ -38,3 +38,21 @@ export const CATEGORY_META: Record<Categoria, { label: string; classes: string; 
     gradient: 'bg-gradient-to-br from-cat-alimentacion to-cat-alimentacion-text',
   },
 }
+
+/** Category values of the API contract (backend `opportunities.category`). */
+export const CATEGORY_VALUES = ['education', 'environment', 'health', 'culture', 'animals', 'food'] as const
+export type CategoryValue = (typeof CATEGORY_VALUES)[number]
+
+const CATEGORY_BY_VALUE: Record<CategoryValue, Categoria> = {
+  education: 'educacion',
+  environment: 'ambiente',
+  health: 'salud',
+  culture: 'cultura',
+  animals: 'animales',
+  food: 'alimentacion',
+}
+
+/** Design-system key (colors and label) of an API category. */
+export function categoryOf(value: CategoryValue): Categoria {
+  return CATEGORY_BY_VALUE[value]
+}
