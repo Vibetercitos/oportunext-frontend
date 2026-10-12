@@ -1,4 +1,4 @@
-import { Avatar, ImageUploadButton } from '@/shared/ui'
+import { Avatar } from '@/shared/ui'
 import { interestOptions, type VolunteerProfile } from '../model/profile'
 
 const AVAILABILITY_SHORT: Record<string, string> = {
@@ -10,13 +10,7 @@ const AVAILABILITY_SHORT: Record<string, string> = {
 }
 
 /** Mirrors the "Así te ve una organización" preview from the UI design. */
-export function ProfilePreviewCard({
-  profile,
-  onUploadPhoto,
-}: {
-  profile: VolunteerProfile
-  onUploadPhoto: (file: File) => void
-}) {
+export function ProfilePreviewCard({ profile }: { profile: VolunteerProfile }) {
   const fullName = [profile.firstName, profile.lastName].filter(Boolean).join(' ') || 'Tu nombre'
   const location = [profile.district, profile.department].filter(Boolean).join(', ')
   const availability = profile.availability ? AVAILABILITY_SHORT[profile.availability] : null
@@ -37,18 +31,11 @@ export function ProfilePreviewCard({
       </div>
       <div className="bg-surface p-5">
         <div className="flex items-center gap-3">
-          <div className="relative inline-block">
-            {profile.profilePhotoUrl ? (
-              <img src={profile.profilePhotoUrl} alt={fullName} className="size-11 rounded-full object-cover" />
-            ) : (
-              <Avatar name={fullName} />
-            )}
-            <ImageUploadButton
-              label="Cambiar foto de perfil"
-              onSelect={onUploadPhoto}
-              className="absolute -bottom-1 -right-1 size-5"
-            />
-          </div>
+          {profile.profilePhotoUrl ? (
+            <img src={profile.profilePhotoUrl} alt={fullName} className="size-11 rounded-full object-cover" />
+          ) : (
+            <Avatar name={fullName} />
+          )}
           <div>
             <p className="font-semibold">{fullName}</p>
             {subtitle && <p className="text-sm text-muted">{subtitle}</p>}

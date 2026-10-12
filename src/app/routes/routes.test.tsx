@@ -56,7 +56,7 @@ describe('Rutas protegidas', () => {
 
     await signIn('ana@correo.com')
 
-    await expect.element(page.getByRole('heading', { name: 'Mi perfil' })).toBeVisible()
+    await expect.element(page.getByRole('button', { name: 'Editar perfil' })).toBeVisible()
     expect(router.state.location.pathname).toBe('/profile')
   })
 

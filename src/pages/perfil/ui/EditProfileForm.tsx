@@ -5,11 +5,11 @@ import {
   availabilityOptions,
   documentTypes,
   interestOptions,
-  skillSuggestions,
   type ProfileSkill,
   type SaveProfilePayload,
   type VolunteerProfile,
 } from '../model/profile'
+import { SkillTagInput } from './SkillTagInput'
 
 const empty = (value: string | null | undefined) => value ?? ''
 
@@ -35,7 +35,6 @@ export function EditProfileForm({
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [error, setError] = useState<string | null>(null)
   const [selectedSkills, setSelectedSkills] = useState<ProfileSkill[]>(profile.skills)
-  const [customSkill, setCustomSkill] = useState('')
   const [selectedInterests, setSelectedInterests] = useState<string[]>(profile.interests)
 
   function setStatusAndNotify(next: typeof status) {
@@ -71,21 +70,6 @@ export function EditProfileForm({
       setStatusAndNotify('error')
       setError('No pudimos guardar el perfil. Revisa los campos e inténtalo otra vez.')
     }
-  }
-
-  function toggleSkill(label: string, source: ProfileSkill['source']) {
-    setSelectedSkills((current) =>
-      current.some((skill) => skill.label === label)
-        ? current.filter((skill) => skill.label !== label)
-        : [...current, { label, source }],
-    )
-  }
-
-  function addCustomSkill() {
-    const label = customSkill.trim()
-    if (!label) return
-    toggleSkill(label, 'free_text')
-    setCustomSkill('')
   }
 
   function toggleInterest(value: string) {
@@ -176,37 +160,7 @@ export function EditProfileForm({
 
         <div className="mt-5">
           <p className="mb-2 text-sm font-semibold text-ink">Habilidades</p>
-          <div className="flex flex-wrap items-center gap-2">
-            {skillSuggestions.map((skill) => (
-              <button
-                key={skill}
-                type="button"
-                onClick={() => toggleSkill(skill, 'catalog')}
-                className={`focus-ring inline-flex min-h-9 items-center rounded-full border px-4 text-sm font-semibold transition ${
-                  selectedSkills.some((item) => item.label === skill)
-                    ? 'border-brand bg-brand text-white'
-                    : 'border-dashed border-line text-muted hover:bg-paper'
-                }`}
-              >
-                {skill}
-              </button>
-            ))}
-          </div>
-          <div className="mt-3 flex max-w-sm gap-2">
-            <TextField
-              label="Agregar otra habilidad"
-              value={customSkill}
-              onChange={(event) => setCustomSkill(event.target.value)}
-              className="min-w-0"
-            />
-            <button
-              type="button"
-              onClick={addCustomSkill}
-              className="focus-ring mt-6 min-h-12 shrink-0 rounded-sm border-[1.5px] border-line px-4 text-sm font-semibold text-ink transition hover:bg-paper"
-            >
-              Añadir
-            </button>
-          </div>
+          <SkillTagInput skills={selectedSkills} onChange={setSelectedSkills} />
         </div>
 
         <label className="mt-5 block space-y-1 text-sm font-semibold text-ink">

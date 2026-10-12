@@ -1,18 +1,21 @@
 import { useEffect, useState } from 'react'
 import { describeError } from '@/shared/api'
 import { Alert, Button, PageSpinner } from '@/shared/ui'
-import { profileApi, uploadToTarget } from '../api/profile-api'
+import { profileApi, uploadToTarget, type ProfileImageType } from '../api/profile-api'
 import type { VolunteerProfile } from '../model/profile'
 import { EditProfileForm, PROFILE_FORM_ID } from './EditProfileForm'
 import { ProfileCompleteness } from './ProfileCompleteness'
+import { ProfileMediaCard } from './ProfileMediaCard'
 import { ProfilePreviewCard } from './ProfilePreviewCard'
+import { ProfileReadView } from './ProfileReadView'
 import { UploadCvCard } from './UploadCvCard'
 
 export function PerfilPage() {
   const [profile, setProfile] = useState<VolunteerProfile | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
-  const [photoError, setPhotoError] = useState<string | null>(null)
+  const [mediaError, setMediaError] = useState<string | null>(null)
+  const [mode, setMode] = useState<'ver' | 'editar'>('ver')
 
   useEffect(() => {
     let cancelled = false
@@ -39,29 +42,48 @@ export function PerfilPage() {
 
   if (!profile) return <PageSpinner label="Cargando tu perfil…" />
 
-  async function uploadProfilePhoto(file: File) {
-    setPhotoError(null)
+  async function uploadImage(type: ProfileImageType, file: File) {
+    setMediaError(null)
     try {
-      const target = await profileApi.requestImageUpload('profile_photo', file)
+      const target = await profileApi.requestImageUpload(type, file)
       await uploadToTarget(file, target)
-      setProfile(await profileApi.confirmImage('profile_photo', target.key))
+      setProfile(await profileApi.confirmImage(type, target.key))
     } catch {
-      setPhotoError('No pudimos subir la foto. Inténtalo otra vez.')
+      setMediaError('No pudimos subir la imagen. Inténtalo otra vez.')
     }
+  }
+
+  if (mode === 'ver') {
+    return (
+      <main className="mx-auto max-w-6xl px-5 py-10">
+        <ProfileReadView profile={profile} onEdit={() => setMode('editar')} />
+      </main>
+    )
   }
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-10">
-      <h1 className="font-display text-5xl font-extrabold tracking-tight">Mi perfil</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="font-display text-5xl font-extrabold tracking-tight">Editar mi perfil</h1>
+        <button type="button" onClick={() => setMode('ver')} className="focus-ring text-sm font-semibold text-muted hover:text-ink">
+          ← Ver mi perfil
+        </button>
+      </div>
       <div className="mt-7 grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="grid gap-5">
+          <ProfileMediaCard
+            profile={profile}
+            onUploadBanner={(file) => uploadImage('banner', file)}
+            onUploadPhoto={(file) => uploadImage('profile_photo', file)}
+            onUploadGalleryImage={(file) => uploadImage('gallery', file)}
+          />
+          {mediaError && <p role="alert" className="text-sm text-danger-text">{mediaError}</p>}
           <EditProfileForm profile={profile} onSaved={setProfile} onStatusChange={setSaveStatus} />
           <UploadCvCard profile={profile} onUploaded={setProfile} />
         </div>
         <div className="grid gap-4 self-start">
           <ProfileCompleteness profile={profile} />
-          <ProfilePreviewCard profile={profile} onUploadPhoto={uploadProfilePhoto} />
-          {photoError && <p role="alert" className="text-sm text-danger-text">{photoError}</p>}
+          <ProfilePreviewCard profile={profile} />
           <Button type="submit" form={PROFILE_FORM_ID} loading={saveStatus === 'saving'} loadingText="Guardando…">
             Guardar cambios
           </Button>

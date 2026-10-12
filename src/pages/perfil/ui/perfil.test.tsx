@@ -26,13 +26,48 @@ beforeEach(() => {
 
 async function openProfile() {
   await renderRoute(<PerfilPage />, { path: '/perfil' })
-  // Wait for the initial GET /perfil to resolve and the form to render.
+  await expect.element(page.getByRole('button', { name: 'Editar perfil' })).toBeVisible()
+}
+
+async function openEditForm() {
+  await openProfile()
+  await page.getByRole('button', { name: 'Editar perfil' }).click()
   await expect.element(page.getByLabelText('Nombres')).toBeInTheDocument()
 }
 
-describe('Mi perfil', () => {
-  it('Guardar el perfil: confirma el guardado y refleja los nuevos datos', async () => {
+describe('Mi perfil: vista de lectura', () => {
+  it('Al entrar se ve el perfil como lo ve una organización, con botón para editar', async () => {
+    backend.setProfile({
+      firstName: 'Ana',
+      lastName: 'Torres',
+      documentType: 'dni',
+      documentNumber: '12345678',
+      department: 'Lima',
+      province: 'Lima',
+      district: 'Miraflores',
+      bio: 'Voluntaria activa',
+    })
     await openProfile()
+
+    await expect.element(page.getByRole('heading', { name: 'Ana Torres' })).toBeVisible()
+    await expect.element(page.getByText('Sobre Ana')).toBeVisible()
+    await expect.element(page.getByText('Voluntaria activa')).toBeVisible()
+    expect(backend.requestsTo('/perfil').filter((r) => r.method === 'PUT')).toHaveLength(0)
+  })
+
+  it('Editar perfil: abre el formulario', async () => {
+    await openProfile()
+
+    await page.getByRole('button', { name: 'Editar perfil' }).click()
+
+    await expect.element(page.getByRole('heading', { name: 'Editar mi perfil' })).toBeVisible()
+    await expect.element(page.getByLabelText('Nombres')).toBeInTheDocument()
+  })
+})
+
+describe('Mi perfil: edición', () => {
+  it('Guardar el perfil: confirma el guardado y refleja los nuevos datos', async () => {
+    await openEditForm()
 
     await page.getByLabelText('Nombres').fill('Ana')
     await page.getByLabelText('Apellidos').fill('Torres')
@@ -44,7 +79,7 @@ describe('Mi perfil', () => {
   })
 
   it('Mínimos obligatorios: el navegador bloquea el envío antes de llamar a la API', async () => {
-    await openProfile()
+    await openEditForm()
 
     await page.getByLabelText('Nombres').fill('')
     await page.getByRole('button', { name: 'Guardar cambios' }).click()
@@ -54,7 +89,7 @@ describe('Mi perfil', () => {
 
   it('Editar un dato guardado: el nuevo valor se guarda y refleja', async () => {
     backend.setProfile({ firstName: 'Ana', lastName: 'Torres', documentType: 'dni', documentNumber: '12345678' })
-    await openProfile()
+    await openEditForm()
 
     const lastName = page.getByLabelText('Apellidos')
     await lastName.fill('Quispe')
@@ -66,7 +101,7 @@ describe('Mi perfil', () => {
 
   it('Subir o reemplazar el CV: lo sube y lo muestra como vigente', async () => {
     backend.setProfile({ firstName: 'Ana', lastName: 'Torres', documentType: 'dni', documentNumber: '12345678' })
-    await openProfile()
+    await openEditForm()
     const pdf = new File(['%PDF-1.4'], 'cv.pdf', { type: 'application/pdf' })
 
     await expect.element(page.getByText('Aún no subes tu CV')).toBeVisible()
@@ -78,7 +113,7 @@ describe('Mi perfil', () => {
   })
 
   it('Archivo no soportado: lo rechaza antes de subirlo y explica por qué', async () => {
-    await openProfile()
+    await openEditForm()
     const notPdf = new File(['hola'], 'cv.txt', { type: 'text/plain' })
 
     await page.getByLabelText('Subir CV').upload(notPdf)
@@ -87,35 +122,56 @@ describe('Mi perfil', () => {
     expect(backend.currentProfile().hasCv).toBe(false)
   })
 
-  it('Subir foto de perfil: la sube y la refleja en la vista previa', async () => {
-    backend.setProfile({
-      firstName: 'Ana',
-      lastName: 'Torres',
-      documentType: 'dni',
-      documentNumber: '12345678',
-      birthDate: '2000-01-01',
-      department: 'Lima',
-      province: 'Lima',
-      district: 'Miraflores',
-      skills: [{ label: 'Tutoría', source: 'catalog' }],
-      interests: ['educacion'],
-      experience: 'Apoyo comunitario',
-      bio: 'Voluntaria activa',
-      availability: 'weekends',
-    })
-    await openProfile()
-    await expect.element(page.getByText('Perfil incompleto')).toBeVisible()
+  it('Cambiar foto, banner y galería: las sube y las refleja', async () => {
+    await openEditForm()
     const photo = new File(['img'], 'foto.png', { type: 'image/png' })
+    const banner = new File(['img'], 'banner.png', { type: 'image/png' })
+    const galleryPhoto = new File(['img'], 'galeria.png', { type: 'image/png' })
 
     await page.getByLabelText('Cambiar foto de perfil').upload(photo)
-
-    await expect.element(page.getByText('¡Listo para postular!')).toBeVisible()
-    expect(backend.currentProfile().isComplete).toBe(true)
+    await expect.element(page.getByRole('img', { name: 'Mi perfil' })).toBeVisible()
     expect(backend.currentProfile().profilePhotoUrl).toBeTruthy()
+
+    await page.getByLabelText('Cambiar banner').upload(banner)
+    await expect.element(page.getByRole('img', { name: 'Banner de tu perfil' })).toBeVisible()
+    expect(backend.currentProfile().bannerPhotoUrl).toBeTruthy()
+
+    await page.getByLabelText('Agregar foto a la galería').upload(galleryPhoto)
+    await expect.element(page.getByRole('img', { name: 'Foto de la galería' })).toBeVisible()
+    expect(backend.currentProfile().galleryPhotoUrls).toHaveLength(1)
+  })
+
+  it('Habilidades: elegir una sugerencia la agrega como pill', async () => {
+    backend.setProfile({ firstName: 'Ana', lastName: 'Torres', documentType: 'dni', documentNumber: '12345678' })
+    await openEditForm()
+
+    await page.getByPlaceholder('Escribe una habilidad y presiona Enter').fill('Enseñ')
+    await page.getByRole('option', { name: 'Enseñanza' }).click()
+
+    await expect.element(page.getByRole('button', { name: 'Quitar Enseñanza' })).toBeVisible()
+    await page.getByRole('button', { name: 'Guardar cambios' }).click()
+    await expect.element(page.getByRole('status')).toHaveTextContent('Perfil guardado')
+    expect(backend.currentProfile().skills).toContainEqual({ label: 'Enseñanza', source: 'catalog' })
+  })
+
+  it('Habilidades: escribir una que no está en el catálogo la agrega como texto libre', async () => {
+    backend.setProfile({ firstName: 'Ana', lastName: 'Torres', documentType: 'dni', documentNumber: '12345678' })
+    await openEditForm()
+
+    const input = page.getByPlaceholder('Escribe una habilidad y presiona Enter')
+    await input.fill('Apicultura urbana')
+    await page.getByRole('button', { name: '+ Agregar "Apicultura urbana"' }).click()
+
+    await expect.element(page.getByRole('button', { name: 'Quitar Apicultura urbana' })).toBeVisible()
+    expect(backend.currentProfile().skills).toEqual([])
+
+    await page.getByRole('button', { name: 'Guardar cambios' }).click()
+    await expect.element(page.getByRole('status')).toHaveTextContent('Perfil guardado')
+    expect(backend.currentProfile().skills).toContainEqual({ label: 'Apicultura urbana', source: 'free_text' })
   })
 
   it('Perfil incompleto: muestra qué falta', async () => {
-    await openProfile()
+    await openEditForm()
 
     await expect.element(page.getByText('Perfil incompleto')).toBeVisible()
     await expect.element(page.getByRole('button', { name: 'nombres', exact: true })).toBeVisible()
