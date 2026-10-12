@@ -30,6 +30,11 @@ Ver `proposal.md` (Why). Consume `identidad` de `oportunext-backend`. El reposit
 
 **Por qué:** son las opciones más difundidas en el ecosistema React y no se solapan entre sí. **Alternativas descartadas:** TanStack Router (menos difundido en el equipo), axios (no aporta frente a `fetch` para este uso), jsdom (simula el DOM, contrario al ADR-013) y una librería de componentes como MUI (más pesada y con su propio sistema de estilos).
 
+### Diseño visual
+Las pantallas de acceso siguen el artboard "Crear cuenta / Iniciar sesión" del mock y los tokens de `docs/design-system/` (paleta, Gabarito y Figtree, arcos). Donde el mock contradice la spec, manda la spec: la contraseña pide al menos 10 caracteres (el mock dice 8), el texto del consentimiento se puede leer completo en la misma pantalla, en un desplegable junto a la casilla, en vez de un enlace a una política que no existe, y el panel no muestra cifras de convocatorias ni de organizaciones hasta que haya un endpoint que las entregue.
+
+**Por qué:** el diseño no cambia el comportamiento; las reglas del registro (política de contraseña y consentimiento según la Ley N.º 29733) vienen de la spec y del contrato con `identidad`.
+
 ### Ubicación en FSD (pages first)
 - `pages/login`, `pages/register`, `pages/set-password`, `pages/reset-password` (solicitud y nueva contraseña): cada flujo vive en su página porque solo lo usa esa página.
 - `features/password-link`: lee el token del enlace, lo verifica y define la contraseña. Lo usan `pages/set-password` y `pages/reset-password`, que hacen el mismo flujo con distinto tipo de enlace; por eso se extrae en vez de duplicarlo en cada página.

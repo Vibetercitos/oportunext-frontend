@@ -8,7 +8,15 @@ import { describeError, isApiError } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
 import { postLoginPath } from '@/shared/lib/navigation'
 import { emailSchema } from '@/shared/lib/validation'
-import { Alert, AuthCard, Button, TextField } from '@/shared/ui'
+import {
+  Alert,
+  AuthLayout,
+  Button,
+  buttonClassName,
+  Divider,
+  TabNav,
+  TextField,
+} from '@/shared/ui'
 import { login } from '../api/login'
 
 const schema = z.object({
@@ -51,48 +59,52 @@ export function LoginPage() {
   })
 
   return (
-    <AuthCard
-      title="Inicia sesión"
-      footer={
-        <>
-          <p>
-            <Link
-              to={ROUTES.forgotPassword}
-              className="font-medium text-emerald-700 hover:underline"
-            >
-              ¿Olvidaste tu contraseña?
-            </Link>
-          </p>
-          <p>
-            ¿Quieres ser voluntario?{' '}
-            <Link to={ROUTES.register} className="font-medium text-emerald-700 hover:underline">
-              Crea tu cuenta
-            </Link>
-          </p>
-        </>
+    <AuthLayout
+      tabs={
+        <TabNav
+          label="Acceso"
+          items={[
+            { label: 'Crear cuenta', to: ROUTES.register },
+            { label: 'Iniciar sesión', to: ROUTES.login },
+          ]}
+        />
       }
+      title="Inicia sesión"
+      description="Qué bueno verte de nuevo."
     >
-      <form onSubmit={onSubmit} noValidate className="space-y-4">
+      <form onSubmit={onSubmit} noValidate className="space-y-5">
         {notice && !formError && <Alert tone="success">{notice}</Alert>}
         {formError && <Alert tone="error">{formError}</Alert>}
         <TextField
           label="Correo"
           type="email"
           autoComplete="email"
+          placeholder="tucorreo@ejemplo.com"
           error={errors.email?.message}
           {...register('email')}
         />
-        <TextField
-          label="Contraseña"
-          type="password"
-          autoComplete="current-password"
-          error={errors.password?.message}
-          {...register('password')}
-        />
-        <Button type="submit" loading={isSubmitting} loadingText="Ingresando…">
+        <div className="space-y-2">
+          <TextField
+            label="Contraseña"
+            type="password"
+            autoComplete="current-password"
+            error={errors.password?.message}
+            {...register('password')}
+          />
+          <p className="text-right text-sm">
+            <Link to={ROUTES.forgotPassword} className="font-medium">
+              ¿Olvidaste tu contraseña?
+            </Link>
+          </p>
+        </div>
+        <Button type="submit" size="lg" loading={isSubmitting} loadingText="Ingresando…">
           Ingresar
         </Button>
       </form>
-    </AuthCard>
+      <Divider label="¿aún no tienes cuenta?" />
+      <Link to={ROUTES.register} className={buttonClassName({ variant: 'outline', size: 'lg' })}>
+        Crear cuenta de voluntario
+      </Link>
+    </AuthLayout>
   )
 }

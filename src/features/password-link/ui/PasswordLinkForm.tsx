@@ -86,15 +86,15 @@ export function PasswordLinkForm({ type, onDone, submitLabel }: PasswordLinkForm
     }
   })
 
-  if (status === 'checking') return <PageSpinner label="Verificando el enlace…" />
+  if (status === 'checking') return <PageSpinner label="Verificando el enlace…" fullScreen={false} />
 
   if (status === 'invalid') {
     return (
       <div className="space-y-4">
         <Alert tone="error">Este enlace ya no es válido: venció o ya se usó.</Alert>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-muted">
           Puedes pedir un enlace nuevo desde{' '}
-          <Link to={ROUTES.forgotPassword} className="font-medium text-emerald-700 hover:underline">
+          <Link to={ROUTES.forgotPassword} className="font-medium">
             recuperar contraseña
           </Link>
           .
@@ -106,13 +106,13 @@ export function PasswordLinkForm({ type, onDone, submitLabel }: PasswordLinkForm
   if (status === 'unavailable') return <Alert tone="error">{message}</Alert>
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4">
+    <form onSubmit={onSubmit} noValidate className="space-y-5">
       {message && <Alert tone="error">{message}</Alert>}
       <TextField
         label="Nueva contraseña"
         type="password"
         autoComplete="new-password"
-        hint="Al menos 10 caracteres."
+        placeholder="Mínimo 10 caracteres"
         error={errors.password?.message}
         {...register('password')}
       />
@@ -123,7 +123,7 @@ export function PasswordLinkForm({ type, onDone, submitLabel }: PasswordLinkForm
         error={errors.confirmation?.message}
         {...register('confirmation')}
       />
-      <Button type="submit" loading={isSubmitting}>
+      <Button type="submit" size="lg" loading={isSubmitting}>
         {submitLabel}
       </Button>
     </form>

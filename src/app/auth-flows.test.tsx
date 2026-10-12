@@ -40,7 +40,7 @@ describe('Flujos de autenticación', () => {
     await page.getByLabelText('Correo').fill('Ana@Correo.com')
     await page.getByLabelText('Contraseña').fill(PASSWORD)
     await page.getByLabelText('Acepto el tratamiento de mis datos personales.').click()
-    await page.getByRole('button', { name: 'Crear cuenta' }).click()
+    await page.getByRole('button', { name: 'Crear mi cuenta' }).click()
 
     await expect.element(page.getByRole('status')).toHaveTextContent('Tu cuenta fue creada')
     expect(router.state.location.pathname).toBe('/login')

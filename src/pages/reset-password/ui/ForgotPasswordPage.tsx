@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { describeError } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
 import { emailSchema } from '@/shared/lib/validation'
-import { Alert, AuthCard, Button, TextField } from '@/shared/ui'
+import { Alert, AuthLayout, Button, TextField } from '@/shared/ui'
 import { requestPasswordReset } from '../api/request-password-reset'
 
 const schema = z.object({ email: emailSchema })
@@ -33,12 +33,12 @@ export function ForgotPasswordPage() {
   })
 
   return (
-    <AuthCard
+    <AuthLayout
       title="Recupera tu contraseña"
       description="Te enviaremos un enlace para crear una nueva contraseña. Vence en 30 minutos."
       footer={
         <p>
-          <Link to={ROUTES.login} className="font-medium text-emerald-700 hover:underline">
+          <Link to={ROUTES.login} className="font-medium">
             Volver a iniciar sesión
           </Link>
         </p>
@@ -51,20 +51,21 @@ export function ForgotPasswordPage() {
           Revisa tu bandeja de entrada.
         </Alert>
       ) : (
-        <form onSubmit={onSubmit} noValidate className="space-y-4">
+        <form onSubmit={onSubmit} noValidate className="space-y-5">
           {formError && <Alert tone="error">{formError}</Alert>}
           <TextField
             label="Correo"
             type="email"
             autoComplete="email"
+            placeholder="tucorreo@ejemplo.com"
             error={errors.email?.message}
             {...register('email')}
           />
-          <Button type="submit" loading={isSubmitting}>
+          <Button type="submit" size="lg" loading={isSubmitting}>
             Enviar enlace
           </Button>
         </form>
       )}
-    </AuthCard>
+    </AuthLayout>
   )
 }

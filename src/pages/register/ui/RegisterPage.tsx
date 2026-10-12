@@ -7,7 +7,16 @@ import { describeError, isApiError } from '@/shared/api'
 import { CONSENT_TEXT, CONSENT_VERSION, ROUTES } from '@/shared/config'
 import { applyFieldErrors } from '@/shared/lib/forms'
 import { emailSchema, newPasswordSchema } from '@/shared/lib/validation'
-import { Alert, AuthCard, Button, CheckboxField, TextField } from '@/shared/ui'
+import {
+  Alert,
+  AuthLayout,
+  Button,
+  buttonClassName,
+  CheckboxField,
+  Divider,
+  TabNav,
+  TextField,
+} from '@/shared/ui'
 import { registerVolunteer } from '../api/register-volunteer'
 
 const schema = z.object({
@@ -57,24 +66,26 @@ export function RegisterPage() {
   })
 
   return (
-    <AuthCard
-      title="Crea tu cuenta de voluntario"
-      description="Postula a convocatorias de voluntariado y sigue tus postulaciones."
-      footer={
-        <p>
-          ¿Ya tienes una cuenta?{' '}
-          <Link to={ROUTES.login} className="font-medium text-emerald-700 hover:underline">
-            Inicia sesión
-          </Link>
-        </p>
+    <AuthLayout
+      tabs={
+        <TabNav
+          label="Acceso"
+          items={[
+            { label: 'Crear cuenta', to: ROUTES.register },
+            { label: 'Iniciar sesión', to: ROUTES.login },
+          ]}
+        />
       }
+      title="Únete como voluntario"
+      description="Toma un minuto. Luego armas tu perfil y a postular."
     >
-      <form onSubmit={onSubmit} noValidate className="space-y-4">
+      <form onSubmit={onSubmit} noValidate className="space-y-5">
         {formError && <Alert tone="error">{formError}</Alert>}
         <TextField
           label="Correo"
           type="email"
           autoComplete="email"
+          placeholder="tucorreo@ejemplo.com"
           error={errors.email?.message}
           {...register('email')}
         />
@@ -82,30 +93,35 @@ export function RegisterPage() {
           label="Contraseña"
           type="password"
           autoComplete="new-password"
-          hint="Al menos 10 caracteres."
+          placeholder="Mínimo 10 caracteres"
           error={errors.password?.message}
           {...register('password')}
         />
-        <section
-          aria-labelledby="consent-title"
-          className="space-y-2 rounded-md bg-slate-50 p-3 text-xs text-slate-600 ring-1 ring-slate-200"
-        >
-          <h2 id="consent-title" className="text-sm font-medium text-slate-800">
-            Tratamiento de datos personales (versión {CONSENT_VERSION})
-          </h2>
-          {CONSENT_TEXT.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </section>
-        <CheckboxField
-          label="Acepto el tratamiento de mis datos personales."
-          error={errors.consentAccepted?.message}
-          {...register('consentAccepted')}
-        />
-        <Button type="submit" loading={isSubmitting}>
-          Crear cuenta
+        <div className="space-y-3">
+          <CheckboxField
+            label="Acepto el tratamiento de mis datos personales."
+            error={errors.consentAccepted?.message}
+            {...register('consentAccepted')}
+          />
+          <details className="group rounded-sm border border-line bg-surface px-4 py-3 text-sm">
+            <summary className="cursor-pointer font-medium text-brand-deep marker:text-brand">
+              Leer la política de tratamiento de datos (versión {CONSENT_VERSION})
+            </summary>
+            <div className="mt-3 space-y-2 text-xs leading-relaxed text-muted">
+              {CONSENT_TEXT.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </details>
+        </div>
+        <Button type="submit" size="lg" loading={isSubmitting}>
+          Crear mi cuenta
         </Button>
       </form>
-    </AuthCard>
+      <Divider label="¿ya tienes cuenta?" />
+      <Link to={ROUTES.login} className={buttonClassName({ variant: 'outline', size: 'lg' })}>
+        Iniciar sesión
+      </Link>
+    </AuthLayout>
   )
 }

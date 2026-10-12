@@ -1,14 +1,14 @@
 import { useNavigate } from 'react-router'
 import { PasswordLinkForm } from '@/features/password-link'
 import { ROUTES } from '@/shared/config'
-import { AuthCard } from '@/shared/ui'
+import { AuthLayout } from '@/shared/ui'
 
 /** First password of a manager, from the link sent when the organization was created. */
 export function SetPasswordPage() {
   const navigate = useNavigate()
 
   return (
-    <AuthCard
+    <AuthLayout
       title="Define tu contraseña"
       description="Con esta contraseña entrarás a OportuNext como gestor de tu organización."
     >
@@ -21,6 +21,6 @@ export function SetPasswordPage() {
           })
         }
       />
-    </AuthCard>
+    </AuthLayout>
   )
 }

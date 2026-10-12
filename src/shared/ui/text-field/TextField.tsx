@@ -15,17 +15,17 @@ export function TextField({ label, error, hint, id, className = '', ...props }: 
 
   return (
     <div className="space-y-1">
-      <label htmlFor={inputId} className="block text-sm font-medium text-muted">
+      <label htmlFor={inputId} className="block text-sm font-semibold text-ink">
         {label}
       </label>
       <input
         id={inputId}
         aria-invalid={error ? true : undefined}
         aria-describedby={[hintId, errorId].filter(Boolean).join(' ') || undefined}
-        className={`focus-ring block w-full rounded-sm border bg-white px-3 py-2.5 text-sm text-ink shadow-sm outline-none ${
+        className={`block min-h-12 w-full rounded-sm border-[1.5px] bg-surface px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-faint focus-visible:ring-4 ${
           error
-            ? 'border-danger'
-            : 'border-line focus:border-brand'
+            ? 'border-danger focus-visible:ring-danger-soft'
+            : 'border-line focus:border-brand focus-visible:ring-brand-soft'
         } ${className}`}
         {...props}
       />
