@@ -1,4 +1,4 @@
-import { api } from '@/shared/api'
+import { apiRequest } from '@/shared/api'
 import type {
   CrearPostulacionInput,
   EstadoPostulacion,
@@ -8,27 +8,33 @@ import type {
 
 export const postulacionApi = {
   async postular(input: CrearPostulacionInput): Promise<Postulacion> {
-    return api.post<Postulacion>('/postulaciones', input)
+    return apiRequest<Postulacion>('/postulaciones', {
+      method: 'POST',
+      body: input,
+    })
   },
 
   async getMisPostulaciones(): Promise<Postulacion[]> {
-    return api.get<Postulacion[]>('/postulaciones/mis-postulaciones')
+    return apiRequest<Postulacion[]>('/postulaciones/mis-postulaciones')
   },
 
   async retirarPostulacion(id: string): Promise<Postulacion> {
-    return api.delete<Postulacion>(`/postulaciones/${id}/retirar`)
+    return apiRequest<Postulacion>(`/postulaciones/${id}/retirar`, {
+      method: 'DELETE',
+    })
   },
 
   async getPostulantesDeConvocatoria(convocatoriaId: string): Promise<PostulantePerfilView[]> {
-    return api.get<PostulantePerfilView[]>(`/convocatorias/${convocatoriaId}/postulantes`)
+    return apiRequest<PostulantePerfilView[]>(`/convocatorias/${convocatoriaId}/postulantes`)
   },
 
   async cambiarEstadoPostulacion(
     postulacionId: string,
     nuevoEstado: EstadoPostulacion,
   ): Promise<Postulacion> {
-    return api.patch<Postulacion>(`/postulaciones/${postulacionId}/estado`, {
-      estado: nuevoEstado,
+    return apiRequest<Postulacion>(`/postulaciones/${postulacionId}/estado`, {
+      method: 'PATCH',
+      body: { estado: nuevoEstado },
     })
   },
 }

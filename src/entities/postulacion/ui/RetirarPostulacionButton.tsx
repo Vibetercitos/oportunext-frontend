@@ -58,7 +58,7 @@ export function RetirarPostulacionButton({
 
             {errorText && (
               <div className="mt-4">
-                <Alert tone="danger">{errorText}</Alert>
+                <Alert tone="error">{errorText}</Alert>
               </div>
             )}
 

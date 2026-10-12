@@ -4,6 +4,16 @@
 
 Depende de `autenticacion`, `perfil-voluntario` (gate de perfil completo) y `busqueda-convocatorias` (el botón "Postular" vive en `pages/detalle-convocatoria`). Consume `postulaciones` de `oportunext-backend`.
 
+## Contrato de la API
+
+Fuente de verdad de los endpoints de `postulaciones` consumidos por las vistas del voluntario:
+
+| Método | Endpoint | Descripción | Cuerpo solicitud | Respuesta éxito |
+|---|---|---|---|---|
+| `POST` | `/postulaciones` | Postular a una convocatoria | `{ convocatoriaId: string, respuestas?: Record<string, string> }` | `201 Created` `{ id, convocatoriaId, voluntarioId, estado, fechaPostulacion }` |
+| `GET` | `/postulaciones/mis-postulaciones` | Listar postulaciones propias | — | `200 OK` Array de `{ id, convocatoriaId, convocatoriaTitulo, organizacionNombre, modalidad, estado, fechaPostulacion, fechaActualizacion }` |
+| `DELETE` | `/postulaciones/:id/retirar` | Retirar una postulación activa | — | `200 OK` `{ id, estado: 'retirada' }` |
+
 ## Goals / Non-Goals
 
 **Goals:**

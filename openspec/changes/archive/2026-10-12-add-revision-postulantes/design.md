@@ -4,6 +4,15 @@
 
 Depende de `autenticacion` (rol `gestor`) y `gestion-convocatorias` (se accede desde una convocatoria propia). Consume `postulaciones` de `oportunext-backend`.
 
+## Contrato de la API
+
+Fuente de verdad de los endpoints de `postulaciones` consumidos por las vistas de revisión del gestor:
+
+| Método | Endpoint | Descripción | Cuerpo solicitud | Respuesta éxito |
+|---|---|---|---|---|
+| `GET` | `/convocatorias/:id/postulantes` | Listar postulantes de una convocatoria propia | — | `200 OK` Array de `PostulantePerfilView` (`{ id, voluntarioId, postulacionId, estado, fechaPostulacion, firstName, lastName, email, documentType, documentNumber, birthDate, department, province, district, skills, interests, experience, bio, availability, cvUrl, hasCv }`) |
+| `PATCH` | `/postulaciones/:id/estado` | Cambiar el estado de una postulación | `{ estado: 'en_revision' \| 'aceptada' \| 'rechazada' }` | `200 OK` `{ id, estado }` |
+
 ## Goals / Non-Goals
 
 **Goals:**

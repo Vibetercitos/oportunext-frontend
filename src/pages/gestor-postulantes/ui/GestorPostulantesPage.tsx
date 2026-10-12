@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams } from 'react-router'
 import type { PostulantePerfilView } from '@/entities/postulacion'
-import { formatEstadoPostulacion, postulacionApi } from '@/entities/postulacion'
-import { CambiarEstadoSelector } from '@/features/cambiar-estado-postulacion'
-import { RevisarPostulanteModal } from '@/features/revisar-postulante'
+import {
+  CambiarEstadoSelector,
+  RevisarPostulanteModal,
+  formatEstadoPostulacion,
+  postulacionApi,
+} from '@/entities/postulacion'
 import { Badge, Button, PageSpinner } from '@/shared/ui'
 
 export function GestorPostulantesPage() {

@@ -1,2 +1,6 @@
 export * from './model/postulacion'
 export * from './api/postulacion-api'
+export { PostularButton } from './ui/PostularButton'
+export { RetirarPostulacionButton } from './ui/RetirarPostulacionButton'
+export { RevisarPostulanteModal } from './ui/RevisarPostulanteModal'
+export { CambiarEstadoSelector } from './ui/CambiarEstadoSelector'

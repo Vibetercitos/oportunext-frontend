@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { profileApi } from '@/entities/perfil'
+import { useNavigate } from 'react-router'
+import { apiRequest } from '@/shared/api'
 import { Alert, Button } from '@/shared/ui'
 import { postulacionApi } from '../api/postulacion-api'
 
@@ -10,6 +10,11 @@ interface PostularButtonProps {
   organizacionNombre: string
   yaPostulo?: boolean
   onPostulacionExitosa?: () => void
+}
+
+interface ProfileCheckResponse {
+  isComplete: boolean
+  missingFields: string[]
 }
 
 export function PostularButton({
@@ -32,7 +37,7 @@ export function PostularButton({
     setErrorText(null)
     setCheckingProfile(true)
     try {
-      const perfil = await profileApi.getProfile()
+      const perfil = await apiRequest<ProfileCheckResponse>('/perfil')
       if (!perfil.isComplete) {
         setPerfilIncompleto(true)
         setMissingFields(perfil.missingFields || [])
@@ -115,7 +120,7 @@ export function PostularButton({
                   <Button variant="outline" onClick={() => setModalOpen(false)}>
                     Cancelar
                   </Button>
-                  <Button onClick={() => navigate('/perfil')}>
+                  <Button onClick={() => navigate('/profile')}>
                     Ir a mi perfil
                   </Button>
                 </div>
@@ -132,7 +137,7 @@ export function PostularButton({
 
                 {errorText && (
                   <div className="mt-4">
-                    <Alert tone="danger">{errorText}</Alert>
+                    <Alert tone="error">{errorText}</Alert>
                   </div>
                 )}
 

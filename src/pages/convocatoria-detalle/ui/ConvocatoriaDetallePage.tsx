@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router'
 import { CONVOCATORIAS_MOCK, ConvocatoriaCard } from '@/entities/convocatoria'
+import { PostularButton } from '@/entities/postulacion'
 import { Badge, Button, StatTile } from '@/shared/ui'
 
 export function ConvocatoriaDetallePage() {
@@ -31,7 +32,11 @@ export function ConvocatoriaDetallePage() {
               <StatTile value={convocatoria.distanciaKm ? `${convocatoria.distanciaKm} km` : 'Remoto'} label="Distancia" tone="warning" />
             </div>
             <div className="flex flex-wrap gap-3">
-              <Button fullWidth={false}>Postular</Button>
+              <PostularButton
+                convocatoriaId={convocatoria.id}
+                convocatoriaTitulo={convocatoria.titulo}
+                organizacionNombre={convocatoria.organizacion}
+              />
               <Button fullWidth={false} variant="danger">
                 Denunciar
               </Button>

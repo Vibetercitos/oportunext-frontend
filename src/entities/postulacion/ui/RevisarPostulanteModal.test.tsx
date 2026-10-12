@@ -1,6 +1,6 @@
-import { render, screen } from '@vitest/browser/react'
 import { describe, expect, it, vi } from 'vitest'
-import { renderRoute } from '../../../../test/support/render-route'
+import { page } from 'vitest/browser'
+import { renderRoute } from '@test/support/render-route'
 import type { PostulantePerfilView } from '../model/postulacion'
 import { RevisarPostulanteModal } from './RevisarPostulanteModal'
 
@@ -31,13 +31,14 @@ describe('entities/postulacion - RevisarPostulanteModal', () => {
   it('displays applicant profile details and CV viewer', async () => {
     const onClose = vi.fn()
 
-    renderRoute(
+    await renderRoute(
       <RevisarPostulanteModal postulante={fakePostulante} open={true} onClose={onClose} />,
+      { path: '/' },
     )
 
-    await expect.element(screen.getByText('Juan Pérez')).toBeVisible()
-    await expect.element(screen.getByText('juan@test.com')).toBeVisible()
-    await expect.element(screen.getByText('Lectura en voz alta')).toBeVisible()
-    await expect.element(screen.getByText('Descargar CV (PDF)')).toBeVisible()
+    await expect.element(page.getByText('Juan Pérez')).toBeVisible()
+    await expect.element(page.getByText('juan@test.com')).toBeVisible()
+    await expect.element(page.getByText('Lectura en voz alta')).toBeVisible()
+    await expect.element(page.getByText('Descargar CV (PDF)')).toBeVisible()
   })
 })

@@ -15,6 +15,7 @@ export const ROUTES = {
   // Manager
   myOpportunities: '/manager/opportunities',
   newOpportunity: '/manager/opportunities/new',
+  opportunityApplicants: '/manager/opportunities/:id/applicants',
   // Admin
   admin: '/admin',
 } as const
