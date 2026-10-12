@@ -1,19 +1,46 @@
-# React + TypeScript + Vite
+# OportuNext — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+SPA de **OportuNext**, plataforma que centraliza convocatorias de voluntariado y permite a los voluntarios buscarlas por área, modalidad, horario y ubicación, postular y hacer seguimiento, mientras las organizaciones publican y gestionan a sus postulantes desde un solo canal.
 
-Currently, two official plugins are available:
+Proyecto del curso *Taller de Aplicaciones Sociales* (UNMSM, Grupo 4). El contexto completo del producto (MVP, alcance, flujos, ADRs y diagramas C4) vive en el repo [`oportunext-arquitectura`](https://github.com/Vibetercitos/oportunext-arquitectura) — léelo antes de implementar una feature nueva.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+- **React** + **Vite** + TypeScript.
+- API consumida: [`oportunext-backend`](https://github.com/Vibetercitos/oportunext-backend) (NestJS hexagonal).
+- Oxlint para lint (type-aware rules disponibles, ver abajo).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Roles y pantallas (MVP 1)
 
-## Expanding the Oxlint configuration
+| Rol | Pantallas principales |
+|---|---|
+| Voluntario | Registro/login, perfil, búsqueda (lista y mapa), detalle de convocatoria, mis postulaciones |
+| Gestor (organización piloto) | Mis convocatorias / nueva convocatoria, postulantes |
+| Administrador | Denuncias, organizaciones piloto |
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+Fuera del MVP 1 (quedan para después): Matching IA, ingesta automática de convocatorias, métricas para el administrador, LinkedIn, registro abierto de organizaciones.
+
+## Desarrollo local
+
+```bash
+npm install
+npm run dev
+```
+
+## Build
+
+```bash
+npm run build
+npm run preview
+```
+
+## Lint
+
+```bash
+npm run lint
+```
+
+Si se desarrolla como aplicación de producción, se recomiendan reglas type-aware instalando `oxlint-tsgolint` y editando `.oxlintrc.json`:
 
 ```json
 {
@@ -29,4 +56,12 @@ If you are developing a production application, we recommend enabling type-aware
 }
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Ver la [documentación de reglas de Oxlint](https://oxc.rs/docs/guide/usage/linter/rules) para la lista completa.
+
+## Especificaciones (OpenSpec)
+
+Este repo usa [OpenSpec](https://github.com/Fission-AI/OpenSpec) para spec-driven development: antes de implementar una feature se escribe la propuesta y la spec en `openspec/`, se revisa, y recién después se implementa. Ver [`CLAUDE.md`](./CLAUDE.md) para el contexto que debe leer cualquier asistente de IA antes de tocar código.
+
+## CI/CD
+
+Ver [`CI_CD.md`](./CI_CD.md) y [`.github/workflows/`](./.github/workflows).
