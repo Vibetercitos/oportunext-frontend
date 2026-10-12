@@ -1,30 +1,21 @@
 import type { RouteObject } from 'react-router'
-import { ComingSoonPage } from '@/pages/coming-soon'
+import { AdminPanelPage } from '@/pages/admin-panel'
+import { BuscarConvocatoriasPage } from '@/pages/buscar-convocatorias'
+import { ConvocatoriaDetallePage } from '@/pages/convocatoria-detalle'
+import { GestorConvocatoriaNuevaPage } from '@/pages/gestor-convocatoria-nueva'
+import { GestorConvocatoriasPage } from '@/pages/gestor-convocatorias'
 import { LoginPage } from '@/pages/login'
+import { MisPostulacionesPage } from '@/pages/mis-postulaciones'
 import { NotFoundPage } from '@/pages/not-found'
+import { PerfilPage } from '@/pages/perfil'
 import { RegisterPage } from '@/pages/register'
 import { ForgotPasswordPage, ResetPasswordPage } from '@/pages/reset-password'
 import { SetPasswordPage } from '@/pages/set-password'
-import type { Role } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
 import { AuthenticatedLayout } from './AuthenticatedLayout'
 import { PublicOnly, RequireSession, RoleHome } from './guards'
 
-function protectedPage(path: string, roles: Role[], title: string): RouteObject {
-  return {
-    path,
-    element: (
-      <RequireSession roles={roles}>
-        <ComingSoonPage title={title} />
-      </RequireSession>
-    ),
-  }
-}
-
-/**
- * Screens of later changes are placeholders for now, so the role menu never
- * leads to a missing page.
- */
+/** App routes. MVP screens are mock-first until each capability connects to the API. */
 export const routes: RouteObject[] = [
   { path: '/', element: <RoleHome /> },
   { path: ROUTES.login, element: <PublicOnly><LoginPage /></PublicOnly> },
@@ -36,12 +27,62 @@ export const routes: RouteObject[] = [
   {
     element: <AuthenticatedLayout />,
     children: [
-      protectedPage(ROUTES.search, ['volunteer'], 'Buscar convocatorias'),
-      protectedPage(ROUTES.myApplications, ['volunteer'], 'Mis postulaciones'),
-      protectedPage(ROUTES.profile, ['volunteer'], 'Mi perfil'),
-      protectedPage(ROUTES.myOpportunities, ['manager'], 'Mis convocatorias'),
-      protectedPage(ROUTES.newOpportunity, ['manager'], 'Nueva convocatoria'),
-      protectedPage(ROUTES.admin, ['admin'], 'Panel de administración'),
+      {
+        path: ROUTES.search,
+        element: (
+          <RequireSession roles={['volunteer']}>
+            <BuscarConvocatoriasPage />
+          </RequireSession>
+        ),
+      },
+      {
+        path: ROUTES.opportunityDetail,
+        element: (
+          <RequireSession roles={['volunteer']}>
+            <ConvocatoriaDetallePage />
+          </RequireSession>
+        ),
+      },
+      {
+        path: ROUTES.myApplications,
+        element: (
+          <RequireSession roles={['volunteer']}>
+            <MisPostulacionesPage />
+          </RequireSession>
+        ),
+      },
+      {
+        path: ROUTES.profile,
+        element: (
+          <RequireSession roles={['volunteer']}>
+            <PerfilPage />
+          </RequireSession>
+        ),
+      },
+      {
+        path: ROUTES.myOpportunities,
+        element: (
+          <RequireSession roles={['manager']}>
+            <GestorConvocatoriasPage />
+          </RequireSession>
+        ),
+      },
+      {
+        path: ROUTES.newOpportunity,
+        element: (
+          <RequireSession roles={['manager']}>
+            <GestorConvocatoriaNuevaPage />
+          </RequireSession>
+        ),
+      },
+      {
+        path: ROUTES.admin,
+        element: (
+          <RequireSession roles={['admin']}>
+            <AdminPanelPage />
+          </RequireSession>
+        ),
+      },
     ],
   },
   { path: '*', element: <NotFoundPage /> },

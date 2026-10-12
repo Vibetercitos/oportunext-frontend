@@ -91,6 +91,22 @@ describe('Rutas protegidas', () => {
     await router.navigate('/login')
     await expect.element(page.getByRole('heading', { name: 'Mis convocatorias' })).toBeVisible()
   })
+
+  it('las pantallas mock principales renderizan sobre las rutas protegidas', async () => {
+    startSession(backend.sessionFor(volunteer()))
+    const router = await openApp('/opportunities/cnv-1024')
+    await expect
+      .element(page.getByRole('heading', { level: 1, name: 'Mentoría escolar para niñas y niños' }))
+      .toBeVisible()
+
+    await router.navigate('/applications')
+    await expect.element(page.getByRole('heading', { name: 'Mis postulaciones' })).toBeVisible()
+
+    const admin = backend.addUser({ email: 'admin@oportunext.test', role: 'admin' })
+    startSession(backend.sessionFor(admin))
+    await router.navigate('/admin')
+    await expect.element(page.getByRole('heading', { name: 'Panel de administración' })).toBeVisible()
+  })
 })
 
 describe('Restaurar la sesión al recargar', () => {

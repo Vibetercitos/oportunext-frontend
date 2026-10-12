@@ -9,6 +9,7 @@ export const ROUTES = {
   resetPassword: '/reset-password',
   // Volunteer
   search: '/opportunities',
+  opportunityDetail: '/opportunities/:id',
   myApplications: '/applications',
   profile: '/profile',
   // Manager

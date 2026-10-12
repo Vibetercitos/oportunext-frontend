@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint:fsd": "steiger ./src"
+    "lint:fsd": "CHOKIDAR_USEPOLLING=1 steiger ./src"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

@@ -1,11 +1,92 @@
 @import 'tailwindcss';
 
+@theme {
+  --color-brand: #0e8577;
+  --color-brand-deep: #0a6b60;
+  --color-brand-soft: #dcf0ed;
+
+  --color-ink: #1a1a1f;
+  --color-muted: #55555e;
+  --color-faint: #8a8a90;
+  --color-line: #e6e6e2;
+  --color-paper: #f4f4f2;
+  --color-surface: #ffffff;
+
+  --color-admin-panel: #1c1c22;
+  --color-admin-panel-2: #26262e;
+
+  --color-success: #0fa17c;
+  --color-success-soft: #e6f3ec;
+  --color-success-text: #0b7a52;
+  --color-warning: #e9a72f;
+  --color-warning-soft: #fbefd6;
+  --color-warning-text: #8a5a0c;
+  --color-danger: #e0344b;
+  --color-danger-soft: #fbe3e6;
+  --color-danger-text: #a81d30;
+  --color-info: #2f6fe0;
+  --color-info-soft: #e3ecfc;
+  --color-info-text: #234fb5;
+  --color-neutral: #a8a8a2;
+  --color-neutral-soft: #efefeb;
+  --color-neutral-text: #55555e;
+
+  --color-cat-educacion: #2f6fe0;
+  --color-cat-educacion-soft: #e3ecfc;
+  --color-cat-educacion-text: #234fb5;
+  --color-cat-ambiente: #5fae3c;
+  --color-cat-ambiente-soft: #e8f3d8;
+  --color-cat-ambiente-text: #3e6b1a;
+  --color-cat-salud: #ef5a62;
+  --color-cat-salud-soft: #fbe4e4;
+  --color-cat-salud-text: #b5323b;
+  --color-cat-cultura: #8257e5;
+  --color-cat-cultura-soft: #efe7fc;
+  --color-cat-cultura-text: #5b36b0;
+  --color-cat-animales: #f0a52a;
+  --color-cat-animales-soft: #fbefd6;
+  --color-cat-animales-text: #8a5a0c;
+  --color-cat-alimentacion: #d6457a;
+  --color-cat-alimentacion-soft: #fbe3ee;
+  --color-cat-alimentacion-text: #a72c63;
+
+  --radius-xs: 7px;
+  --radius-sm: 11px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-arch: 120px;
+
+  --shadow-soft: 0 16px 36px -18px rgba(26, 26, 31, 0.22);
+  --shadow-card: 0 22px 44px -22px rgba(26, 26, 31, 0.32);
+  --shadow-pop: 0 20px 48px -28px rgba(26, 26, 31, 0.35);
+
+  --font-display: 'Gabarito', system-ui, sans-serif;
+  --font-body: 'Figtree', system-ui, sans-serif;
+  --font-mono: 'Spline Sans Mono', ui-monospace, monospace;
+}
+
 @layer base {
   html {
     color-scheme: light;
   }
 
   body {
-    @apply min-h-dvh bg-slate-50 text-slate-900 antialiased;
+    @apply min-h-dvh bg-paper font-body text-ink antialiased;
+  }
+
+  a {
+    @apply text-brand-deep;
+  }
+}
+
+@layer utilities {
+  .rounded-arch {
+    border-top-left-radius: var(--radius-arch);
+    border-top-right-radius: var(--radius-arch);
+  }
+
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-soft;
   }
 }
