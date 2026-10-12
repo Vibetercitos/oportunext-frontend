@@ -40,8 +40,18 @@ Los nombres de carpetas, slices, archivos e identificadores van en inglés; los 
 
 **Por qué:** pages first evita features usadas por una sola página, que Steiger marca con `insignificant-slice`.
 
+### Contrato con `identidad`
+La fuente de verdad es la tabla "Contrato de la API" del `design.md` de `add-identidad-auth` en `oportunext-backend`; los handlers de MSW la reproducen. Lo que el frontend asume de ese contrato:
+- JSON en camelCase, `Authorization: Bearer <accessToken>` y el refresh token en el cuerpo de `POST /auth/refresh` y `POST /auth/logout`.
+- El login devuelve `{ accessToken, refreshToken, user }` y `GET /auth/me` devuelve el mismo `user`: `{ id, email, role, organization }`, con `role` igual a `volunteer`, `manager` o `admin`.
+- Los errores llegan como `{ statusCode, code, message, fields? }`. La interfaz elige su texto según `code` y nunca muestra `message`. Los `fields` de `VALIDATION_ERROR` se muestran junto a cada campo del formulario.
+- Ante 429, el tiempo de espera se lee del encabezado `Retry-After`.
+- `POST /auth/logout` responde 204 siempre; el cliente no necesita manejar sus errores.
+
+**Por qué:** backend y frontend se programan en paralelo. Si los mocks no siguen el mismo contrato que la API, el error aparece recién al integrar.
+
 ### El cliente HTTP no importa capas superiores
-`shared/api` expone `configureApi({ getAccessToken, refreshSession, onSessionExpired })`, y `app` lo configura al arrancar. Ante un 401, el cliente llama a `refreshSession`, reintenta una vez y, si falla, llama a `onSessionExpired`.
+`shared/api` expone `configureApi({ getAccessToken, refreshSession, onSessionExpired })`, y `app` lo configura al arrancar. Ante un 401, el cliente llama a `refreshSession`, reintenta una vez y, si falla, llama a `onSessionExpired`. Los endpoints públicos de `/auth/*` no pasan por esa renovación: un 401 del login significa credenciales inválidas, y uno de `/auth/refresh` significa que la sesión terminó.
 
 **Por qué:** FSD prohíbe que `shared` importe `entities` o `app`. Inyectar las funciones mantiene la regla y deja el comportamiento en un solo lugar.
 
@@ -63,7 +73,7 @@ Al arrancar, si hay un refresh token, `app` renueva la sesión y consulta `GET /
 **Por qué:** el cliente no decodifica el JWT; la fuente de verdad de la sesión es el backend.
 
 ### Enlaces con token
-Las páginas de definir contraseña y de recuperación leen el token de la URL al abrirse y lo quitan con `history.replaceState`. El build de producción agrega a `index.html` la política de seguridad de contenido y `Referrer-Policy: no-referrer` mediante `<meta>`, con un plugin de Vite que solo se aplica en `build` (`apply: 'build'`). En desarrollo no se agregan: el servidor de Vite inyecta scripts en línea para la recarga en vivo y la política los bloquearía. Esas páginas no cargan scripts de terceros (por ejemplo, mapas).
+Los correos del backend enlazan a `/set-password#token=...` y `/reset-password#token=...`. Las páginas leen el token del fragmento (`location.hash`) al abrirse, lo quitan con `history.replaceState` y lo comprueban con `POST /auth/verify-link` antes de mostrar el formulario. El fragmento no viaja al servidor que sirve el frontend, así que el token no queda en sus logs. El build de producción agrega a `index.html` la política de seguridad de contenido y `Referrer-Policy: no-referrer` mediante `<meta>`, con un plugin de Vite que solo se aplica en `build` (`apply: 'build'`). En desarrollo no se agregan: el servidor de Vite inyecta scripts en línea para la recarga en vivo y la política los bloquearía. Esas páginas no cargan scripts de terceros (por ejemplo, mapas).
 
 **Por qué:** un token en la URL queda en el historial y puede filtrarse por el encabezado `Referer` hacia otros sitios.
 
@@ -74,5 +84,5 @@ Las guardas de ruta y el menú ocultan lo que el rol no puede usar, pero la auto
 
 - **[Riesgo]** Refresh token en `localStorage` expuesto a XSS → **[Mitigación]** rotación y detección de reuso en el backend, política de seguridad de contenido y nada de `dangerouslySetInnerHTML`; revisar la cookie `httpOnly` antes de abrir la plataforma fuera del piloto.
 - **[Riesgo]** Navegador sin `navigator.locks` → **[Mitigación]** el margen de 30 segundos del backend evita la revocación por renovaciones casi simultáneas.
-- **[Riesgo]** La versión del consentimiento de `shared/config` no coincide con la del backend → **[Mitigación]** el backend rechaza el registro y la aplicación muestra el error; ambas versiones se actualizan en el mismo despliegue.
-- **[Riesgo]** El contrato de la API cambia sin aviso → **[Mitigación]** los handlers de MSW reflejan el contrato acordado con `identidad`; se revisan en cada cambio de esa spec.
+- **[Riesgo]** La versión del consentimiento de `shared/config` no coincide con la del backend → **[Mitigación]** el backend responde `CONSENT_VERSION_MISMATCH` y la aplicación pide recargar la página; ambas versiones se actualizan en el mismo despliegue.
+- **[Riesgo]** El contrato de la API cambia sin aviso → **[Mitigación]** los handlers de MSW reproducen la tabla "Contrato de la API" del backend; se revisan en cada cambio de esa tabla.

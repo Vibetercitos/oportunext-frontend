@@ -18,8 +18,12 @@ El sistema SHALL mostrar un formulario de registro con correo, contraseña y el 
 - **THEN** la aplicación muestra un mensaje de error genérico, sin confirmar que el correo pertenece a otra cuenta
 
 #### Scenario: Contraseña que no cumple la política
-- **WHEN** la persona escribe una contraseña de menos de 10 caracteres
+- **WHEN** la persona escribe una contraseña de menos de 10 caracteres o de más de 72 bytes
 - **THEN** la aplicación indica el requisito y no permite enviar el formulario
+
+#### Scenario: Texto del consentimiento desactualizado
+- **WHEN** el backend rechaza el registro porque la versión del consentimiento ya no es la vigente
+- **THEN** la aplicación indica que el texto del consentimiento cambió y pide recargar la página para leer la versión actual
 
 ### Requirement: Login
 El sistema SHALL mostrar un formulario de login con correo y contraseña, válido para los 3 roles, y SHALL llevar a la persona a la vista de inicio de su rol tras un login exitoso: buscar convocatorias (voluntario), mis convocatorias (gestor) o panel de administración (administrador).
@@ -44,15 +48,15 @@ El sistema SHALL mostrar un formulario de login con correo y contraseña, válid
 El sistema SHALL mostrar un menú y acciones acordes al rol de la sesión activa (voluntario, gestor, administrador), ocultando lo que ese rol no puede usar. Ocultar es una ayuda de navegación: la autorización la aplica el backend.
 
 #### Scenario: Menú de voluntario
-- **WHEN** la sesión activa tiene rol `voluntario`
+- **WHEN** la sesión activa tiene rol `volunteer`
 - **THEN** el menú muestra búsqueda, mis postulaciones y mi perfil, y no muestra el panel de administración ni la gestión de convocatorias
 
 #### Scenario: Menú de gestor
-- **WHEN** la sesión activa tiene rol `gestor`
+- **WHEN** la sesión activa tiene rol `manager`
 - **THEN** el menú muestra mis convocatorias y nueva convocatoria, y no muestra el panel de administración, mis postulaciones ni mi perfil de voluntario
 
 #### Scenario: Menú de administrador
-- **WHEN** la sesión activa tiene rol `administrador`
+- **WHEN** la sesión activa tiene rol `admin`
 - **THEN** el menú muestra el panel de administración y no muestra búsqueda de convocatorias ni postulaciones propias
 
 ### Requirement: Rutas protegidas
@@ -63,7 +67,7 @@ El sistema SHALL llevar al login a quien abra una ruta protegida sin sesión y, 
 - **THEN** la aplicación la lleva al login y, tras iniciar sesión, a la ruta que había pedido
 
 #### Scenario: Ruta de otro rol
-- **WHEN** una sesión con rol `voluntario` abre una ruta del panel de administración
+- **WHEN** una sesión con rol `volunteer` abre una ruta del panel de administración
 - **THEN** la aplicación la lleva a la vista de inicio de su rol
 
 #### Scenario: Destino externo
@@ -82,7 +86,7 @@ El sistema SHALL recuperar la sesión, el rol y la organización al recargar la 
 - **THEN** la aplicación la lleva al login
 
 ### Requirement: Definir la primera contraseña
-El sistema SHALL mostrar una pantalla para definir la contraseña por primera vez a partir de un enlace de un solo uso, SHALL quitar el token de la barra de direcciones al abrirla, y SHALL informar si el enlace ya no es válido.
+El sistema SHALL mostrar una pantalla para definir la contraseña por primera vez a partir de un enlace de un solo uso, SHALL quitar el token de la barra de direcciones al abrirla, SHALL comprobar con el backend que el enlace sigue vigente antes de mostrar el formulario, y SHALL informar si ya no es válido.
 
 #### Scenario: Definir contraseña con enlace vigente
 - **WHEN** la persona abre un enlace vigente y define una contraseña válida
@@ -104,7 +108,7 @@ El sistema SHALL mostrar un formulario para solicitar un enlace de recuperación
 - **THEN** la aplicación muestra el mismo mensaje de confirmación exista o no una cuenta con ese correo
 
 ### Requirement: Definir una nueva contraseña desde la recuperación
-El sistema SHALL mostrar una pantalla para definir una nueva contraseña a partir del enlace de recuperación, SHALL quitar el token de la barra de direcciones al abrirla, y SHALL informar si el enlace ya no es válido.
+El sistema SHALL mostrar una pantalla para definir una nueva contraseña a partir del enlace de recuperación, SHALL quitar el token de la barra de direcciones al abrirla, SHALL comprobar con el backend que el enlace sigue vigente antes de mostrar el formulario, y SHALL informar si ya no es válido.
 
 #### Scenario: Nueva contraseña con enlace vigente
 - **WHEN** la persona abre un enlace de recuperación vigente y define una nueva contraseña válida
@@ -113,6 +117,13 @@ El sistema SHALL mostrar una pantalla para definir una nueva contraseña a parti
 #### Scenario: Enlace de recuperación vencido o ya usado
 - **WHEN** la persona abre un enlace de recuperación que el backend rechaza
 - **THEN** la aplicación muestra que el enlace ya no es válido y ofrece solicitar uno nuevo
+
+### Requirement: Límite de intentos en los formularios de contraseña
+El sistema SHALL indicar, en los formularios de recuperación y de definición de contraseña, que hubo demasiados intentos y cuándo se puede reintentar, cuando el backend responde que se superó el límite.
+
+#### Scenario: Demasiados intentos al pedir la recuperación
+- **WHEN** el backend rechaza la solicitud de recuperación por exceso de intentos
+- **THEN** la aplicación indica que hubo demasiados intentos y en cuánto tiempo se puede reintentar, y conserva lo escrito en el formulario
 
 ### Requirement: Renovación transparente de la sesión
 El sistema SHALL renovar la sesión al recibir una respuesta de token expirado y al iniciar la aplicación, SHALL reintentar una sola vez la petición original, SHALL guardar el nuevo refresh token que entrega el backend en cada renovación, y SHALL llevar al login si la renovación falla.
@@ -137,7 +148,7 @@ El sistema SHALL coordinar la renovación entre las pestañas abiertas para que 
 - **THEN** las demás pestañas abiertas también cierran la sesión y van al login
 
 ### Requirement: Logout
-El sistema SHALL permitir cerrar sesión desde cualquier pantalla autenticada, pidiendo al backend invalidar la sesión y limpiándola del cliente aunque el backend no responda.
+El sistema SHALL permitir cerrar sesión desde cualquier pantalla autenticada, pidiendo al backend invalidar la sesión aunque el access token haya expirado, y limpiándola del cliente aunque el backend no responda.
 
 #### Scenario: Logout exitoso
 - **WHEN** la persona cierra sesión
