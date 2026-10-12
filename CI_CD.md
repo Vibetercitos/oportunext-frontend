@@ -21,27 +21,16 @@ Un PR no debería poder mergearse si cualquiera de estos pasos falla (configurar
 
 ## CD — `cd.yml`
 
-Se ejecuta en cada push a `main`.
+Se ejecuta en cada push a `main`. Despliega a **Railway** (mismo proyecto que el backend, `oportunext-backend`, servicio `frontend`, único entorno de desarrollo compartido por el equipo).
 
-1. Build de producción (`npm run build`, genera `dist/`)
-2. Deploy del contenido estático
-
-El paso de deploy está como placeholder — reemplazar por el proveedor elegido:
-
-- **Vercel / Netlify / Cloudflare Pages**: integración nativa con Git, normalmente no necesita este workflow (se puede desactivar `cd.yml` y conectar el repo directo al proveedor).
-- **S3 + CloudFront**: `aws s3 sync dist/ s3://<bucket>` + invalidación de cache.
-- **Servidor propio / Docker**: construir una imagen Nginx que sirva `dist/` y publicarla igual que el backend.
+`railway up --service frontend --ci` sube el código; Railway lo construye con el `Dockerfile` del repo (Node para el build de Vite, Nginx para servirlo) y pasa `VITE_API_URL` como build `ARG` automáticamente, porque ya está seteada como variable del servicio (referenciando el dominio público del backend: `${{backend.RAILWAY_PUBLIC_DOMAIN}}`). No hace falta un paso de build separado en el workflow — el build ocurre dentro de la imagen.
 
 ## Variables y secretos necesarios
 
-Definir en *Settings → Environments → production* del repo de GitHub:
+**Secreto de GitHub** (*Settings → Environments → production* del repo): solo **`RAILWAY_TOKEN`** — un token de proyecto generado desde el dashboard de Railway (*Project Settings → Tokens*), con acceso al proyecto `oportunext-backend`.
 
-| Secreto | Descripción |
-|---|---|
-| `VITE_API_URL` | URL pública del backend (se inyecta en build time y se agrega al `connect-src` de la política de seguridad de contenido) |
-| *(según proveedor de hosting)* | Token/credenciales de despliegue |
+`VITE_API_URL` **no** es un secreto de GitHub — es una variable del servicio `frontend` en Railway (ver arriba), administrada con `railway variable set VITE_API_URL=... --service frontend` o desde el dashboard.
 
-## Ambientes sugeridos
+## Ambientes
 
-- **Preview**: build automático por PR (si se usa Vercel/Netlify, viene incluido).
-- **Production**: deploy automático al mergear a `main`.
+Por ahora, un solo entorno (`production` en Railway, usado como entorno de desarrollo del equipo — ver `CLAUDE.md`). Si el proyecto necesita un ambiente de preview por PR más adelante, Railway lo soporta creando un environment nuevo por rama.

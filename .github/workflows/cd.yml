@@ -5,24 +5,19 @@ on:
     branches: [main]
 
 jobs:
-  build-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
     environment: production
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: 'npm'
+      - name: Install Railway CLI
+        run: npm install -g @railway/cli
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build
-        run: npm run build
-        env:
-          VITE_API_URL: ${{ secrets.VITE_API_URL }}
-
-      - name: Deploy
-        run: echo "Add your static hosting deploy step here (e.g. Vercel, Netlify, Cloudflare Pages, S3+CloudFront)"
+      - name: Deploy to Railway
+        # Railway builds the image from the Dockerfile and passes VITE_API_URL
+        # (already set as a service variable, referencing the backend's
+        # public domain) as a build ARG — no need to build here first.
+        run: railway up --service frontend --ci
