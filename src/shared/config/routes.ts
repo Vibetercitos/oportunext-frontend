@@ -21,7 +21,11 @@ export const ROUTES = {
   // Organizations (any authenticated role)
   organizationDetail: '/organizations/:id',
   // Admin
-  admin: '/admin',
+  admin: '/admin/organizations',
+  adminOrganizations: '/admin/organizations',
+  adminOpportunities: '/admin/opportunities',
+  adminUsers: '/admin/users',
+  adminReports: '/admin/reports',
 } as const
 
 /** Home of each role after login. */

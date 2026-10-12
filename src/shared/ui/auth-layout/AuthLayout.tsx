@@ -39,6 +39,16 @@ export function AuthLayout({ title, description, tabs, children, footer }: AuthL
           </p>
         </div>
         <span className="absolute -bottom-36 -left-28 size-72 rounded-full border border-white/15" />
+        <div className="relative z-10 flex gap-8">
+          <div>
+            <p className="font-display text-2xl font-extrabold text-cat-animales">+120</p>
+            <p className="text-sm text-white/60">convocatorias activas</p>
+          </div>
+          <div>
+            <p className="font-display text-2xl font-extrabold text-cat-ambiente">24</p>
+            <p className="text-sm text-white/60">organizaciones</p>
+          </div>
+        </div>
       </aside>
 
       <main className="flex items-center justify-center bg-paper px-5 py-10 sm:px-10">

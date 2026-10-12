@@ -1,5 +1,11 @@
 import type { RouteObject } from 'react-router'
-import { AdminPanelPage } from '@/pages/admin-panel'
+import { Navigate } from 'react-router'
+import {
+  AdminConvocatoriasPage,
+  AdminDenunciasPage,
+  AdminOrganizacionesPage,
+  AdminUsuariosPage,
+} from '@/pages/admin-panel'
 import { BuscarConvocatoriasPage } from '@/pages/buscar-convocatorias'
 import { ConvocatoriaDetallePage } from '@/pages/convocatoria-detalle'
 import { GestorConvocatoriaNuevaPage } from '@/pages/gestor-convocatoria-nueva'
@@ -110,10 +116,42 @@ export const routes: RouteObject[] = [
         ),
       },
       {
-        path: ROUTES.admin,
+        path: '/admin',
         element: (
           <RequireSession roles={['admin']}>
-            <AdminPanelPage />
+            <Navigate to={ROUTES.adminOrganizations} replace />
+          </RequireSession>
+        ),
+      },
+      {
+        path: ROUTES.adminOrganizations,
+        element: (
+          <RequireSession roles={['admin']}>
+            <AdminOrganizacionesPage />
+          </RequireSession>
+        ),
+      },
+      {
+        path: ROUTES.adminOpportunities,
+        element: (
+          <RequireSession roles={['admin']}>
+            <AdminConvocatoriasPage />
+          </RequireSession>
+        ),
+      },
+      {
+        path: ROUTES.adminUsers,
+        element: (
+          <RequireSession roles={['admin']}>
+            <AdminUsuariosPage />
+          </RequireSession>
+        ),
+      },
+      {
+        path: ROUTES.adminReports,
+        element: (
+          <RequireSession roles={['admin']}>
+            <AdminDenunciasPage />
           </RequireSession>
         ),
       },

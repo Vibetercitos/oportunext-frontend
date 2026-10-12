@@ -106,7 +106,7 @@ describe('Rutas protegidas', () => {
     const admin = backend.addUser({ email: 'admin@oportunext.test', role: 'admin' })
     startSession(backend.sessionFor(admin))
     await router.navigate('/admin')
-    await expect.element(page.getByRole('heading', { name: 'Panel de administración' })).toBeVisible()
+    await expect.element(page.getByRole('heading', { name: 'Organizaciones' })).toBeVisible()
   })
 })
 
