@@ -49,6 +49,7 @@ describe('Gestión de convocatorias (integración)', () => {
     await page.getByRole('button', { name: 'Paciencia' }).click()
     await page.getByLabelText('Requisitos *').fill('Mayor de 18 años.')
     await page.getByLabelText('Horario *').fill('Sábados de 9:00 a 12:00')
+    await page.getByRole('button', { name: 'Fines de semana' }).click()
     await page.getByLabelText('Cupos *').fill('10')
     await page.getByLabelText('Inicio *').fill(daysFromToday(10))
     await page.getByLabelText('Cierre *').fill(daysFromToday(40))

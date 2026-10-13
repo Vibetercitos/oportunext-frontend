@@ -2,7 +2,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { type ReactElement, type ReactNode, type TextareaHTMLAttributes, useId, useState } from 'react'
 import { Controller, type Path, useForm, useWatch } from 'react-hook-form'
 import { CATEGORY_META, CATEGORY_VALUES, type CategoryValue, categoryOf } from '@/entities/categoria'
-import type { Modality, Opportunity, OpportunityLocationInput } from '@/entities/convocatoria'
+import {
+  type Modality,
+  type Opportunity,
+  type OpportunityLocationInput,
+  TIME_SLOT_LABEL,
+  TIME_SLOTS,
+} from '@/entities/convocatoria'
 import { describeError, isApiError } from '@/shared/api'
 import { Alert, Button, SectionHeader, SegmentedControl, TextField } from '@/shared/ui'
 import { opportunityApi } from '../api/opportunity-api'
@@ -102,7 +108,7 @@ export function OpportunityForm({
   const [notice, setNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
   const [busy, setBusy] = useState<'draft' | 'publish' | null>(null)
   const [otherSkill, setOtherSkill] = useState<string | null>(null)
-  const ids = { category: useId(), skills: useId() }
+  const ids = { category: useId(), skills: useId(), timeSlots: useId() }
 
   const {
     register,
@@ -330,6 +336,38 @@ export function OpportunityForm({
             <TextField label="Inicio *" type="date" error={errors.startDate?.message} {...register('startDate')} />
             <TextField label="Cierre *" type="date" error={errors.endDate?.message} {...register('endDate')} />
           </div>
+          <p id={ids.timeSlots} className="mb-2 mt-4 text-sm font-semibold text-ink">
+            ¿Cuándo? * — para que te encuentren al filtrar por horario
+          </p>
+          <Controller
+            control={control}
+            name="timeSlots"
+            render={({ field }) => (
+              <div role="group" aria-labelledby={ids.timeSlots} className="flex flex-wrap gap-2">
+                {TIME_SLOTS.map((slot) => {
+                  const selected = field.value.includes(slot)
+                  return (
+                    <button
+                      key={slot}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() =>
+                        field.onChange(selected ? field.value.filter((s) => s !== slot) : [...field.value, slot])
+                      }
+                      className={`focus-ring inline-flex min-h-9 items-center rounded-full border px-4 text-sm font-semibold transition ${
+                        selected
+                          ? 'border-cat-ambiente bg-cat-ambiente-soft text-cat-ambiente-text'
+                          : 'border-line text-muted hover:bg-paper'
+                      }`}
+                    >
+                      {TIME_SLOT_LABEL[slot]}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          />
+          <GroupError id={`${ids.timeSlots}-error`} message={errors.timeSlots?.message} />
           <p className="mb-2 mt-4 text-sm font-semibold text-ink">¿Cómo participan los voluntarios? *</p>
           <Controller
             control={control}
@@ -393,6 +431,7 @@ export function OpportunityForm({
           category={values.category as CategoryValue | null}
           skills={values.skills}
           modality={values.modality}
+          timeSlots={values.timeSlots}
           slots={values.slots}
           organizationName={organizationName}
           place={place}

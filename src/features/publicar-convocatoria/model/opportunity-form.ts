@@ -6,6 +6,7 @@ import {
   type OpportunityInput,
   type OpportunityLocationInput,
   OPPORTUNITY_LIMITS as LIMITS,
+  TIME_SLOTS,
 } from '@/entities/convocatoria'
 
 /**
@@ -27,6 +28,7 @@ export const opportunityFormSchema = z.object({
     .max(LIMITS.skillsMaxCount, `Máximo ${LIMITS.skillsMaxCount} habilidades.`),
   modality: z.enum(['in_person', 'hybrid', 'remote']),
   schedule: z.string().max(LIMITS.scheduleMax, `Máximo ${LIMITS.scheduleMax} caracteres.`),
+  timeSlots: z.array(z.enum(TIME_SLOTS)),
   startDate: z.string(),
   endDate: z.string(),
   slots: z
@@ -57,6 +59,7 @@ export const EMPTY_FORM: OpportunityFormValues = {
   skills: [],
   modality: 'in_person',
   schedule: '',
+  timeSlots: [],
   startDate: '',
   endDate: '',
   slots: '',
@@ -74,6 +77,7 @@ export function formValuesOf(opportunity: Opportunity | null): OpportunityFormVa
     skills: opportunity.skills,
     modality: opportunity.modality ?? 'in_person',
     schedule: opportunity.schedule ?? '',
+    timeSlots: opportunity.timeSlots ?? [],
     startDate: opportunity.startDate ?? '',
     endDate: opportunity.endDate ?? '',
     slots: opportunity.slots === null ? '' : String(opportunity.slots),
@@ -98,6 +102,7 @@ export function inputOf(values: OpportunityFormValues): OpportunityInput {
     skills: values.skills,
     modality: values.modality as Modality,
     schedule: orNull(values.schedule),
+    timeSlots: values.timeSlots,
     startDate: orNull(values.startDate),
     endDate: orNull(values.endDate),
     slots: values.slots === '' ? null : Number(values.slots),
@@ -114,6 +119,7 @@ export const FORM_FIELDS = [
   'skills',
   'modality',
   'schedule',
+  'timeSlots',
   'startDate',
   'endDate',
   'slots',

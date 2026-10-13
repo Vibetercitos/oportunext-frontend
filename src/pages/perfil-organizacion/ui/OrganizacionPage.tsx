@@ -1,12 +1,20 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router'
+import { generatePath, Link, useParams } from 'react-router'
+import { CATEGORY_META, CATEGORY_VALUES, categoryOf, type CategoryValue } from '@/entities/categoria'
 import { describeError } from '@/shared/api'
+import { ROUTES } from '@/shared/config'
 import { Alert, Avatar, Badge, PageSpinner } from '@/shared/ui'
 import { organizationProfileApi } from '../api/organization-profile-api'
 import { categoryOptions, type OrganizationProfile } from '../model/organization-profile'
 
 const categoryLabel = (value: string | null) =>
   categoryOptions.find((option) => option.value === value)?.label ?? value
+
+/** `area` of an opportunity is its category value (`education`…). */
+const opportunityArea = (area: string) =>
+  (CATEGORY_VALUES as readonly string[]).includes(area)
+    ? CATEGORY_META[categoryOf(area as CategoryValue)].label
+    : area
 
 export function OrganizacionPage() {
   const { id } = useParams()
@@ -99,8 +107,13 @@ export function OrganizacionPage() {
                 <ul className="mt-3 space-y-2">
                   {profile.publishedOpportunities.map((opportunity) => (
                     <li key={opportunity.id} className="rounded-lg border border-line p-3">
-                      <p className="font-semibold">{opportunity.title}</p>
-                      <p className="text-sm text-muted">{opportunity.area}</p>
+                      <Link
+                        to={generatePath(ROUTES.opportunityDetail, { id: opportunity.id })}
+                        className="font-semibold hover:underline"
+                      >
+                        {opportunity.title}
+                      </Link>
+                      <p className="text-sm text-muted">{opportunityArea(opportunity.area)}</p>
                     </li>
                   ))}
                 </ul>

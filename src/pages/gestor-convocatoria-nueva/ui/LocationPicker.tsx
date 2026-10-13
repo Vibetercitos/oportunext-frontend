@@ -1,8 +1,9 @@
 import { type ReactNode, type SelectHTMLAttributes, useEffect, useId, useState } from 'react'
 import type { OpportunityLocationInput } from '@/entities/convocatoria'
+import { type Area, type District, locationApi } from '@/entities/ubicacion'
 import { describeError } from '@/shared/api'
 import { Alert, Button, MapView, TextField } from '@/shared/ui'
-import { type Area, type District, locationApi } from '../api/location-api'
+import { geocodeApi } from '../api/geocode-api'
 
 export interface LocationPickerProps {
   value: OpportunityLocationInput | null
@@ -112,7 +113,7 @@ export function LocationPicker({
     setLocating(true)
     setNotice(null)
     try {
-      const { location: point } = await locationApi.geocode(location.address.trim(), districtCode)
+      const { location: point } = await geocodeApi.geocode(location.address.trim(), districtCode)
       if (point) {
         change(point)
         setNotice({ tone: 'success', text: 'Ubicamos la dirección. Si el marcador no está en el lugar exacto, muévelo.' })

@@ -48,6 +48,7 @@ async function fillEssentials() {
   await page.getByRole('button', { name: 'Paciencia' }).click()
   await page.getByLabelText('Requisitos *').fill('Mayor de 18 años.')
   await page.getByLabelText('Horario *').fill('Sábados de 9:00 a 12:00')
+  await page.getByRole('button', { name: 'Fines de semana' }).click()
   await page.getByLabelText('Cupos *').fill('10')
   await page.getByLabelText('Inicio *').fill(daysFromToday(10))
   await page.getByLabelText('Cierre *').fill(daysFromToday(40))
@@ -68,6 +69,7 @@ describe('Publicar convocatoria', () => {
       title: 'Apoyo escolar en Wanchaq',
       category: 'education',
       skills: ['Paciencia'],
+      timeSlots: ['weekends'],
       modality: 'in_person',
       slots: 10,
       location: { districtCode: '080108', district: 'Wanchaq', lat: -13.5208 },
@@ -104,6 +106,8 @@ describe('Publicar convocatoria', () => {
     await expect.element(page.getByLabelText('Horario *')).toHaveAttribute('aria-invalid', 'true')
     await expect.element(page.getByLabelText('Cierre *')).toHaveAttribute('aria-invalid', 'true')
     await expect.element(page.getByText('Ubica el marcador en el mapa.')).toBeVisible()
+    await expect.element(page.getByRole('button', { name: 'Fines de semana' })).toHaveAttribute('aria-pressed', 'false')
+    expect(page.getByText('Completa este dato para publicar.').elements().length).toBeGreaterThanOrEqual(9)
     expect(page.getByText('Completa este dato para publicar.').elements().length).toBeGreaterThanOrEqual(8)
     expect(backend.all().map((o) => o.status)).toEqual(['draft'])
   })

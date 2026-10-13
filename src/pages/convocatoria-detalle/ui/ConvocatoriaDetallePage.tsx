@@ -1,141 +1,224 @@
-import { Link, useParams } from 'react-router'
-import { CATEGORY_META } from '@/entities/categoria'
-import { CONVOCATORIAS_MOCK, EstadoConvocatoriaBadge } from '@/entities/convocatoria'
-import { Button } from '@/shared/ui'
+import { useEffect, useState } from 'react'
+import { generatePath, Link, useLocation, useParams } from 'react-router'
+import { CATEGORY_META, categoryOf } from '@/entities/categoria'
+import {
+  MODALITY_LABEL,
+  type OpportunityDetail,
+  type SearchReference,
+  TIME_SLOT_LABEL,
+} from '@/entities/convocatoria'
+import { describeError, isApiError } from '@/shared/api'
+import { ROUTES } from '@/shared/config'
+import { Alert, Button, MapView, PageSpinner } from '@/shared/ui'
+import { detailApi } from '../api/detail-api'
 
+const DAY = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const formatDate = (date: string) => DAY.format(new Date(`${date}T00:00:00Z`))
+
+type Load =
+  | { status: 'loading' }
+  | { status: 'ready'; opportunity: OpportunityDetail }
+  | { status: 'gone' }
+  | { status: 'error'; message: string }
+
+function Stat({ label, value, className }: { label: string; value: string; className: string }) {
+  return (
+    <div className={`rounded-lg p-4 ${className}`}>
+      <p className="text-xs font-semibold uppercase tracking-wide opacity-80">{label}</p>
+      <p className="mt-1 font-display text-xl font-extrabold">{value}</p>
+    </div>
+  )
+}
+
+/** Public detail of a visible opportunity, from the search API. */
 export function ConvocatoriaDetallePage() {
-  const { id } = useParams()
-  const convocatoria =
-    CONVOCATORIAS_MOCK.find((item) => item.id === id) ?? CONVOCATORIAS_MOCK[0]!
-  const meta = CATEGORY_META[convocatoria.categoria]
+  const { id = '' } = useParams()
+  const location = useLocation()
+  const reference = (location.state as { reference?: SearchReference | null } | null)?.reference ?? null
+  const [load, setLoad] = useState<Load>({ status: 'loading' })
+
+  useEffect(() => {
+    const controller = new AbortController()
+    detailApi.get(id, reference, controller.signal).then(
+      (opportunity) => setLoad({ status: 'ready', opportunity }),
+      (error) => {
+        if (controller.signal.aborted) return
+        setLoad(
+          isApiError(error, 'NOT_FOUND') || isApiError(error, 'VALIDATION_ERROR')
+            ? { status: 'gone' }
+            : { status: 'error', message: describeError(error) },
+        )
+      },
+    )
+    return () => controller.abort()
+  }, [id, reference])
+
+  const back = (
+    <Link to={ROUTES.search} className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink">
+      ← Volver a descubrir
+    </Link>
+  )
+
+  if (load.status !== 'ready') {
+    return (
+      <main className="mx-auto max-w-6xl px-5 py-8">
+        {back}
+        <div className="mt-6">
+          {load.status === 'loading' && <PageSpinner fullScreen={false} />}
+          {load.status === 'gone' && (
+            <Alert tone="info">
+              Esta convocatoria ya no está disponible: se cerró o fue retirada.{' '}
+              <Link to={ROUTES.search} className="font-semibold underline">
+                Busca otras convocatorias
+              </Link>
+              .
+            </Alert>
+          )}
+          {load.status === 'error' && <Alert tone="error">{load.message}</Alert>}
+        </div>
+      </main>
+    )
+  }
+
+  const o = load.opportunity
+  const meta = o.category ? CATEGORY_META[categoryOf(o.category)] : null
+  const images = [...(o.coverImage ? [o.coverImage] : []), ...o.gallery]
+  const place = o.place ? `${o.place.district}, ${o.place.province}` : o.modality === 'remote' ? 'Virtual' : ''
+  const slots = o.timeSlots.map((slot) => TIME_SLOT_LABEL[slot]).join(', ')
+  const dates = o.startDate && o.endDate ? `${formatDate(o.startDate)} – ${formatDate(o.endDate)}` : '—'
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-8">
-      <Link to="/opportunities" className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink">
-        ← Volver a descubrir
-      </Link>
+      {back}
 
       <div className="relative mt-5">
         <div className="grid grid-cols-[1.4fr_1fr] gap-3 overflow-hidden rounded-arch">
-          <div className={`relative flex min-h-80 items-end justify-end p-5 ${meta.gradient}`}>
+          <div className={`relative flex min-h-80 items-end justify-end p-5 ${meta?.gradient ?? 'bg-neutral-soft'}`}>
+            {images[0] && <img src={images[0].url} alt="Imagen principal" className="absolute inset-0 size-full object-cover" />}
             <div className="absolute left-5 top-5 flex gap-2">
-              <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold ${meta.classes}`}>
-                <span className={`size-2 rounded-full ${meta.dot}`} /> {meta.label}
-              </span>
-              <span className="rounded-full bg-surface/90 px-3 py-1 text-xs font-bold">4 fotos</span>
+              {meta && (
+                <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold ${meta.classes}`}>
+                  <span className={`size-2 rounded-full ${meta.dot}`} /> {meta.label}
+                </span>
+              )}
+              {images.length > 1 && (
+                <span className="rounded-full bg-surface/90 px-3 py-1 text-xs font-bold">{images.length} fotos</span>
+              )}
             </div>
           </div>
           <div className="grid grid-rows-[1fr_1fr] gap-3">
-            <div className="rounded-arch bg-gradient-to-br from-cat-ambiente to-cat-ambiente-text" />
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-arch bg-gradient-to-br from-cat-animales to-cat-animales-text" />
-              <div className="relative flex items-center justify-center rounded-arch bg-gradient-to-br from-cat-cultura to-cat-cultura-text text-lg font-bold text-white">
-                +1
-              </div>
-            </div>
+            {[1, 2].map((index) =>
+              images[index] ? (
+                <img
+                  key={index}
+                  src={images[index].url}
+                  alt={`Foto ${index + 1} de la convocatoria`}
+                  className="size-full rounded-arch object-cover"
+                />
+              ) : (
+                <div key={index} className={`rounded-arch opacity-60 ${meta?.gradient ?? 'bg-neutral-soft'}`} />
+              ),
+            )}
           </div>
         </div>
 
         <div className="relative z-10 mx-5 -mt-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-6 shadow-pop">
           <div>
-            <h1 className="font-display text-4xl font-extrabold leading-tight">{convocatoria.titulo}</h1>
-            <p className="mt-2 text-muted">{convocatoria.organizacion} · {convocatoria.ubicacion}</p>
+            <h1 className="font-display text-4xl font-extrabold leading-tight">{o.title}</h1>
+            <p className="mt-2 text-muted">
+              <Link
+                to={generatePath(ROUTES.organizationDetail, { id: o.organization.id })}
+                className="font-semibold text-ink hover:underline"
+              >
+                {o.organization.name}
+              </Link>
+              {place ? ` · ${place}` : ''}
+            </p>
           </div>
-          <Button variant="outline" fullWidth={false}>
-            🔖 Guardar
-          </Button>
         </div>
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="grid gap-5">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-lg bg-brand p-4 text-white">
-              <p className="text-xs font-semibold uppercase tracking-wide opacity-80">A qué distancia</p>
-              <p className="mt-1 font-display text-xl font-extrabold">
-                {convocatoria.distanciaKm ? `${convocatoria.distanciaKm} km` : 'Remoto'}
-              </p>
-            </div>
-            <div className="rounded-lg bg-cat-animales-soft p-4 text-cat-animales-text">
-              <p className="text-xs font-semibold uppercase tracking-wide opacity-80">Horario</p>
-              <p className="mt-1 font-display text-xl font-extrabold">{convocatoria.horario}</p>
-            </div>
-            <div className="rounded-lg bg-cat-ambiente-soft p-4 text-cat-ambiente-text">
-              <p className="text-xs font-semibold uppercase tracking-wide opacity-80">Cupos</p>
-              <p className="mt-1 font-display text-xl font-extrabold">{convocatoria.postulantes} de {convocatoria.cupos}</p>
-            </div>
-            <div className="rounded-lg bg-cat-cultura-soft p-4 text-cat-cultura-text">
-              <p className="text-xs font-semibold uppercase tracking-wide opacity-80">Cuándo</p>
-              <p className="mt-1 font-display text-xl font-extrabold">{convocatoria.fecha}</p>
-            </div>
+            <Stat
+              label="A qué distancia"
+              value={o.distanceKm !== null ? `${o.distanceKm} km` : o.modality === 'remote' ? 'Remoto' : '—'}
+              className="bg-brand text-white"
+            />
+            <Stat label="Horario" value={o.schedule ?? slots ?? '—'} className="bg-cat-animales-soft text-cat-animales-text" />
+            <Stat label="Cupos" value={o.slots ? String(o.slots) : '—'} className="bg-cat-ambiente-soft text-cat-ambiente-text" />
+            <Stat label="Cuándo" value={dates} className="bg-cat-cultura-soft text-cat-cultura-text" />
           </div>
 
           <section className="rounded-xl border border-line bg-surface p-6">
             <h2 className="font-display text-2xl font-extrabold">Lo que harás</h2>
-            <p className="mt-3 leading-7 text-muted">{convocatoria.descripcion}</p>
+            <p className="mt-3 whitespace-pre-line leading-7 text-muted">{o.description}</p>
             <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand-soft px-4 py-2 text-sm font-semibold text-brand-deep">
-              📍 {convocatoria.modalidad} · se realiza en el local de la organización
+              📍 {o.modality ? MODALITY_LABEL[o.modality] : ''}
+              {slots ? ` · ${slots}` : ''}
             </span>
           </section>
 
-          {convocatoria.buscan && (
+          <section className="rounded-xl border border-line bg-surface p-6">
+            <h2 className="font-display text-2xl font-extrabold">A quién buscan</h2>
+            <p className="mt-1 text-sm text-muted">Si tienes algo de esto, encajas. No hace falta todo.</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {o.skills.map((skill) => (
+                <span key={skill} className="rounded-full border-[1.5px] border-line px-4 py-1.5 text-sm font-semibold">
+                  {skill}
+                </span>
+              ))}
+            </div>
+            {o.requirements && (
+              <p className="mt-4 border-t border-line pt-4 text-sm text-muted">
+                <span className="font-bold text-ink">Requisitos:</span> {o.requirements}
+              </p>
+            )}
+          </section>
+
+          {o.point && (
             <section className="rounded-xl border border-line bg-surface p-6">
-              <h2 className="font-display text-2xl font-extrabold">A quién buscan</h2>
-              <p className="mt-1 text-sm text-muted">Si tienes algo de esto, encajas. No hace falta todo.</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {convocatoria.buscan.map((tag) => (
-                  <span key={tag} className="rounded-full border-[1.5px] border-line px-4 py-1.5 text-sm font-semibold">
-                    {tag}
-                  </span>
-                ))}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-display text-2xl font-extrabold">Dónde queda</h2>
+                <a
+                  href={`https://www.openstreetmap.org/?mlat=${o.point.lat}&mlon=${o.point.lng}#map=17/${o.point.lat}/${o.point.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-full bg-brand-soft px-4 py-1.5 text-sm font-semibold text-brand-deep hover:underline"
+                >
+                  Abrir en mapas
+                </a>
               </div>
-              {convocatoria.requisito && (
-                <p className="mt-4 border-t border-line pt-4 text-sm text-muted">
-                  <span className="font-bold text-ink">Requisito:</span> {convocatoria.requisito}
-                </p>
-              )}
+              <p className="mt-1 text-sm text-muted">
+                {o.address}
+                {o.place ? ` · ${o.place.district}, ${o.place.province}` : ''}
+                {o.distanceKm !== null ? ` · a ${o.distanceKm} km de ti` : ''}
+              </p>
+              <MapView
+                label="Mapa de la convocatoria"
+                className="mt-4 h-64"
+                center={o.point}
+                marker={o.point}
+                markerClassName={meta?.dot ?? 'bg-brand'}
+              />
             </section>
           )}
-
-          <section className="rounded-xl border border-line bg-surface p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-display text-2xl font-extrabold">Dónde queda</h2>
-              <span className="rounded-full bg-brand-soft px-4 py-1.5 text-sm font-semibold text-brand-deep">Abrir en mapas</span>
-            </div>
-            <p className="mt-1 text-sm text-muted">
-              {convocatoria.ubicacion}{convocatoria.distanciaKm ? ` · a ${convocatoria.distanciaKm} km de ti` : ''}
-            </p>
-            <div
-              className="relative mt-4 min-h-64 overflow-hidden rounded-arch bg-brand-soft"
-              style={{
-                backgroundImage:
-                  'linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px)',
-                backgroundSize: '28px 28px',
-              }}
-            >
-              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full text-3xl">📍</span>
-            </div>
-          </section>
         </div>
 
         <aside className="grid h-fit gap-4">
           <div className="rounded-xl bg-ink p-6 text-white">
-            <div className="flex items-center justify-between">
-              <EstadoConvocatoriaBadge estado={convocatoria.estado} />
-              <span className="text-sm text-white/70">quedan {convocatoria.cupos - convocatoria.postulantes} cupos</span>
-            </div>
-            <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/20">
-              <div
-                className="h-full rounded-full bg-success"
-                style={{ width: `${Math.min(100, (convocatoria.postulantes / convocatoria.cupos) * 100)}%` }}
-              />
-            </div>
-            <Button className="mt-5">Postular ahora</Button>
+            <p className="text-sm text-white/70">{o.slots ? `${o.slots} cupos` : 'Cupos por confirmar'}</p>
+            <Button className="mt-5" disabled title="Las postulaciones se habilitan pronto">
+              Postular ahora
+            </Button>
             <p className="mt-3 text-sm leading-6 text-white/70">
-              Postulas con los datos de tu perfil. La organización verá tu perfil y tu CV.
+              Pronto podrás postular con los datos de tu perfil. La organización verá tu perfil y tu CV.
             </p>
           </div>
-          <Button variant="danger">🚩 Denunciar</Button>
+          <Button variant="danger" disabled title="Las denuncias se habilitan pronto">
+            🚩 Denunciar
+          </Button>
         </aside>
       </div>
     </main>

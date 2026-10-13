@@ -1,11 +1,18 @@
 import { CATEGORY_META, type CategoryValue, categoryOf } from '@/entities/categoria'
-import { MODALITY_LABEL, type Modality, type OpportunityImage } from '@/entities/convocatoria'
+import {
+  MODALITY_LABEL,
+  type Modality,
+  type OpportunityImage,
+  TIME_SLOT_LABEL,
+  type TimeSlot,
+} from '@/entities/convocatoria'
 
 export interface OpportunityPreviewProps {
   title: string
   category: CategoryValue | null
   skills: string[]
   modality: Modality
+  timeSlots: TimeSlot[]
   slots: string
   organizationName: string
   place: string | null
@@ -19,6 +26,7 @@ export function OpportunityPreview({
   category,
   skills,
   modality,
+  timeSlots,
   slots,
   organizationName,
   place,
@@ -58,6 +66,7 @@ export function OpportunityPreview({
         )}
         <p className="mt-3 text-sm text-muted">
           {MODALITY_LABEL[modality].toLowerCase()}
+          {timeSlots.length > 0 && ` · ${timeSlots.map((slot) => TIME_SLOT_LABEL[slot].toLowerCase()).join(', ')}`}
           {slots ? ` · ${slots} cupos` : ''}
         </p>
       </div>

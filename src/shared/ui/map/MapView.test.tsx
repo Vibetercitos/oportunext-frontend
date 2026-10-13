@@ -38,4 +38,24 @@ describe('MapView', () => {
     await page.getByRole('region', { name: 'Mapa' }).click({ position: { x: 60, y: 60 } })
     expect(onMarkerChange).not.toHaveBeenCalled()
   })
+
+  it('elegir uno de varios marcadores avisa cuál fue', async () => {
+    const onPointSelect = vi.fn()
+    await render(
+      <MapView
+        label="Resultados"
+        center={WANCHAQ}
+        fitToPoints
+        points={[
+          { id: 'a', position: WANCHAQ, label: '1. Apoyo escolar', number: 1 },
+          { id: 'b', position: { lat: -13.516667, lng: -71.978333 }, label: '2. Huerto', number: 2 },
+        ]}
+        circle={{ center: WANCHAQ, radiusKm: 5 }}
+        onPointSelect={onPointSelect}
+      />,
+    )
+
+    await page.getByRole('button', { name: '2. Huerto' }).click()
+    expect(onPointSelect).toHaveBeenCalledWith('b')
+  })
 })

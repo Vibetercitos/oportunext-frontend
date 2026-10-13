@@ -1,16 +1,11 @@
 export {
-  CONVOCATORIAS_MOCK,
-  type CategoriaConvocatoria,
-  type Convocatoria,
-  type EstadoConvocatoria,
-  type Modalidad,
-} from './model/convocatoria'
-export {
+  distanceOrPlace,
   type ImageKind,
   isEditable,
   MODALITY_LABEL,
   type Modality,
   type Opportunity,
+  type OpportunityDetail,
   type OpportunityImage,
   type OpportunityInput,
   type OpportunityLocation,
@@ -18,8 +13,13 @@ export {
   OPPORTUNITY_LIMITS,
   OPPORTUNITY_STATUS_META,
   type OpportunityStatus,
+  type OpportunitySummary,
   type RemovalOrigin,
+  type SearchReference,
+  type SearchResult,
+  TIME_SLOT_LABEL,
+  TIME_SLOTS,
+  type TimeSlot,
 } from './model/opportunity'
-export { ConvocatoriaCard, type ConvocatoriaCardProps } from './ui/ConvocatoriaCard'
-export { EstadoConvocatoriaBadge } from './ui/EstadoConvocatoriaBadge'
+export { OpportunityCard, type OpportunityCardProps } from './ui/OpportunityCard'
 export { OpportunityStatusBadge } from './ui/OpportunityStatusBadge'

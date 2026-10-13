@@ -120,4 +120,21 @@ describe('Perfil público de la organización', () => {
     await expect.element(page.getByText('Brindamos apoyo comunitario')).toBeVisible()
     await expect.element(page.getByText('Miraflores, Lima')).toBeVisible()
   })
+
+  it('muestra sus convocatorias publicadas con el nombre de la categoría', async () => {
+    backend.setProfile({
+      publishedOpportunities: [{ id: 'opp-1', title: 'Apoyo escolar en Wanchaq', area: 'education' }],
+    })
+    loginAsManager()
+
+    await renderRoute(<OrganizacionPage />, {
+      path: '/organizations/:id',
+      initialEntry: '/organizations/org-1',
+    })
+
+    await expect
+      .element(page.getByRole('link', { name: 'Apoyo escolar en Wanchaq' }))
+      .toHaveAttribute('href', '/opportunities/opp-1')
+    await expect.element(page.getByText('Educación', { exact: true })).toBeVisible()
+  })
 })

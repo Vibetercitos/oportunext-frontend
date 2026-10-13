@@ -12,6 +12,17 @@ export type Modality = 'in_person' | 'hybrid' | 'remote'
 export type ImageKind = 'cover' | 'gallery'
 export type RemovalOrigin = 'report' | 'admin'
 
+/** "Cuándo": same vocabulary as the volunteer's availability. */
+export const TIME_SLOTS = ['weekday_mornings', 'weekday_afternoons', 'weekday_evenings', 'weekends'] as const
+export type TimeSlot = (typeof TIME_SLOTS)[number]
+
+export const TIME_SLOT_LABEL: Record<TimeSlot, string> = {
+  weekday_mornings: 'Mañanas',
+  weekday_afternoons: 'Tardes',
+  weekday_evenings: 'Noches',
+  weekends: 'Fines de semana',
+}
+
 export interface OpportunityImage {
   id: string
   url: string
@@ -37,6 +48,7 @@ export interface Opportunity {
   skills: string[]
   modality: Modality | null
   schedule: string | null
+  timeSlots: TimeSlot[]
   /** YYYY-MM-DD */
   startDate: string | null
   endDate: string | null
@@ -61,6 +73,7 @@ export interface OpportunityInput {
   skills?: string[]
   modality?: Modality | null
   schedule?: string | null
+  timeSlots?: TimeSlot[]
   startDate?: string | null
   endDate?: string | null
   slots?: number | null
@@ -112,3 +125,58 @@ export const OPPORTUNITY_LIMITS = {
   imageMaxBytes: 5 * 1024 * 1024,
   imageTypes: ['image/jpeg', 'image/png', 'image/webp'],
 } as const
+
+/**
+ * An opportunity as volunteers see it (`GET /opportunities`, backend
+ * `convocatorias/busqueda`): only visible ones, never internal data.
+ */
+export interface OpportunitySummary {
+  id: string
+  title: string
+  category: CategoryValue | null
+  modality: Modality | null
+  timeSlots: TimeSlot[]
+  schedule: string | null
+  startDate: string | null
+  endDate: string | null
+  slots: number | null
+  skills: string[]
+  organization: { id: string; name: string }
+  place: { district: string; province: string; department: string } | null
+  point: { lat: number; lng: number } | null
+  coverImage: { url: string } | null
+  /** From the search's reference point; null without one. */
+  distanceKm: number | null
+  publishedAt: string
+}
+
+export interface OpportunityDetail extends OpportunitySummary {
+  description: string | null
+  requirements: string | null
+  address: string | null
+  gallery: { url: string }[]
+}
+
+/** Where "cerca de mí" measured from; the browser location is never stored. */
+export interface SearchReference {
+  lat: number
+  lng: number
+  source: 'browser' | 'profile'
+  /** "Wanchaq, Cusco" for a profile district. */
+  place: string | null
+}
+
+export interface SearchResult {
+  items: OpportunitySummary[]
+  total: number
+  page: number
+  pageSize: number
+  reference: SearchReference | null
+}
+
+/** Where it happens and how far: "a 3.2 km de ti", "Wanchaq, Cusco" or "Virtual". */
+export function distanceOrPlace(opportunity: OpportunitySummary): string {
+  if (opportunity.distanceKm !== null) return `a ${opportunity.distanceKm} km de ti`
+  if (opportunity.modality === 'remote') return 'Virtual'
+  return opportunity.place ? `${opportunity.place.district}, ${opportunity.place.department}` : 'Sin ubicación'
+}

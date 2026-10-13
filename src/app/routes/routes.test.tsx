@@ -9,6 +9,7 @@ import {
 } from '@test/msw/identity-backend'
 import { createOpportunityBackend } from '@test/msw/opportunity-backend'
 import { createProfileBackend } from '@test/msw/profile-backend'
+import { createSearchBackend, fakeOpportunity } from '@test/msw/search-backend'
 import { worker } from '@test/msw/worker'
 import {
   endSession,
@@ -94,9 +95,11 @@ describe('Rutas protegidas', () => {
     await expect.element(page.getByRole('heading', { name: 'Tus convocatorias' })).toBeVisible()
   })
 
-  it('las pantallas mock principales renderizan sobre las rutas protegidas', async () => {
+  it('las pantallas principales renderizan sobre las rutas protegidas', async () => {
+    const opportunity = fakeOpportunity({ title: 'Mentoría escolar para niñas y niños' })
+    worker.use(...createSearchBackend([opportunity]).handlers)
     startSession(backend.sessionFor(volunteer()))
-    const router = await openApp('/opportunities/cnv-1024')
+    const router = await openApp(`/opportunities/${opportunity.id}`)
     await expect
       .element(page.getByRole('heading', { level: 1, name: 'Mentoría escolar para niñas y niños' }))
       .toBeVisible()

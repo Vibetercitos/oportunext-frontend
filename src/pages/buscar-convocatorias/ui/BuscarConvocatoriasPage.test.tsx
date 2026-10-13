@@ -1,0 +1,174 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { page } from 'vitest/browser'
+import { createSearchBackend, fakeOpportunity, type SearchBackend, WANCHAQ } from '@test/msw/search-backend'
+import { worker } from '@test/msw/worker'
+import { renderRoute } from '@test/support/render-route'
+import { endSession, startSession } from '@/entities/session'
+import { configureApi } from '@/shared/api'
+import { ROUTES } from '@/shared/config'
+import { BuscarConvocatoriasPage } from './BuscarConvocatoriasPage'
+
+let backend: SearchBackend
+
+const LIMA = { lat: -12.121667, lng: -77.029167 }
+
+beforeEach(() => {
+  backend = createSearchBackend([
+    fakeOpportunity({ title: 'Apoyo escolar', category: 'education', timeSlots: ['weekends'] }),
+    fakeOpportunity({ title: 'Clases de lectura', category: 'education', timeSlots: ['weekday_mornings'] }),
+    fakeOpportunity({
+      title: 'Campaña de salud',
+      category: 'health',
+      point: LIMA,
+      place: { district: 'Miraflores', province: 'Lima', department: 'Lima' },
+      districtCode: '150122',
+    }),
+    fakeOpportunity({
+      title: 'Tutorías en línea',
+      category: 'culture',
+      modality: 'remote',
+      point: null,
+      place: null,
+      districtCode: null,
+    }),
+  ])
+  worker.use(...backend.handlers)
+  configureApi({ getAccessToken: () => 'access-token', refreshSession: async () => false, onSessionExpired: endSession })
+  startSession({
+    accessToken: 'access-token',
+    refreshToken: 'refresh-token',
+    user: { id: 'volunteer-1', email: 'ana.quispe@correo.com', role: 'volunteer', organization: null },
+  })
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+const render = (entry: string = ROUTES.search) =>
+  renderRoute(<BuscarConvocatoriasPage />, { path: ROUTES.search, initialEntry: entry })
+
+const cardTitles = () =>
+  page
+    .getByRole('region', { name: 'Resultados' })
+    .getByRole('article')
+    .elements()
+    .map((element) => element.getAttribute('aria-label'))
+
+const lastRequest = () => backend.state.requests.at(-1)!
+
+function browserLocation(answer: 'granted' | 'denied') {
+  vi.spyOn(navigator.geolocation, 'getCurrentPosition').mockImplementation((success, error) => {
+    if (answer === 'granted') {
+      success({ coords: { latitude: WANCHAQ.lat, longitude: WANCHAQ.lng } } as GeolocationPosition)
+    } else {
+      error?.({ code: 1, message: 'denied' } as GeolocationPositionError)
+    }
+  })
+}
+
+describe('Buscar convocatorias', () => {
+  it('Lista sin filtros: las más recientes primero y cuántas son', async () => {
+    await render()
+
+    await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('Hola, Ana. Hay 4 formas de ayudar.')
+    expect(cardTitles()).toEqual(['Tutorías en línea', 'Campaña de salud', 'Clases de lectura', 'Apoyo escolar'])
+    await expect
+      .element(page.getByRole('article', { name: 'Campaña de salud' }).getByText('Miraflores, Lima'))
+      .toBeVisible()
+    await expect.element(page.getByRole('article', { name: 'Tutorías en línea' }).getByText('Virtual', { exact: true })).toBeVisible()
+  })
+
+  it('Filtros combinados: categoría y "Cuándo" a la vez, guardados en la URL', async () => {
+    const { router } = await render()
+    await expect.element(page.getByRole('article', { name: 'Apoyo escolar' })).toBeVisible()
+
+    await page.getByRole('button', { name: 'Educación' }).click()
+    await page.getByRole('group', { name: 'Cuándo' }).getByRole('button', { name: 'Mañanas' }).click()
+
+    await expect.poll(cardTitles).toEqual(['Clases de lectura'])
+    expect(lastRequest().get('category')).toBe('education')
+    expect(lastRequest().get('timeSlot')).toBe('weekday_mornings')
+    expect(router.state.location.search).toBe('?category=education&timeSlot=weekday_mornings')
+  })
+
+  it('busca por texto sin distinguir tildes', async () => {
+    await render()
+    await page.getByRole('searchbox', { name: 'Buscar convocatorias' }).fill('salud')
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click()
+
+    await expect.poll(cardTitles).toEqual(['Campaña de salud'])
+  })
+
+  it('Sin resultados: lo dice y ofrece limpiar los filtros', async () => {
+    await render('/opportunities?q=astronomia')
+
+    await expect.element(page.getByText('No encontramos convocatorias con estos filtros')).toBeVisible()
+    await page.getByRole('button', { name: 'Limpiar filtros' }).click()
+    await expect.poll(cardTitles).toHaveLength(4)
+  })
+
+  it('Filtrar por departamento: solo las de ahí, y las virtuales si se piden', async () => {
+    await render()
+    await page.getByLabelText('Departamento').selectOptions('Lima')
+    await expect.poll(cardTitles).toEqual(['Campaña de salud'])
+
+    await page.getByLabelText('Incluir virtuales').click()
+    await expect.poll(cardTitles).toEqual(['Tutorías en línea', 'Campaña de salud'])
+    expect(lastRequest().get('department')).toBe('15')
+    expect(lastRequest().get('includeRemote')).toBe('true')
+  })
+
+  it('Con permiso del navegador: ordena por distancia desde la ubicación actual', async () => {
+    browserLocation('granted')
+    await render()
+    await page.getByRole('switch', { name: 'Cerca de mí' }).click()
+
+    await expect.element(page.getByText('Desde tu ubicación de ahora.')).toBeVisible()
+    await expect.poll(cardTitles).toEqual(['Apoyo escolar', 'Clases de lectura'])
+    await expect.element(page.getByRole('article', { name: 'Apoyo escolar' }).getByText('a 0 km de ti')).toBeVisible()
+    expect(lastRequest().get('near')).toBe('here')
+    expect(Number(lastRequest().get('lat'))).toBe(WANCHAQ.lat)
+
+    await page.getByRole('group', { name: 'Radio' }).getByRole('button', { name: '50 km' }).click()
+    await expect.poll(() => lastRequest().get('radiusKm')).toBe('50')
+  })
+
+  it('Sin permiso del navegador: usa el distrito del perfil', async () => {
+    browserLocation('denied')
+    backend.state.profilePoint = { ...WANCHAQ, place: 'Wanchaq, Cusco' }
+    await render()
+    await page.getByRole('switch', { name: 'Cerca de mí' }).click()
+
+    await expect.element(page.getByText('Desde Wanchaq, Cusco, el distrito de tu perfil.')).toBeVisible()
+    expect(lastRequest().get('near')).toBe('profile')
+    await expect.poll(cardTitles).toEqual(['Apoyo escolar', 'Clases de lectura'])
+  })
+
+  it('Sin permiso y sin distrito en el perfil: explica cómo resolverlo', async () => {
+    browserLocation('denied')
+    await render()
+    await page.getByRole('switch', { name: 'Cerca de mí' }).click()
+
+    const notice = page.getByRole('status').filter({ hasText: 'cerca de mí' })
+    await expect.element(notice).toHaveTextContent('comparte tu ubicación con el navegador o completa el distrito en tu perfil')
+    await expect.element(notice.getByRole('link', { name: 'tu perfil' })).toHaveAttribute('href', ROUTES.profile)
+  })
+
+  it('Cambiar a vista de mapa: los mismos resultados como marcadores, con su resumen', async () => {
+    await render('/opportunities?category=education')
+    await expect.poll(cardTitles).toEqual(['Clases de lectura', 'Apoyo escolar'])
+
+    await page.getByRole('radio', { name: 'Mapa' }).click()
+
+    const map = page.getByRole('region', { name: 'Mapa de convocatorias' })
+    await expect.element(map).toBeVisible()
+    await expect.element(map.getByRole('link', { name: 'OpenStreetMap' })).toBeVisible()
+    await expect.element(map.getByRole('button', { name: '1. Clases de lectura' })).toBeVisible()
+    await map.getByRole('button', { name: '2. Apoyo escolar' }).click()
+
+    const summary = page.getByRole('dialog', { name: 'Resumen de Apoyo escolar' })
+    await expect.element(summary.getByRole('link', { name: 'Abrir detalle' })).toBeVisible()
+    expect(lastRequest().get('category')).toBe('education')
+  })
+})

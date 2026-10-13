@@ -45,6 +45,19 @@ function placeOf(districtCode: string) {
   return null
 }
 
+/** `ubicaciones`: Cusco (Cusco, Wanchaq) and Lima (Miraflores). */
+export function locationHandlers() {
+  return [
+    http.get(url('/locations/departments'), () => HttpResponse.json(DEPARTMENTS)),
+    http.get(url('/locations/departments/:code/provinces'), ({ params }) =>
+      PROVINCES[params.code as string] ? HttpResponse.json(PROVINCES[params.code as string]) : error(404, 'NOT_FOUND'),
+    ),
+    http.get(url('/locations/provinces/:code/districts'), ({ params }) =>
+      DISTRICTS[params.code as string] ? HttpResponse.json(DISTRICTS[params.code as string]) : error(404, 'NOT_FOUND'),
+    ),
+  ]
+}
+
 const CATEGORIES = ['education', 'environment', 'health', 'culture', 'animals', 'food']
 
 function error(statusCode: number, code: string, fields?: FieldError[]) {
@@ -66,6 +79,7 @@ function publicationErrors(o: Opportunity): FieldError[] {
   required('skills', o.skills.length === 0)
   required('modality', !o.modality)
   required('schedule', !o.schedule)
+  required('timeSlots', o.timeSlots.length === 0)
   required('startDate', !o.startDate)
   required('endDate', !o.endDate)
   required('slots', o.slots === null)
@@ -126,13 +140,7 @@ export function createOpportunityBackend(organization = { id: 'org-1', name: 'Te
   const editable = (o: Opportunity) => o.status === 'draft' || o.status === 'published'
 
   const handlers = [
-    http.get(url('/locations/departments'), () => HttpResponse.json(DEPARTMENTS)),
-    http.get(url('/locations/departments/:code/provinces'), ({ params }) =>
-      PROVINCES[params.code as string] ? HttpResponse.json(PROVINCES[params.code as string]) : error(404, 'NOT_FOUND'),
-    ),
-    http.get(url('/locations/provinces/:code/districts'), ({ params }) =>
-      DISTRICTS[params.code as string] ? HttpResponse.json(DISTRICTS[params.code as string]) : error(404, 'NOT_FOUND'),
-    ),
+    ...locationHandlers(),
 
     http.post(url('/opportunities/geocode'), async ({ request }) => {
       const body = await bodyOf<{ address: string; districtCode: string }>(request)
@@ -166,6 +174,7 @@ export function createOpportunityBackend(organization = { id: 'org-1', name: 'Te
         skills: [],
         modality: null,
         schedule: null,
+        timeSlots: [],
         startDate: null,
         endDate: null,
         slots: null,
@@ -289,6 +298,7 @@ export function createOpportunityBackend(organization = { id: 'org-1', name: 'Te
         skills: [],
         modality: null,
         schedule: null,
+        timeSlots: [],
         startDate: null,
         endDate: null,
         slots: null,
