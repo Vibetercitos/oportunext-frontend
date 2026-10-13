@@ -64,12 +64,15 @@ export interface OpportunityInput {
   startDate?: string | null
   endDate?: string | null
   slots?: number | null
-  location?: {
-    districtCode: string | null
-    address: string | null
-    lat: number | null
-    lng: number | null
-  } | null
+  location?: OpportunityLocationInput | null
+}
+
+/** Location as the manager sends it; a draft may hold only part of it. */
+export interface OpportunityLocationInput {
+  districtCode: string | null
+  address: string | null
+  lat: number | null
+  lng: number | null
 }
 
 /** Label and Badge tone of each status (tone names of `shared/ui` Badge). */

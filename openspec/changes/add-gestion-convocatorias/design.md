@@ -22,12 +22,11 @@ Depende de `autenticacion` (rol `manager`; la organización viene en la sesión)
 - `entities/convocatoria`: tipos del contrato de la API (`Opportunity`, `OpportunityStatus`, etc.) y `OpportunityStatusBadge` (borrador, publicada, cerrada, dada de baja). El modelo mock (`CONVOCATORIAS_MOCK`) se queda mientras `busqueda-convocatorias` siga en mock.
 - `entities/categoria`: mapeo de la categoría de la API (`education`, `environment`…) a la clave del design system (`educacion`, `ambiente`…) para reutilizar `CATEGORY_META`.
 - `features/publicar-convocatoria`: formulario (React Hook Form + Zod), vista previa, API de convocatorias (crear, editar, publicar, leer la propia) y lectura de los errores `fields` del backend en cada campo.
-- `features/ubicar-convocatoria`: selectores de departamento, provincia y distrito, dirección, botón "Ubicar" y mapa con marcador arrastrable.
-- `features/imagenes-convocatoria`: imagen principal y galería (firma → subida a Cloudinary → confirmación, y quitar).
-- `shared/ui/map`: `MapView` sobre `react-leaflet`, con mosaicos de OpenStreetMap y marcador opcional arrastrable.
-- `pages/gestor-convocatoria-nueva` (crear y editar) y `pages/gestor-convocatorias` (lista).
+- `pages/gestor-convocatoria-nueva` (crear y editar): compone el formulario con `LocationPicker` (departamento, provincia y distrito, dirección, botón "Ubicar" y mapa con marcador arrastrable) y `OpportunityImages` (imagen principal y galería: firma → subida a Cloudinary → confirmación, y quitar), que viven en la página porque solo ella los usa.
+- `pages/gestor-convocatorias` (lista).
+- `shared/ui/map`: `MapView` sobre `react-leaflet`, con mosaicos de OpenStreetMap y marcador opcional arrastrable; `shared/ui/section-header`: el título numerado de las secciones del mock.
 
-**Por qué:** la API de convocatorias la usan las tres features y la página de lista, así que vive en la feature del formulario y se reexporta solo lo necesario; el mapa es genérico (un punto sobre un mapa) y no sabe de convocatorias, así que va en `shared`.
+**Por qué:** "pages first" (ADR-006): la API de convocatorias la usan las dos páginas, así que vive en la feature del formulario; la ubicación y las imágenes solo las usa la página de crear y editar, así que viven en ella (Steiger rechaza un slice con una sola referencia). El mapa es genérico (un punto sobre un mapa) y no sabe de convocatorias, así que va en `shared`. El formulario recibe la ubicación y las imágenes como *slots* que la página llena.
 
 ### Borrador primero
 "Guardar borrador" y "Publicar" crean primero la convocatoria con `POST /opportunities` y luego la editan con `PATCH`. Las imágenes necesitan una convocatoria existente: si el gestor sube una imagen antes de guardar, se crea el borrador con lo escrito (como mínimo el título) y la página pasa a la ruta de edición `/manager/opportunities/:id/edit`. "Publicar" guarda los cambios y llama a `POST /opportunities/:id/publish`.

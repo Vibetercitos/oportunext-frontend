@@ -14,6 +14,7 @@ export {
   type OpportunityImage,
   type OpportunityInput,
   type OpportunityLocation,
+  type OpportunityLocationInput,
   OPPORTUNITY_LIMITS,
   OPPORTUNITY_STATUS_META,
   type OpportunityStatus,

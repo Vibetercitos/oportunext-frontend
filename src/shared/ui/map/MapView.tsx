@@ -31,7 +31,8 @@ const ATTRIBUTION =
 function Recenter({ lat, lng, zoom }: LatLng & { zoom: number }) {
   const map = useMap()
   useEffect(() => {
-    map.setView({ lat, lng }, zoom)
+    // Without animation: a pan still running when the map unmounts makes Leaflet throw.
+    map.setView({ lat, lng }, zoom, { animate: false })
   }, [map, lat, lng, zoom])
   return null
 }

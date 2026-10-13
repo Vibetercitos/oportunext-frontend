@@ -1,3 +1,4 @@
+/** Numbered section title of the long forms (Nueva convocatoria). */
 export function SectionHeader({
   number,
   numberClass,

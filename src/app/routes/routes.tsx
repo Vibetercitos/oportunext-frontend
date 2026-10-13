@@ -84,6 +84,14 @@ export const routes: RouteObject[] = [
         ),
       },
       {
+        path: ROUTES.editOpportunity,
+        element: (
+          <RequireSession roles={['manager']}>
+            <GestorConvocatoriaNuevaPage />
+          </RequireSession>
+        ),
+      },
+      {
         path: ROUTES.applicants,
         element: (
           <RequireSession roles={['manager']}>
