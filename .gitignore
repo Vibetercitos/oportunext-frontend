@@ -27,3 +27,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Vitest Browser Mode failure artifacts
+.vitest-attachments
