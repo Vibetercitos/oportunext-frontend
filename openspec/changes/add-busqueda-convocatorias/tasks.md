@@ -1,32 +1,30 @@
 # Tasks
 
-## 1. Entidad de convocatoria
+## 1. Base
 
-- [ ] 1.1 `entities/convocatoria`: tipos y cliente API (búsqueda con filtros, detalle), y verificar con test unitario el mapeo de la respuesta al modelo del cliente
+- [ ] 1.1 `entities/convocatoria`: tipos de la búsqueda (`OpportunitySummary`, `OpportunityDetail`, `SearchResult`), nombres de las franjas horarias y `OpportunityCard` sobre el modelo de la API; retirar `CONVOCATORIAS_MOCK`, `ConvocatoriaCard` y `EstadoConvocatoriaBadge`; verificar con test de componente que la tarjeta muestra categoría, organización, lugar y distancia. **Datos:** del backend
+- [ ] 1.2 `shared/ui/map`: varios marcadores con número y selección, y círculo del radio; verificar con test de componente que elegir un marcador avisa cuál fue
+- [ ] 1.3 Franjas horarias en el formulario del gestor (`features/publicar-convocatoria`) y en el backend falso de MSW; verificar con test de componente que se envían y que "Datos obligatorios incompletos" marca las franjas. **Datos:** estado local hasta guardar
+- [ ] 1.4 Backend falso de MSW para la búsqueda y el detalle (`test/msw/search-backend.ts`) con las mismas reglas de visibilidad, filtros y distancia del contrato
 
-## 2. Features (con tests de componente)
+## 2. Página de búsqueda (con tests de componente: Vitest Browser Mode + MSW)
 
-- [ ] 2.1 `features/buscar-convocatorias`: texto + filtros (área, modalidad, horario, fecha), y verificar con tests de componente "lista sin filtros" y "filtros combinados"
-- [ ] 2.2 `features/filtro-ubicacion`: departamento/provincia/distrito + incluir virtuales, y verificar con test de componente "filtrar por departamento"
-- [ ] 2.3 `features/cerca-de-mi`: permiso de geolocalización, radio seleccionable, fallback a distrito, y verificar con tests de componente "con permiso del navegador" y "sin permiso del navegador"
-- [ ] 2.4 `features/denunciar-convocatoria`: modal con motivo y comentario opcional, y verificar con tests de componente "denuncia exitosa" y "convocatoria ya denunciada por este voluntario"
+- [ ] 2.1 Lista con texto, categorías, modalidad y "Cuándo" sobre los filtros de la URL; verificar "Lista sin filtros", "Filtros combinados" y "Sin resultados". **Datos:** resultados del backend; filtros en la URL
+- [ ] 2.2 Ubicación (departamento, provincia y distrito) e "incluir virtuales"; verificar "Filtrar por departamento". **Datos:** listas del backend
+- [ ] 2.3 "Cerca de mí": permiso del navegador, radio y respaldo del perfil; verificar "Con permiso del navegador", "Sin permiso del navegador" y "Sin permiso y sin distrito en el perfil". **Datos:** la ubicación del navegador solo en memoria; el punto de referencia lo devuelve el backend
+- [ ] 2.4 Vista de mapa con los mismos resultados; verificar "Cambiar a vista de mapa"
 
-## 3. Widgets
+## 3. Detalle
 
-- [ ] 3.1 `widgets/mapa-convocatorias`: componente de mapa con marcadores y resumen al tocar uno, detrás de una interfaz propia (sin exponer la librería concreta al resto del código), y verificar con test de componente "cambiar a vista de mapa"
+- [ ] 3.1 `pages/convocatoria-detalle` conectada a `GET /opportunities/:id`, con imágenes, mapa, distancia y botones de postular y denunciar deshabilitados hasta que existan; verificar "Ver el detalle" y "Convocatoria que ya no está disponible". **Datos:** del backend
+- [ ] 3.2 Perfil de organización: la categoría de sus convocatorias con su nombre del design system, y verificar con su test de componente
 
-## 4. Páginas
+## 4. Verificación de extremo a extremo (integración con MSW)
 
-- [ ] 4.1 `pages/buscar-convocatorias`: compone búsqueda, filtros, ubicación, cerca de mí y el alternador lista/mapa sobre un estado de filtros compartido
-- [ ] 4.2 `pages/detalle-convocatoria`: información completa, ubicación, distancia, accesos a postular y denunciar, y verificar con test de componente "ver el detalle"
-
-## 5. Verificación de extremo a extremo
-
-- [ ] 5.1 Test e2e (o de integración con mocks de API): buscar con filtros → cambiar a mapa → los mismos resultados aparecen como marcadores, y verificar que pasa en CI
-- [ ] 5.2 Test e2e: activar "cerca de mí" sin dar permiso → usa el distrito del perfil, y verificar que pasa en CI
+- [ ] 4.1 Buscar con filtros → cambiar a mapa → los mismos resultados aparecen como marcadores → abrir el detalle, y verificar que pasa en CI
+- [ ] 4.2 Activar "cerca de mí" sin dar permiso → usa el distrito del perfil, y verificar que pasa en CI
 
 ## Workflow follow-up
 
+- Avisar a Alwin: el detalle deja el botón "Postular" listo para su feature, y el perfil de organización ya muestra convocatorias reales.
 - Archivar el change una vez revisado e implementado.
-- Depende de `autenticacion`, `perfil-voluntario` (frontend) y de `convocatorias/busqueda`, `moderacion` (backend) con contrato de API estable.
-- El widget de mapa queda bloqueado hasta elegir el proveedor de mapas a nivel de proyecto.

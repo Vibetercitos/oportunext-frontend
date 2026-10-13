@@ -2,39 +2,46 @@
 
 ## Context
 
-Depende de `autenticacion` y `perfil-voluntario` (distrito de referencia). Consume `convocatorias/busqueda` y `moderacion` (denunciar) de `oportunext-backend`. El proveedor de mapas todavía no está elegido (`mvp1-alcance-y-flujos.md`, sección 6) — este design no lo fija.
+Consume `GET /opportunities` y `GET /opportunities/:id` del backend (`convocatorias/busqueda`) y las listas de la división territorial (`ubicaciones`). La interfaz sigue los mocks "Descubrir / Buscar (mapa)" y "Detalle de convocatoria", que hoy existen como páginas con datos de ejemplo.
 
 ## Goals / Non-Goals
 
 **Goals:**
-- Que cambiar de proveedor de mapas no obligue a reescribir la lógica de filtros/estado de búsqueda.
-- Que lista y mapa compartan exactamente el mismo estado de filtros (el spec lo exige explícitamente).
+- Conectar los mocks sin cambiar su diseño.
+- Filtros en la URL, para volver atrás desde el detalle sin perderlos y para compartir una búsqueda.
+- Un solo componente de mapa (`shared/ui/map`) para el gestor, la búsqueda y el detalle.
 
 **Non-Goals:**
-- Elegir la librería de mapas (Google Maps JS SDK, Mapbox GL, Leaflet+OSM) — depende del proveedor que se elija a nivel de proyecto.
+- Postular, denunciar y guardar convocatorias (otros changes).
+- Matching o "recomendada para ti" (MVP 2): la primera tarjeta destacada es solo la más reciente o la más cercana.
 
 ## Decisions
 
-### Ubicación en FSD
-- `entities/convocatoria`: modelo, tipos, API de búsqueda y detalle.
-- `features/buscar-convocatorias`: texto + filtros (área, modalidad, horario, fecha).
-- `features/filtro-ubicacion`: departamento/provincia/distrito + incluir virtuales.
-- `features/cerca-de-mi`: permiso de geolocalización, radio, fallback a distrito del perfil.
-- `features/denunciar-convocatoria`: el modal/formulario de denuncia.
-- `widgets/mapa-convocatorias`: el componente de mapa en sí, aislado para poder cambiar de librería sin tocar el resto.
-- `pages/buscar-convocatorias`: compone lista, mapa y filtros.
-- `pages/detalle-convocatoria`.
+### Ubicación en FSD ("pages first")
+- `entities/convocatoria`: tipos de la búsqueda (`OpportunitySummary`, `OpportunityDetail`, `SearchResult`), nombres de las franjas horarias y `OpportunityCard` (la tarjeta del mock, sobre el modelo de la API). Se retiran `CONVOCATORIAS_MOCK`, `ConvocatoriaCard` y `EstadoConvocatoriaBadge`, que ya nadie usa.
+- `pages/buscar-convocatorias`: filtros, "cerca de mí", lista y mapa, con su API (`searchApi`) y la lectura de los filtros desde la URL. Solo esta página los usa.
+- `pages/convocatoria-detalle`: el detalle, con su API.
+- `shared/ui/map`: `MapView` suma varios marcadores (`points`) con selección y un círculo opcional (el radio de "cerca de mí").
+- `features/publicar-convocatoria`: agrega las franjas al formulario y a la vista previa.
 
-### Estado de filtros centralizado en la página, lista y mapa son vistas del mismo estado
-Un único store/estado de filtros en `pages/buscar-convocatorias` (o un hook compartido), que alimenta tanto la vista de lista como la de mapa. Cambiar de vista no dispara una nueva búsqueda ni resetea filtros.
+### Filtros en la URL
+Los parámetros de la página son los del contrato (`q`, `category`, `modality`, `timeSlot`, `department`, `province`, `district`, `includeRemote`, `radiusKm`, `view`), más `near=on` para "cerca de mí". La ubicación del navegador no va a la URL: se pide cada vez que se activa "cerca de mí" y vive solo en memoria.
 
-**Por qué:** es un requirement explícito del spec ("mantiene los mismos filtros" al alternar). Si cada vista tuviera su propio estado, sincronizarlas sería el doble de trabajo y una fuente directa de bugs de desincronización.
+### "Cerca de mí"
+Al activarlo, la página pide `navigator.geolocation.getCurrentPosition` (tiempo máximo de 10 s). Con permiso, busca con `near=here`, `lat` y `lng`; sin permiso o si falla, con `near=profile`. Si el backend responde `PROFILE_LOCATION_MISSING`, la página explica que puede compartir su ubicación o completar el distrito de su perfil, con un enlace a "Mi perfil". Por defecto está apagado, para no pedir permisos al abrir la página.
 
-### Widget de mapa aislado detrás de una interfaz propia (no una librería específica en el resto del código)
-`widgets/mapa-convocatorias` expone una API propia (`<MapaConvocatorias resultados={...} onMarkerClick={...} />`) que internamente usa la librería elegida.
+### Mapa
+La vista de mapa usa la misma consulta (hasta 100 resultados). Los marcadores son del color de la categoría y llevan el número de la lista; al elegir uno se marca en la lista y se muestra su resumen con acceso al detalle. Con "cerca de mí", el mapa muestra el punto de referencia y el círculo del radio. Las convocatorias virtuales no tienen marcador y se cuentan aparte.
 
-**Por qué:** mismo criterio que el puerto de geocodificación en el backend — el proveedor de mapas es una decisión pendiente; aislar la librería en un solo widget evita que el resto del código (filtros, lista, detalle) dependa de la API específica de Google Maps/Mapbox/Leaflet.
+### Detalle y distancia
+El enlace al detalle lleva el punto de referencia de la búsqueda (estado de navegación); si no hay, el detalle pide la distancia desde el distrito del perfil (`near=profile`), que nunca falla en el detalle. "Abrir en mapas" enlaza a OpenStreetMap en otra pestaña.
+
+## Datos
+
+- **Del backend:** convocatorias visibles, distancia, punto de referencia, departamentos, provincias y distritos.
+- **Estado local:** filtros (en la URL), ubicación del navegador (solo en memoria), vista lista o mapa y marcador elegido.
 
 ## Riesgos / Trade-offs
 
-- **[Riesgo]** El navegador niega el permiso de geolocalización silenciosamente en algunos casos (ej. política de organización) → **[Mitigación]** ya cubierto por el spec: cae al distrito del perfil automáticamente, sin bloquear "cerca de mí".
+- **[Riesgo]** El navegador puede tardar o no responder al pedir la ubicación → **[Mitigación]** tiempo máximo de 10 s y paso automático al distrito del perfil.
+- **[Riesgo]** Con muchas convocatorias, el mapa muestra solo 100 → **[Mitigación]** suficiente para el piloto; el texto indica cuántas hay en total.
