@@ -50,7 +50,7 @@ export function OpportunityCard({ opportunity, variant = 'compact', number, refe
       </div>
       <div className={`${variant === 'featured' ? 'flex flex-col justify-between p-6' : 'space-y-3 px-2 pb-1 pt-4'}`}>
         {meta && (
-          <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold ${meta.classes}`}>
+          <span className={`inline-flex self-start items-center gap-2 rounded-full px-3 py-1 text-xs font-bold ${meta.classes}`}>
             <span className={`size-2 rounded-full ${meta.dot}`} />
             {meta.label}
           </span>
