@@ -89,4 +89,15 @@
   .focus-ring {
     @apply focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-soft;
   }
+
+  .discovery-map .leaflet-container {
+    background-color: #e9f0e9;
+    background-image: linear-gradient(#dfe8df 1px, transparent 1px), linear-gradient(90deg, #dfe8df 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  .discovery-map .leaflet-tile-pane {
+    opacity: 0.28;
+    filter: saturate(0.35);
+  }
 }

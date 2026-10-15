@@ -49,6 +49,7 @@ describe('Navegación según el rol', () => {
 
     await expect.element(link('Mis convocatorias')).toBeVisible()
     await expect.element(link('Nueva convocatoria')).toBeVisible()
+    await page.getByLabelText('Menú de cuenta').click()
     await expect.element(page.getByText('Gestor · Techo Perú')).toBeVisible()
     await expect.element(link('Panel de administración')).not.toBeInTheDocument()
     await expect.element(link('Mis postulaciones')).not.toBeInTheDocument()
@@ -68,6 +69,7 @@ describe('Logout', () => {
   it('Logout exitoso: pide invalidar la sesión, borra los tokens y lleva al login', async () => {
     const session = await renderMenuFor('volunteer')
 
+    await page.getByLabelText('Menú de cuenta').click()
     await page.getByRole('button', { name: 'Cerrar sesión' }).click()
 
     await expect.element(page.getByTestId('location')).toHaveTextContent('/login')
@@ -83,6 +85,7 @@ describe('Logout', () => {
     await renderMenuFor('volunteer')
     backend.failNext('POST', '/auth/logout', responses.networkError)
 
+    await page.getByLabelText('Menú de cuenta').click()
     await page.getByRole('button', { name: 'Cerrar sesión' }).click()
 
     await expect.element(page.getByTestId('location')).toHaveTextContent('/login')

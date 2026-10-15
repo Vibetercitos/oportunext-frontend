@@ -18,6 +18,7 @@ export interface SearchFilters {
   includeRemote: boolean
   near: boolean
   radiusKm: RadiusKm
+  page: number
   view: 'lista' | 'mapa'
 }
 
@@ -39,6 +40,7 @@ export function filtersFrom(params: URLSearchParams): SearchFilters {
     includeRemote: params.get('includeRemote') === 'true',
     near: params.get('near') === 'on',
     radiusKm: (RADII_KM as readonly number[]).includes(radius) ? (radius as RadiusKm) : 10,
+    page: Math.max(1, Number.parseInt(params.get('page') ?? '1', 10) || 1),
     view: params.get('view') === 'mapa' ? 'mapa' : 'lista',
   }
 }
@@ -56,6 +58,7 @@ export function paramsFrom(filters: SearchFilters): URLSearchParams {
   if (filters.includeRemote) params.set('includeRemote', 'true')
   if (filters.near) params.set('near', 'on')
   if (filters.radiusKm !== 10) params.set('radiusKm', String(filters.radiusKm))
+  if (filters.page > 1) params.set('page', String(filters.page))
   if (filters.view === 'mapa') params.set('view', 'mapa')
   return params
 }

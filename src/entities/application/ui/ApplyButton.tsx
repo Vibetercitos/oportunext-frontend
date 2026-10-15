@@ -10,9 +10,10 @@ export interface ApplyButtonProps {
   profileComplete: boolean | null
   alreadyApplied: boolean
   onApplied?: () => void
+  label?: string
 }
 
-export function ApplyButton({ opportunityId, profileComplete, alreadyApplied, onApplied }: ApplyButtonProps) {
+export function ApplyButton({ opportunityId, profileComplete, alreadyApplied, onApplied, label = 'Postular' }: ApplyButtonProps) {
   const [confirming, setConfirming] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -52,6 +53,6 @@ export function ApplyButton({ opportunityId, profileComplete, alreadyApplied, on
     {confirming ? <div className="rounded-xl border border-line bg-surface p-4">
       <p className="mb-3 font-semibold">¿Confirmas tu postulación?</p>
       <div className="flex gap-2"><Button onClick={() => void apply()} loading={submitting} loadingText="Enviando…">Confirmar</Button><Button variant="secondary" onClick={() => setConfirming(false)} disabled={submitting}>Cancelar</Button></div>
-    </div> : <Button onClick={() => setConfirming(true)}>Postular</Button>}
+    </div> : <Button onClick={() => setConfirming(true)}>{label}</Button>}
   </div>
 }

@@ -18,7 +18,7 @@ export interface OpportunitiesMapProps {
 /** The same results as the list, as pins of their category color. */
 export function OpportunitiesMap({ items, total, reference, radiusKm }: OpportunitiesMapProps) {
   const located = useMemo(() => items.filter((item) => item.point), [items])
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(located[0]?.id ?? null)
   const selected = located.find((item) => item.id === selectedId) ?? null
   const remote = items.length - located.length
 
@@ -36,10 +36,10 @@ export function OpportunitiesMap({ items, total, reference, radiusKm }: Opportun
   const referencePoint = useMemo(() => (reference ? { lat: reference.lat, lng: reference.lng } : null), [reference])
 
   return (
-    <div className="grid overflow-hidden rounded-xl border border-line shadow-soft lg:grid-cols-[300px_1fr]">
-      <div className="max-h-[640px] overflow-y-auto border-r border-line bg-surface p-4">
+    <div className="grid min-h-[calc(100vh-154px)] overflow-hidden border-t border-line lg:grid-cols-[320px_1fr]">
+      <div className="max-h-[calc(100vh-154px)] overflow-y-auto border-r border-line bg-paper p-4">
         <p className="mb-3 text-sm">
-          <span className="font-bold">{located.length} en el mapa</span>
+          <span className="font-bold">{located.length} por aquí</span><span className="text-muted"> en el área visible</span>
           {total > items.length && <span className="text-muted"> de {total}</span>}
           {remote > 0 && (
             <span className="block text-muted">
@@ -56,8 +56,8 @@ export function OpportunitiesMap({ items, total, reference, radiusKm }: Opportun
                   type="button"
                   aria-pressed={item.id === selectedId}
                   onClick={() => setSelectedId(item.id)}
-                  className={`block w-full rounded-lg border p-3 text-left transition ${
-                    item.id === selectedId ? 'border-brand shadow-soft' : 'border-line hover:bg-paper'
+                  className={`block w-full rounded-xl border bg-surface p-3 text-left transition ${
+                    item.id === selectedId ? 'border-brand shadow-soft' : 'border-line hover:border-brand'
                   }`}
                 >
                   <span className="flex items-center gap-2">
@@ -73,6 +73,7 @@ export function OpportunitiesMap({ items, total, reference, radiusKm }: Opportun
                     {meta ? ` · ${meta.label}` : ''}
                   </span>
                   <span className="mt-1.5 block text-sm font-semibold text-success-text">{distanceOrPlace(item)}</span>
+                  <span className="mt-1 block text-right text-xs font-semibold text-brand-deep">Abrir</span>
                 </button>
               </li>
             )
@@ -83,7 +84,7 @@ export function OpportunitiesMap({ items, total, reference, radiusKm }: Opportun
       <div className="relative">
         <MapView
           label="Mapa de convocatorias"
-          className="h-[560px] rounded-none border-0"
+          className="discovery-map h-[calc(100vh-154px)] min-h-[560px] rounded-none border-0"
           center={referencePoint ?? located[0]?.point ?? PERU}
           zoom={located.length || referencePoint ? 13 : 5}
           points={points}
@@ -98,7 +99,7 @@ export function OpportunitiesMap({ items, total, reference, radiusKm }: Opportun
           <div
             role="dialog"
             aria-label={`Resumen de ${selected.title}`}
-            className="absolute bottom-4 left-4 z-[1000] w-72 rounded-xl border border-line bg-surface p-4 shadow-pop"
+            className="pointer-events-none absolute left-1/2 top-1/2 z-[1000] w-72 -translate-x-1/2 rounded-xl border border-line bg-surface p-4 shadow-pop"
           >
             <p className="font-display text-base font-bold">{selected.title}</p>
             <p className="mt-1 text-sm text-muted">
@@ -107,12 +108,13 @@ export function OpportunitiesMap({ items, total, reference, radiusKm }: Opportun
             <Link
               to={generatePath(ROUTES.opportunityDetail, { id: selected.id })}
               state={{ reference }}
-              className="mt-2 inline-block text-sm font-semibold text-brand-deep hover:underline"
+              className="pointer-events-auto mt-2 inline-block text-sm font-semibold text-brand-deep hover:underline"
             >
               Abrir detalle
             </Link>
           </div>
         )}
+        <div className="pointer-events-none absolute bottom-4 left-4 z-[1000] rounded-xl bg-surface px-4 py-2 text-xs text-muted shadow-soft">📍 color = categoría &nbsp; 📍 varias juntas</div>
       </div>
     </div>
   )

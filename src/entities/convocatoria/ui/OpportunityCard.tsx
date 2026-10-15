@@ -32,11 +32,11 @@ export function OpportunityCard({ opportunity, variant = 'compact', number, refe
   return (
     <article
       aria-label={opportunity.title}
-      className={`group overflow-hidden rounded-xl border border-line bg-surface transition hover:-translate-y-1 hover:shadow-card ${
-        variant === 'featured' ? 'md:grid md:grid-cols-[0.95fr_1.05fr]' : ''
+      className={`group overflow-hidden rounded-[24px] border border-line bg-surface transition hover:-translate-y-1 hover:shadow-card ${
+        variant === 'featured' ? 'md:grid md:grid-cols-[0.95fr_1.05fr]' : 'p-3'
       }`}
     >
-      <div className={`relative min-h-48 ${meta?.gradient ?? 'bg-neutral-soft'}`}>
+      <div className={`relative overflow-hidden ${variant === 'featured' ? 'min-h-56 rounded-r-[160px]' : 'h-44 rounded-t-[110px]'} ${meta?.gradient ?? 'bg-neutral-soft'}`}>
         {opportunity.coverImage && (
           <img src={opportunity.coverImage.url} alt="" className="absolute inset-0 size-full object-cover" />
         )}
@@ -48,7 +48,7 @@ export function OpportunityCard({ opportunity, variant = 'compact', number, refe
           </span>
         )}
       </div>
-      <div className="space-y-4 p-5">
+      <div className={`${variant === 'featured' ? 'flex flex-col justify-between p-6' : 'space-y-3 px-2 pb-1 pt-4'}`}>
         {meta && (
           <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold ${meta.classes}`}>
             <span className={`size-2 rounded-full ${meta.dot}`} />
@@ -69,7 +69,7 @@ export function OpportunityCard({ opportunity, variant = 'compact', number, refe
             <p className="mt-2 text-sm leading-6 text-muted">{opportunity.schedule}</p>
           )}
         </div>
-        <div className="flex items-center justify-between gap-3">
+        <div className={`flex items-center justify-between gap-3 ${variant === 'featured' ? 'mt-5' : ''}`}>
           <span className="text-sm font-semibold text-success-text">{distanceOrPlace(opportunity)}</span>
           <Link
             to={href}

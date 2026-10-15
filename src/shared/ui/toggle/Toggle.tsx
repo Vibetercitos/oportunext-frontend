@@ -2,15 +2,17 @@ export interface ToggleProps {
   checked: boolean
   label: string
   onChange: (checked: boolean) => void
+  hideLabel?: boolean
 }
 
-export function Toggle({ checked, label, onChange }: ToggleProps) {
+export function Toggle({ checked, label, onChange, hideLabel = false }: ToggleProps) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
+      aria-label={label}
       className="focus-ring inline-flex items-center gap-3 rounded-full text-sm font-medium text-muted"
     >
       <span
@@ -24,7 +26,7 @@ export function Toggle({ checked, label, onChange }: ToggleProps) {
           }`}
         />
       </span>
-      {label}
+      {!hideLabel && label}
     </button>
   )
 }

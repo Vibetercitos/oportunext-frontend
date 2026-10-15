@@ -100,6 +100,22 @@ describe('Buscar convocatorias', () => {
     await expect.poll(cardTitles).toEqual(['Campaña de salud'])
   })
 
+  it('pagina en el servidor y conserva la página en la URL', async () => {
+    backend = createSearchBackend(Array.from({ length: 15 }, (_, index) => fakeOpportunity({ title: `Oportunidad ${index + 1}` })))
+    worker.use(...backend.handlers)
+    const { router } = await render()
+
+    await expect.element(page.getByRole('navigation', { name: 'Paginación de convocatorias' })).toBeVisible()
+    expect(cardTitles()).toHaveLength(12)
+    await page.getByRole('button', { name: 'Página 2' }).click()
+
+    await expect.poll(cardTitles).toHaveLength(3)
+    expect(lastRequest().get('page')).toBe('2')
+    expect(router.state.location.search).toBe('?page=2')
+    await page.getByRole('button', { name: 'Anterior' }).click()
+    await expect.poll(cardTitles).toHaveLength(12)
+  })
+
   it('Sin resultados: lo dice y ofrece limpiar los filtros', async () => {
     await render('/opportunities?q=astronomia')
 
@@ -165,7 +181,7 @@ describe('Buscar convocatorias', () => {
     await expect.element(map).toBeVisible()
     await expect.element(map.getByRole('link', { name: 'OpenStreetMap' })).toBeVisible()
     await expect.element(map.getByRole('button', { name: '1. Clases de lectura' })).toBeVisible()
-    await map.getByRole('button', { name: '2. Apoyo escolar' }).click()
+    await page.getByRole('button', { name: /Apoyo escolar/ }).first().click()
 
     const summary = page.getByRole('dialog', { name: 'Resumen de Apoyo escolar' })
     await expect.element(summary.getByRole('link', { name: 'Abrir detalle' })).toBeVisible()

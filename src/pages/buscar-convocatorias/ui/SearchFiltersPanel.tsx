@@ -109,20 +109,24 @@ function LocationFilter({ filters, onChange }: Pick<SearchFiltersPanelProps, 'fi
 export function SearchFiltersPanel({ filters, onChange, onClear, nearStatus }: SearchFiltersPanelProps) {
   return (
     <aside className="h-fit space-y-5">
-      <div className="rounded-xl border border-line bg-surface p-5 shadow-soft">
-        <Toggle checked={filters.near} onChange={(near) => onChange({ near })} label="Cerca de mí" />
-        <p className="mt-2 text-sm text-muted">{nearStatus ?? 'Ordena por distancia desde donde estás.'}</p>
+      <div className="rounded-[22px] bg-ink p-6 text-white">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-display text-xl font-bold">Cerca de mí</h2>
+          <Toggle checked={filters.near} onChange={(near) => onChange({ near })} label="Cerca de mí" hideLabel />
+        </div>
+        <p className="mt-2 text-sm leading-5 text-white/70">{nearStatus ?? 'Ordena por distancia desde donde estás.'}</p>
         {filters.near && (
           <div role="group" aria-label="Radio" className="mt-4 flex flex-wrap gap-2">
             {RADII_KM.map((radius) => (
-              <Chip
+              <button
                 key={radius}
-                selected={filters.radiusKm === radius}
+                type="button"
                 aria-pressed={filters.radiusKm === radius}
                 onClick={() => onChange({ radiusKm: radius })}
+                className={`focus-ring min-h-9 rounded-xl px-3 text-sm font-bold ${filters.radiusKm === radius ? 'bg-brand text-white' : 'bg-white/10 text-white/75 hover:bg-white/20'}`}
               >
                 {radius} km
-              </Chip>
+              </button>
             ))}
           </div>
         )}

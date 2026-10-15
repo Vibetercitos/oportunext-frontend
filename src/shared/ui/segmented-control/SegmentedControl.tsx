@@ -17,7 +17,7 @@ export function SegmentedControl<T extends string>({
   onChange,
 }: SegmentedControlProps<T>) {
   return (
-    <div className="inline-flex rounded-full border border-line bg-paper p-1" role="radiogroup" aria-label={label}>
+    <div className="inline-flex overflow-hidden rounded-xl border border-line bg-surface" role="radiogroup" aria-label={label}>
       {options.map((option) => (
         <button
           key={option.value}
@@ -25,8 +25,8 @@ export function SegmentedControl<T extends string>({
           role="radio"
           aria-checked={option.value === value}
           onClick={() => onChange(option.value)}
-          className={`focus-ring min-h-9 rounded-full px-4 text-sm font-semibold transition ${
-            option.value === value ? 'bg-surface text-ink shadow-soft' : 'text-muted hover:text-ink'
+          className={`focus-ring min-h-10 px-5 text-sm font-semibold transition ${
+            option.value === value ? 'bg-ink text-white' : 'text-muted hover:bg-paper hover:text-ink'
           }`}
         >
           {option.label}

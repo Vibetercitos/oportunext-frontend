@@ -18,7 +18,7 @@ import {
 import { OpportunitiesMap } from './OpportunitiesMap'
 import { SearchFiltersPanel } from './SearchFiltersPanel'
 
-const PAGE_SIZE = 24
+const PAGE_SIZE = 12
 const MAP_PAGE_SIZE = 100
 
 function firstNameFrom(email: string | undefined) {
@@ -26,6 +26,12 @@ function firstNameFrom(email: string | undefined) {
   const local = email.split('@')[0] ?? ''
   const first = local.split(/[._-]/)[0] ?? local
   return first ? first[0]!.toUpperCase() + first.slice(1) : 'voluntario'
+}
+
+function visiblePages(current: number, total: number): number[] {
+  return [...new Set([1, current - 1, current, current + 1, total])]
+    .filter((page) => page >= 1 && page <= total)
+    .sort((a, b) => a - b)
 }
 
 type Load =
@@ -63,11 +69,11 @@ export function BuscarConvocatoriasPage() {
   const { user } = useSession()
   const [params, setParams] = useSearchParams()
   const filters = useMemo(() => filtersFrom(params), [params])
-  const [text, setText] = useState(filters.q)
-  const [shown, setShown] = useState(PAGE_SIZE)
+  const [draftText, setDraftText] = useState<string | null>(null)
+  const text = draftText ?? filters.q
   const position = useBrowserPosition(filters.near)
-  const pageSize = filters.view === 'mapa' ? MAP_PAGE_SIZE : shown
-  const query = apiQueryFrom(filters, position, pageSize)
+  const pageSize = filters.view === 'mapa' ? MAP_PAGE_SIZE : PAGE_SIZE
+  const query = apiQueryFrom(filters.view === 'mapa' ? { ...filters, page: 1 } : filters, position, pageSize)
   const [load, setLoad] = useState<Load>({ status: 'loading' })
 
   useEffect(() => {
@@ -88,13 +94,14 @@ export function BuscarConvocatoriasPage() {
   }, [query])
 
   function change(changes: Partial<SearchFilters>) {
-    setShown(PAGE_SIZE)
-    setParams(paramsFrom({ ...filters, ...changes }), { replace: true })
+    setLoad({ status: 'loading' })
+    setParams(paramsFrom({ ...filters, page: 1, ...changes }), { replace: true })
   }
 
   function submitText(event: FormEvent) {
     event.preventDefault()
     change({ q: text })
+    setDraftText(null)
   }
 
   const result = load.status === 'ready' ? load.result : null
@@ -151,12 +158,33 @@ export function BuscarConvocatoriasPage() {
     ) : null
 
   const clear = () => {
-    setText('')
+    setDraftText(null)
+    setLoad({ status: 'loading' })
     setParams(paramsFrom({ ...filtersFrom(new URLSearchParams()), view: filters.view }))
   }
 
+  if (filters.view === 'mapa') {
+    return (
+      <main className="min-h-[calc(100vh-64px)] bg-surface">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-6 py-4 sm:px-10">
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => change({ modalities: filters.modalities.includes('in_person') ? [] : ['in_person'] })} className={`focus-ring rounded-full px-4 py-2 text-sm font-semibold ${filters.modalities.includes('in_person') ? 'bg-brand text-white' : 'border border-line bg-surface'}`}>Presencial</button>
+            {filters.categories.map((category) => <span key={category} className="rounded-full border border-line px-4 py-2 text-sm">{CATEGORY_META[categoryOf(category)].label}</span>)}
+            {filters.timeSlots.map((slot) => <span key={slot} className="rounded-full border border-line px-4 py-2 text-sm">{slot === 'weekends' ? 'Fines de semana' : slot === 'weekday_mornings' ? 'Mañanas' : slot === 'weekday_afternoons' ? 'Tardes' : 'Noches'}</span>)}
+            <span className="ml-2 text-sm text-muted">Radio</span>
+            <button type="button" onClick={() => change({ near: !filters.near })} aria-pressed={filters.near} className={`focus-ring rounded-full px-4 py-2 text-sm font-semibold ${filters.near ? 'bg-brand text-white' : 'border border-line bg-surface'}`}>{filters.radiusKm} km</button>
+          </div>
+          {viewToggle}
+        </div>
+        <section aria-label="Resultados" aria-busy={load.status === 'loading'}>
+          {results ?? (result && <OpportunitiesMap items={result.items} total={result.total} reference={reference} radiusKm={filters.near ? filters.radiusKm : null} />)}
+        </section>
+      </main>
+    )
+  }
+
   return (
-    <main className={`mx-auto px-5 py-8 ${filters.view === 'mapa' ? 'max-w-[1600px]' : 'max-w-7xl'}`}>
+    <main className="mx-auto max-w-[1440px] px-5 py-8">
       <h1 className="font-display text-5xl font-extrabold leading-tight tracking-tight">
         Hola, {firstNameFrom(user?.email)}.{' '}
         {result ? (
@@ -190,7 +218,7 @@ export function BuscarConvocatoriasPage() {
           type="search"
           value={text}
           maxLength={100}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => setDraftText(event.target.value)}
           placeholder="Busca por tema o habilidad: lectura, huertos, primeros auxilios…"
           className="focus-ring block min-h-11 w-full rounded-full border-[1.5px] border-line bg-surface px-5 text-[15px] outline-none focus:border-brand"
         />
@@ -240,35 +268,31 @@ export function BuscarConvocatoriasPage() {
         <SearchFiltersPanel filters={filters} onChange={change} onClear={clear} nearStatus={nearStatus} />
 
         <section aria-label="Resultados" aria-busy={load.status === 'loading'}>
-          {results ??
-            (result &&
-              (filters.view === 'mapa' ? (
-                <OpportunitiesMap
-                  items={result.items}
-                  total={result.total}
-                  reference={reference}
-                  radiusKm={filters.near ? filters.radiusKm : null}
-                />
-              ) : (
-                <div className="grid gap-5 xl:grid-cols-2">
-                  {result.items.map((opportunity, index) => (
-                    <div key={opportunity.id} className={index === 0 ? 'xl:col-span-2' : ''}>
-                      <OpportunityCard
-                        opportunity={opportunity}
-                        variant={index === 0 ? 'featured' : 'compact'}
-                        reference={reference}
-                      />
-                    </div>
-                  ))}
-                  {result.total > result.items.length && (
-                    <div className="xl:col-span-2">
-                      <Button variant="outline" onClick={() => setShown((n) => Math.min(n + PAGE_SIZE, 100))}>
-                        Ver más convocatorias
-                      </Button>
-                    </div>
-                  )}
+          {results ?? (result && (
+            <div className="grid gap-5 xl:grid-cols-2">
+              {result.items.map((opportunity, index) => (
+                <div key={opportunity.id} className={index === 0 ? 'xl:col-span-2' : ''}>
+                  <OpportunityCard
+                    opportunity={opportunity}
+                    variant={index === 0 ? 'featured' : 'compact'}
+                    reference={reference}
+                  />
                 </div>
-              )))}
+              ))}
+            </div>
+          ))}
+          {result && result.total > PAGE_SIZE && (
+            <nav aria-label="Paginación de convocatorias" className="mt-7 flex flex-wrap items-center justify-center gap-2">
+              <button type="button" disabled={filters.page === 1} onClick={() => change({ page: filters.page - 1 })} className="focus-ring min-h-10 rounded-xl border border-line bg-surface px-4 text-sm font-semibold disabled:opacity-40">Anterior</button>
+              {visiblePages(filters.page, Math.ceil(result.total / PAGE_SIZE)).map((page, index, pages) => (
+                <span key={page} className="inline-flex items-center gap-2">
+                  {index > 0 && page - pages[index - 1]! > 1 && <span aria-hidden="true" className="px-1 text-muted">…</span>}
+                  <button type="button" aria-label={`Página ${page}`} aria-current={filters.page === page ? 'page' : undefined} onClick={() => change({ page })} className={`focus-ring size-10 rounded-xl text-sm font-bold ${filters.page === page ? 'bg-ink text-white' : 'border border-line bg-surface text-ink hover:bg-paper'}`}>{page}</button>
+                </span>
+              ))}
+              <button type="button" disabled={filters.page >= Math.ceil(result.total / PAGE_SIZE)} onClick={() => change({ page: filters.page + 1 })} className="focus-ring min-h-10 rounded-xl border border-line bg-surface px-4 text-sm font-semibold disabled:opacity-40">Siguiente</button>
+            </nav>
+          )}
         </section>
       </div>
     </main>

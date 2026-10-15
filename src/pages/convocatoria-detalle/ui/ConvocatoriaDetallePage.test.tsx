@@ -49,7 +49,7 @@ describe('Detalle de una convocatoria', () => {
     await expect
       .element(page.getByRole('link', { name: 'Abrir en mapas' }))
       .toHaveAttribute('href', expect.stringContaining(`mlat=${WANCHAQ.lat}`))
-    await expect.element(page.getByRole('button', { name: 'Postular' })).toBeEnabled()
+    await expect.element(page.getByRole('button', { name: 'Postular ahora' })).toBeEnabled()
     expect(backend.state.requests).toEqual([])
   })
 

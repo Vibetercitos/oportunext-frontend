@@ -57,6 +57,7 @@ describe('Flujos de autenticación', () => {
       .element(page.getByRole('link', { name: 'Panel de administración' }))
       .not.toBeInTheDocument()
 
+    await page.getByLabelText('Menú de cuenta').click()
     await page.getByRole('button', { name: 'Cerrar sesión' }).click()
 
     await expect.element(page.getByRole('heading', { name: 'Inicia sesión' })).toBeVisible()
@@ -83,6 +84,6 @@ describe('Flujos de autenticación', () => {
     expect(getRefreshToken()).not.toBe(firstRefreshToken)
     expect(backend.isRefreshTokenActive(getRefreshToken()!)).toBe(true)
     // The session is still open in the UI.
-    await expect.element(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible()
+    await expect.element(page.getByLabelText('Menú de cuenta')).toBeVisible()
   })
 })

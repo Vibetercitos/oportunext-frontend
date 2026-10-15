@@ -10,7 +10,7 @@ import {
 import { applicationApi, ApplyButton } from '@/entities/application'
 import { apiRequest, describeError, isApiError } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
-import { Alert, Button, MapView, PageSpinner } from '@/shared/ui'
+import { Alert, MapView, PageSpinner } from '@/shared/ui'
 import { detailApi } from '../api/detail-api'
 
 const DAY = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'UTC' })
@@ -24,7 +24,7 @@ type Load =
 
 function Stat({ label, value, className }: { label: string; value: string; className: string }) {
   return (
-    <div className={`rounded-lg p-4 ${className}`}>
+    <div className={`min-h-24 rounded-[18px] p-4 ${className}`}>
       <p className="text-xs font-semibold uppercase tracking-wide opacity-80">{label}</p>
       <p className="mt-1 font-display text-xl font-extrabold">{value}</p>
     </div>
@@ -108,12 +108,12 @@ export function ConvocatoriaDetallePage() {
   const dates = o.startDate && o.endDate ? `${formatDate(o.startDate)} – ${formatDate(o.endDate)}` : '—'
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-8">
+    <main className="mx-auto max-w-[1360px] px-5 py-8">
       {back}
 
       <div className="relative mt-5">
-        <div className="grid grid-cols-[1.4fr_1fr] gap-3 overflow-hidden rounded-arch">
-          <div className={`relative flex min-h-80 items-end justify-end p-5 ${meta?.gradient ?? 'bg-neutral-soft'}`}>
+        <div className="grid h-[370px] grid-cols-[1.7fr_1fr] gap-3 max-md:h-auto max-md:grid-cols-1">
+          <div className={`relative min-h-80 overflow-hidden rounded-[26px] ${meta?.gradient ?? 'bg-neutral-soft'}`}>
             {images[0] && <img src={images[0].url} alt="Imagen principal" className="absolute inset-0 size-full object-cover" />}
             <div className="absolute left-5 top-5 flex gap-2">
               {meta && (
@@ -126,23 +126,24 @@ export function ConvocatoriaDetallePage() {
               )}
             </div>
           </div>
-          <div className="grid grid-rows-[1fr_1fr] gap-3">
-            {[1, 2].map((index) =>
+          <div className="relative grid min-h-80 grid-cols-2 grid-rows-2 gap-3">
+            {[1, 2, 3].map((index) =>
               images[index] ? (
                 <img
                   key={index}
                   src={images[index].url}
                   alt={`Foto ${index + 1} de la convocatoria`}
-                  className="size-full rounded-arch object-cover"
+                  className={`size-full overflow-hidden rounded-[18px] object-cover ${index === 1 ? 'col-span-2' : ''}`}
                 />
               ) : (
-                <div key={index} className={`rounded-arch opacity-60 ${meta?.gradient ?? 'bg-neutral-soft'}`} />
+                <div key={index} className={`rounded-[18px] opacity-65 ${index === 1 ? 'col-span-2' : ''} ${meta?.gradient ?? 'bg-neutral-soft'}`} />
               ),
             )}
+            {images.length > 4 && <span className="pointer-events-none absolute bottom-14 right-12 text-xl font-bold text-white">+{images.length - 4}</span>}
           </div>
         </div>
 
-        <div className="relative z-10 mx-5 -mt-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-6 shadow-pop">
+        <div className="relative z-10 mx-10 -mt-11 flex flex-wrap items-center justify-between gap-4 rounded-[22px] border border-line bg-surface px-7 py-6 shadow-pop max-sm:mx-3">
           <div>
             <h1 className="font-display text-4xl font-extrabold leading-tight">{o.title}</h1>
             <p className="mt-2 text-muted">
@@ -158,7 +159,7 @@ export function ConvocatoriaDetallePage() {
         </div>
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="mt-7 grid gap-6 lg:grid-cols-[minmax(0,1fr)_348px]">
         <div className="grid gap-5">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Stat
@@ -227,18 +228,21 @@ export function ConvocatoriaDetallePage() {
         </div>
 
         <aside className="grid h-fit gap-4">
-          <div className="rounded-xl bg-ink p-6 text-white">
-            <p className="text-sm text-white/70">{o.slots ? `${o.slots} cupos` : 'Cupos por confirmar'}</p>
-            <div className="mt-5 rounded-lg bg-surface p-3 text-ink">
-              {applyReadinessError ? <p role="alert" className="text-sm text-danger-text">{applyReadinessError}</p> : id && <ApplyButton opportunityId={id} profileComplete={profileComplete} alreadyApplied={alreadyApplied} onApplied={() => setAlreadyApplied(true)} />}
+          <div className="rounded-[20px] bg-ink p-6 text-white">
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <span className="rounded-full bg-success-soft px-3 py-1 font-bold text-success-text">● Publicada</span>
+              <span className="text-white/70">{o.slots ? `${o.slots} cupos` : 'Cupos por confirmar'}</span>
             </div>
-            <p className="mt-3 text-sm leading-6 text-white/70">
-              La organización verá tu perfil y tu CV cuando postules.
+            <div className={`mt-5 ${profileComplete === false || applyReadinessError ? 'rounded-[18px] bg-surface p-4 text-ink' : ''}`}>
+              {applyReadinessError ? <p role="alert" className="text-sm text-danger-text">{applyReadinessError}</p> : id && <ApplyButton opportunityId={id} profileComplete={profileComplete} alreadyApplied={alreadyApplied} onApplied={() => setAlreadyApplied(true)} label="Postular ahora" />}
+            </div>
+            <p className="mt-3 text-sm leading-5 text-white/70">
+              Postulas con los datos de tu perfil. La organización verá tu perfil y tu CV.
             </p>
           </div>
-          <Button variant="danger" disabled title="Las denuncias se habilitan pronto">
+          <button type="button" disabled title="Las denuncias se habilitan pronto" className="min-h-12 rounded-xl border border-danger/40 bg-surface text-sm font-semibold text-danger-text">
             🚩 Denunciar
-          </Button>
+          </button>
         </aside>
       </div>
     </main>

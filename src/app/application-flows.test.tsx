@@ -40,7 +40,7 @@ describe('Postulación desde una convocatoria real', () => {
       initialEntry: `/opportunities/${opportunity.id}`,
       routes: [{ path: ROUTES.myApplications, element: <MyApplicationsPage /> }],
     })
-    await page.getByRole('button', { name: 'Postular' }).click()
+    await page.getByRole('button', { name: 'Postular ahora' }).click()
     await page.getByRole('button', { name: 'Confirmar' }).click()
     await expect.element(page.getByRole('status')).toHaveTextContent('Ya postulaste')
     await router.navigate(ROUTES.myApplications)

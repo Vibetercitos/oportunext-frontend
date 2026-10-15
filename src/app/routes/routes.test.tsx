@@ -125,6 +125,7 @@ describe('Restaurar la sesión al recargar', () => {
     await restoring
 
     await expect.element(page.getByRole('heading', { name: 'Mis postulaciones' })).toBeVisible()
+    await page.getByLabelText('Menú de cuenta').click()
     await expect.element(page.getByText('ana@correo.com')).toBeVisible()
     expect(router.state.location.pathname).toBe('/applications')
   })

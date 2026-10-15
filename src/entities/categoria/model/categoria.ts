@@ -5,37 +5,37 @@ export const CATEGORY_META: Record<Categoria, { label: string; classes: string; 
     label: 'Educación',
     classes: 'bg-cat-educacion-soft text-cat-educacion-text',
     dot: 'bg-cat-educacion',
-    gradient: 'bg-gradient-to-br from-cat-educacion to-cat-educacion-text',
+    gradient: 'bg-cat-educacion',
   },
   ambiente: {
     label: 'Ambiente',
     classes: 'bg-cat-ambiente-soft text-cat-ambiente-text',
     dot: 'bg-cat-ambiente',
-    gradient: 'bg-gradient-to-br from-cat-ambiente to-cat-ambiente-text',
+    gradient: 'bg-cat-ambiente',
   },
   salud: {
     label: 'Salud',
     classes: 'bg-cat-salud-soft text-cat-salud-text',
     dot: 'bg-cat-salud',
-    gradient: 'bg-gradient-to-br from-cat-salud to-cat-salud-text',
+    gradient: 'bg-cat-salud',
   },
   cultura: {
     label: 'Cultura',
     classes: 'bg-cat-cultura-soft text-cat-cultura-text',
     dot: 'bg-cat-cultura',
-    gradient: 'bg-gradient-to-br from-cat-cultura to-cat-cultura-text',
+    gradient: 'bg-cat-cultura',
   },
   animales: {
     label: 'Animales',
     classes: 'bg-cat-animales-soft text-cat-animales-text',
     dot: 'bg-cat-animales',
-    gradient: 'bg-gradient-to-br from-cat-animales to-cat-animales-text',
+    gradient: 'bg-cat-animales',
   },
   alimentacion: {
     label: 'Alimentación',
     classes: 'bg-cat-alimentacion-soft text-cat-alimentacion-text',
     dot: 'bg-cat-alimentacion',
-    gradient: 'bg-gradient-to-br from-cat-alimentacion to-cat-alimentacion-text',
+    gradient: 'bg-cat-alimentacion',
   },
 }
 
