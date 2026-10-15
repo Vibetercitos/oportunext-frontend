@@ -30,6 +30,9 @@ Cada sección (organizaciones, convocatorias, usuarios, denuncias) es su propia 
 
 **Por qué:** es la misma convocatoria, solo con otro conjunto de acciones disponibles según el rol — duplicar el modelo sería la misma inconsistencia que se evitó en `gestion-convocatorias`.
 
+### Registro de auditoría del usuario
+El detalle de usuario consume `GET /admin/users/:id/audit?page&pageSize` y presenta fecha, actor, acción, recurso y resultado. Se adapta el bloque de auditoría del mock actual. Los metadatos visibles son solo los permitidos por el contrato del backend; la UI no muestra secretos, URLs firmadas ni contenido de CV.
+
 ## Riesgos / Trade-offs
 
 - **[Riesgo]** El panel consume 3 capabilities de backend distintas (`identidad`, `organizaciones` y `moderacion`); si una cambia su contrato sin avisar, rompe una sección sin afectar a las otras → **[Mitigación]** aceptado — es justamente la ventaja de tenerlas separadas por capability en vez de una sola "admin API" monolítica, el radio de impacto queda acotado a la sección correspondiente.

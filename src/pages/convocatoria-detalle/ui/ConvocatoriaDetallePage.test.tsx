@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
+import { http, HttpResponse } from 'msw'
 import { createSearchBackend, fakeOpportunity, type SearchBackend, WANCHAQ } from '@test/msw/search-backend'
 import { worker } from '@test/msw/worker'
 import { renderRoute } from '@test/support/render-route'
 import { configureApi } from '@/shared/api'
-import { ROUTES } from '@/shared/config'
+import { API_URL, ROUTES } from '@/shared/config'
 import { ConvocatoriaDetallePage } from './ConvocatoriaDetallePage'
 
 let backend: SearchBackend
@@ -19,7 +20,11 @@ const opportunity = fakeOpportunity({
 
 beforeEach(() => {
   backend = createSearchBackend([opportunity])
-  worker.use(...backend.handlers)
+  worker.use(
+    ...backend.handlers,
+    http.get(`${API_URL}/perfil`, () => HttpResponse.json({ isComplete: true })),
+    http.get(`${API_URL}/opportunities/:id/applications/mine`, () => HttpResponse.json({ application: null })),
+  )
   configureApi({ getAccessToken: () => 'access-token', refreshSession: async () => false, onSessionExpired: () => {} })
 })
 
@@ -44,7 +49,7 @@ describe('Detalle de una convocatoria', () => {
     await expect
       .element(page.getByRole('link', { name: 'Abrir en mapas' }))
       .toHaveAttribute('href', expect.stringContaining(`mlat=${WANCHAQ.lat}`))
-    await expect.element(page.getByRole('button', { name: 'Postular ahora' })).toBeDisabled()
+    await expect.element(page.getByRole('button', { name: 'Postular' })).toBeEnabled()
     expect(backend.state.requests).toEqual([])
   })
 

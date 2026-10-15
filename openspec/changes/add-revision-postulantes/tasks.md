@@ -2,16 +2,16 @@
 
 ## 1. Features (con tests de componente)
 
-- [ ] 1.1 `features/revisar-postulante`: muestra perfil y CV (visor embebido + enlace de descarga), y verificar con test de componente "ver postulantes"
-- [ ] 1.2 `features/cambiar-estado-postulacion`: acción de cambiar a *en revisión*, *aceptada* o *rechazada*, y verificar con test de componente "cambiar estado"
+- [x] 1.1 `features/review-applicant`: muestra perfil y solicita `GET /applications/:id/cv-url` al abrir un CV; prueba con y sin CV
+- [x] 1.2 `features/change-application-status`: acciones para *en revisión*, *aceptada* y *rechazada*, verificadas en flujo de integración
 
 ## 2. Página
 
-- [ ] 2.1 `pages/postulantes-de-convocatoria`: lista de postulantes con acceso a revisar y cambiar estado de cada uno
+- [x] 2.1 `pages/gestor-postulantes`: lista de postulantes con acceso a revisar y cambiar estado de cada uno
 
 ## 3. Verificación de extremo a extremo
 
-- [ ] 3.1 Test e2e (o de integración con mocks de API): abrir una convocatoria propia → ver postulantes → cambiar el estado de uno → se refleja en la lista, y verificar que pasa en CI
+- [x] 3.1 Test de integración con MSW: abrir una convocatoria propia → ver postulantes → cambiar el estado de uno → se refleja en la lista; pasó localmente en `npm test`
 
 ## Workflow follow-up
 

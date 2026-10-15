@@ -7,7 +7,7 @@ Cierra el ciclo del voluntario: encontrar una convocatoria (`busqueda-convocator
 ## What Changes
 
 - Botón "Postular" desde el detalle de una convocatoria, con confirmación.
-- "Mis postulaciones": lista con el estado de cada una.
+- "Mis postulaciones": lista con estado, título, organización y categoría de cada convocatoria, enlazada a su detalle.
 - Retirar una postulación propia mientras está *enviada* o *en revisión*.
 
 ## Capabilities

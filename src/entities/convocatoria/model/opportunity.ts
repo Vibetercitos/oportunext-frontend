@@ -62,6 +62,8 @@ export interface Opportunity {
   publishedAt: string | null
   createdAt: string
   updatedAt: string
+  /** Present on GET /opportunities/mine. */
+  applicationCounts?: { total: number; pendingReview: number }
 }
 
 /** Editable fields; in a draft every one is optional except the title. */

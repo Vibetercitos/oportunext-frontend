@@ -12,7 +12,7 @@ import { GestorConvocatoriaNuevaPage } from '@/pages/gestor-convocatoria-nueva'
 import { GestorConvocatoriasPage } from '@/pages/gestor-convocatorias'
 import { GestorPostulantesPage, PostulantePerfilPage } from '@/pages/gestor-postulantes'
 import { LoginPage } from '@/pages/login'
-import { MisPostulacionesPage } from '@/pages/mis-postulaciones'
+import { MyApplicationsPage } from '@/pages/my-applications'
 import { NotFoundPage } from '@/pages/not-found'
 import { PerfilPage } from '@/pages/perfil'
 import { MiOrganizacionPage, OrganizacionPage } from '@/pages/perfil-organizacion'
@@ -55,7 +55,7 @@ export const routes: RouteObject[] = [
         path: ROUTES.myApplications,
         element: (
           <RequireSession roles={['volunteer']}>
-            <MisPostulacionesPage />
+            <MyApplicationsPage />
           </RequireSession>
         ),
       },

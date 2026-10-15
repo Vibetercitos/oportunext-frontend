@@ -42,6 +42,11 @@ function PublishedCard({ opportunity }: { opportunity: Opportunity }) {
           {opportunity.endDate && ` · cierra ${formatDate(opportunity.endDate)}`}
           {opportunity.location?.district && ` · ${opportunity.location.district}`}
         </p>
+        {opportunity.applicationCounts && (
+          <p className="mt-3 text-sm font-semibold text-ink">
+            {opportunity.applicationCounts.total} postulantes · {opportunity.applicationCounts.pendingReview} por revisar
+          </p>
+        )}
         <div className="mt-5 flex items-center gap-4">
           <Link
             to={generatePath(ROUTES.applicants, { id: opportunity.id })}

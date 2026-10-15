@@ -22,11 +22,15 @@ El sistema SHALL mostrar un botón "Postular" en el detalle de una convocatoria 
 - **THEN** la aplicación muestra que ya postuló, sin ofrecer postular de nuevo
 
 ### Requirement: Mis postulaciones
-El sistema SHALL mostrar al voluntario la lista de sus postulaciones con el estado de cada una.
+El sistema SHALL mostrar al voluntario la lista de sus postulaciones con estado, título, organización y categoría de cada convocatoria y un enlace a su detalle.
 
 #### Scenario: Ver mis postulaciones
 - **WHEN** el voluntario abre "Mis postulaciones"
-- **THEN** la aplicación muestra cada una con su estado actual
+- **THEN** la aplicación muestra cada una con su estado actual, título, organización y categoría
+
+#### Scenario: Abrir detalle desde una postulación
+- **WHEN** el voluntario abre una convocatoria desde "Mis postulaciones"
+- **THEN** llega a su detalle, que muestra ubicación, descripción, galería de fotos, fechas o cronograma y cupos disponibles
 
 ### Requirement: Retirar una postulación
 El sistema SHALL permitir retirar una postulación propia mientras está *enviada* o *en revisión*, y SHALL ocultar esa acción cuando ya está *aceptada* o *rechazada*.

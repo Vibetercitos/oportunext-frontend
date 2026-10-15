@@ -35,6 +35,7 @@ describe('Nueva convocatoria (página)', () => {
 
     await page.getByRole('button', { name: 'Guardar borrador' }).click()
 
+    await expect.poll(() => backend.all().length).toBe(1)
     const [draft] = backend.all()
     await expect.poll(() => router.state.location.pathname).toBe(`/manager/opportunities/${draft.id}/edit`)
     await expect.element(page.getByRole('heading', { name: 'Edita tu convocatoria' })).toBeVisible()

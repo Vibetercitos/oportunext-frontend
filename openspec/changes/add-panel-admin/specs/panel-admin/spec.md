@@ -34,6 +34,10 @@ El sistema SHALL mostrar la lista de voluntarios y gestores con su estado, y SHA
 - **WHEN** el administrador desactiva la cuenta de un usuario
 - **THEN** la aplicación la muestra como desactivada y lo confirma
 
+#### Scenario: Ver registro de auditoría de un usuario
+- **WHEN** el administrador abre el detalle de un usuario
+- **THEN** la aplicación muestra los eventos relacionados con ese usuario, con fecha, actor, acción, recurso y resultado
+
 ### Requirement: Revisión de denuncias
 El sistema SHALL mostrar las convocatorias con denuncias pendientes, agrupadas, con la cantidad y los motivos, sin identificar a quién denunció, y SHALL permitir desestimar o confirmar cada una.
 

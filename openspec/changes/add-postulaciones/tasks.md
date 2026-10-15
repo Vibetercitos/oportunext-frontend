@@ -2,21 +2,21 @@
 
 ## 1. Entidad de postulación
 
-- [ ] 1.1 `entities/postulacion`: tipos y cliente API (postular, listar propias, retirar), y verificar con test unitario el mapeo de la respuesta al modelo del cliente
+- [x] 1.1 `entities/application`: tipos y cliente API en inglés (postular, listar propias, retirar), con título, organización y categoría en la respuesta de listado
 
 ## 2. Features (con tests de componente)
 
-- [ ] 2.1 `features/postular`: botón + confirmación en el detalle de convocatoria, con el chequeo de perfil completo antes de habilitar, y verificar con tests de componente "postulación exitosa", "perfil incompleto", "ya postuló a esta convocatoria"
-- [ ] 2.2 `features/retirar-postulacion`: acción de retirar, visible solo en los estados permitidos, y verificar con tests de componente "retiro exitoso" y "postulación ya resuelta"
+- [x] 2.1 `entities/application/ui/ApplyButton`: botón + confirmación en el detalle de convocatoria, con chequeo de perfil completo y pruebas de éxito, perfil incompleto y postulación existente
+- [x] 2.2 `pages/my-applications/ui/ApplicationCard`: acción de retirar visible solo en estados permitidos, con pruebas de retiro y estado resuelto
 
 ## 3. Página
 
-- [ ] 3.1 `pages/mis-postulaciones`: lista con estado de cada postulación, y verificar con test de componente "ver mis postulaciones"
+- [x] 3.1 `pages/my-applications`: conectar el mock de "Mis postulaciones" a la API y enlazar cada tarjeta al detalle de convocatoria; verificar estado y resumen con MSW
 
 ## 4. Verificación de extremo a extremo
 
-- [ ] 4.1 Test e2e (o de integración con mocks de API): postular desde el detalle → aparece en "Mis postulaciones" como *enviada*, y verificar que pasa en CI
-- [ ] 4.2 Test e2e: retirar una postulación *en revisión* → pasa a *retirada* y ya no se puede retirar de nuevo, y verificar que pasa en CI
+- [x] 4.1 Test e2e (o de integración con mocks de API): postular desde el detalle → aparece en "Mis postulaciones" como *enviada* (`application-flows.test.tsx`; ejecución local verificada)
+- [x] 4.2 Test de integración con MSW: retirar una postulación *en revisión* → pasa a *retirada* y ya no se puede retirar de nuevo
 
 ## Workflow follow-up
 

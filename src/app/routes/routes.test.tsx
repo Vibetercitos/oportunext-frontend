@@ -11,6 +11,7 @@ import { createOpportunityBackend } from '@test/msw/opportunity-backend'
 import { createProfileBackend } from '@test/msw/profile-backend'
 import { createSearchBackend, fakeOpportunity } from '@test/msw/search-backend'
 import { worker } from '@test/msw/worker'
+import { emptyApplicationHandlers } from '@test/msw/application-backend'
 import {
   endSession,
   getAccessToken,
@@ -25,7 +26,7 @@ let backend: IdentityBackend
 
 beforeEach(() => {
   backend = createIdentityBackend()
-  worker.use(...backend.handlers, ...createProfileBackend().handlers, ...createOpportunityBackend().handlers)
+  worker.use(...backend.handlers, ...createProfileBackend().handlers, ...createOpportunityBackend().handlers, ...emptyApplicationHandlers())
   configureApi({ getAccessToken, refreshSession, onSessionExpired: endSession })
   endSession()
 })

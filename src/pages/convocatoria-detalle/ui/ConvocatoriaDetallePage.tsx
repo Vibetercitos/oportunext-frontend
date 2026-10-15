@@ -7,7 +7,8 @@ import {
   type SearchReference,
   TIME_SLOT_LABEL,
 } from '@/entities/convocatoria'
-import { describeError, isApiError } from '@/shared/api'
+import { applicationApi, ApplyButton } from '@/entities/application'
+import { apiRequest, describeError, isApiError } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
 import { Alert, Button, MapView, PageSpinner } from '@/shared/ui'
 import { detailApi } from '../api/detail-api'
@@ -36,6 +37,25 @@ export function ConvocatoriaDetallePage() {
   const location = useLocation()
   const reference = (location.state as { reference?: SearchReference | null } | null)?.reference ?? null
   const [load, setLoad] = useState<Load>({ status: 'loading' })
+  const [profileComplete, setProfileComplete] = useState<boolean | null>(null)
+  const [alreadyApplied, setAlreadyApplied] = useState(false)
+  const [applyReadinessError, setApplyReadinessError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!id) return
+    let cancelled = false
+    Promise.all([
+      apiRequest<{ isComplete: boolean }>('/perfil'),
+      applicationApi.mineForOpportunity(id),
+    ]).then(([profile, result]) => {
+      if (cancelled) return
+      setProfileComplete(profile.isComplete)
+      setAlreadyApplied(result.application !== null)
+    }).catch((error: unknown) => {
+      if (!cancelled) setApplyReadinessError(describeError(error))
+    })
+    return () => { cancelled = true }
+  }, [id])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -209,11 +229,11 @@ export function ConvocatoriaDetallePage() {
         <aside className="grid h-fit gap-4">
           <div className="rounded-xl bg-ink p-6 text-white">
             <p className="text-sm text-white/70">{o.slots ? `${o.slots} cupos` : 'Cupos por confirmar'}</p>
-            <Button className="mt-5" disabled title="Las postulaciones se habilitan pronto">
-              Postular ahora
-            </Button>
+            <div className="mt-5 rounded-lg bg-surface p-3 text-ink">
+              {applyReadinessError ? <p role="alert" className="text-sm text-danger-text">{applyReadinessError}</p> : id && <ApplyButton opportunityId={id} profileComplete={profileComplete} alreadyApplied={alreadyApplied} onApplied={() => setAlreadyApplied(true)} />}
+            </div>
             <p className="mt-3 text-sm leading-6 text-white/70">
-              Pronto podrás postular con los datos de tu perfil. La organización verá tu perfil y tu CV.
+              La organización verá tu perfil y tu CV cuando postules.
             </p>
           </div>
           <Button variant="danger" disabled title="Las denuncias se habilitan pronto">

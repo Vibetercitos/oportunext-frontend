@@ -25,6 +25,7 @@ describe('Mis convocatorias', () => {
       category: 'education',
       publishedAt: new Date().toISOString(),
       endDate: daysFromToday(30),
+      applicationCounts: { total: 3, pendingReview: 2 },
     })
     backend.seed({ title: 'Jornada de limpieza del río' })
     backend.seed({ title: 'Campaña de invierno', status: 'closed', endDate: daysFromToday(-3) })
@@ -33,6 +34,7 @@ describe('Mis convocatorias', () => {
     const published = page.getByRole('article', { name: 'Taller de lectura para niños' })
     await expect.element(published.getByText('Publicada', { exact: true })).toBeVisible()
     await expect.element(published.getByText('Educación')).toBeVisible()
+    await expect.element(published.getByText('3 postulantes · 2 por revisar')).toBeVisible()
     await expect.element(published.getByRole('link', { name: 'Revisar postulantes' })).toBeVisible()
 
     const draft = page.getByRole('article', { name: 'Jornada de limpieza del río' })

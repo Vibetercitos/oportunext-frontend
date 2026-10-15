@@ -8,6 +8,7 @@ import {
   PASSWORD,
 } from '@test/msw/identity-backend'
 import { worker } from '@test/msw/worker'
+import { emptyApplicationHandlers } from '@test/msw/application-backend'
 import {
   endSession,
   getAccessToken,
@@ -22,7 +23,7 @@ let backend: IdentityBackend
 
 beforeEach(() => {
   backend = createIdentityBackend()
-  worker.use(...backend.handlers)
+  worker.use(...backend.handlers, ...emptyApplicationHandlers())
   configureApi({ getAccessToken, refreshSession, onSessionExpired: endSession })
   endSession()
 })
