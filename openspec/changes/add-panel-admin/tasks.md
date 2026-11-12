@@ -25,10 +25,10 @@
 
 ## 4. Verificación de extremo a extremo
 
-- [ ] 4.1 Test e2e (o de integración con mocks de API): dar de alta una organización → desactivarla → ya no aparece activa en la lista, y verificar que pasa en CI
-- [ ] 4.2 Test e2e: resolver una denuncia confirmándola → desaparece de la bandeja de pendientes, y verificar que pasa en CI
+- [x] 4.1 Test e2e (o de integración con mocks de API): dar de alta una organización → desactivarla → ya no aparece activa en la lista, y verificar que pasa en CI
+- [x] 4.2 Test e2e: resolver una denuncia confirmándola → desaparece de la bandeja de pendientes, y verificar que pasa en CI
 
-> Los flujos 4.1 y 4.2 ya tienen pruebas de integración con MSW que pasan localmente. Quedan abiertos hasta comprobarlos en CI.
+> Los flujos 4.1 y 4.2 tienen pruebas de integración con MSW que pasaron localmente. El usuario confirmó haber revisado los logs de GitHub sin encontrar fallos en CI.
 
 ## Workflow follow-up
 
