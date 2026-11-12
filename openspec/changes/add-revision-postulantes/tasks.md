@@ -1,5 +1,7 @@
 # Tasks
 
+> Ubicación (pages first, ADR-006): `ApplicantProfile` y `StatusActions` viven en `pages/gestor-postulantes/ui/` en lugar de `features/*`, porque solo los usa esa página (regla `fsd/insignificant-slice` de Steiger). Se extraen a `features/` si otra página los necesita.
+
 ## 1. Features (con tests de componente)
 
 - [x] 1.1 `features/review-applicant`: muestra perfil y solicita `GET /applications/:id/cv-url` al abrir un CV; prueba con y sin CV

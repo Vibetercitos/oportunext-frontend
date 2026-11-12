@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { generatePath, Link, useParams } from 'react-router'
 import { applicationApi, STATUS_LABELS, type Applicant, type ApplicationStatus } from '@/entities/application'
-import { StatusActions } from '@/features/change-application-status'
-import { ApplicantProfile } from '@/features/review-applicant'
 import { describeError } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
 import { Alert, Badge, PageSpinner } from '@/shared/ui'
+import { ApplicantProfile } from './ApplicantProfile'
+import { StatusActions } from './StatusActions'
 
 export function PostulantePerfilPage() {
   const { id = '' } = useParams()

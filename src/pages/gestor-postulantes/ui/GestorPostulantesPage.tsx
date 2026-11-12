@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { generatePath, Link, useParams } from 'react-router'
 import { applicationApi, STATUS_LABELS, type ApplicantPage, type ApplicationStatus } from '@/entities/application'
 import { opportunityApi } from '@/features/publicar-convocatoria'
-import { StatusActions } from '@/features/change-application-status'
 import { describeError } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
 import { Alert, Badge, PageSpinner } from '@/shared/ui'
+import { StatusActions } from './StatusActions'
 
 type Filter = 'all' | 'pending' | 'accepted'
 
