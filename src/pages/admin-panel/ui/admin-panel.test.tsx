@@ -1,0 +1,83 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
+import { type AdminBackend, createAdminBackend } from '@test/msw/admin-backend'
+import { worker } from '@test/msw/worker'
+import { renderRoute } from '@test/support/render-route'
+import { endSession, startSession } from '@/entities/session'
+import { configureApi } from '@/shared/api'
+import { AdminConvocatoriasPage } from './AdminConvocatoriasPage'
+import { AdminOrganizacionesPage } from './AdminOrganizacionesPage'
+import { AdminUsuariosPage } from './AdminUsuariosPage'
+
+let backend: AdminBackend
+
+beforeEach(() => {
+  backend = createAdminBackend()
+  worker.use(...backend.handlers)
+  configureApi({
+    getAccessToken: () => 'access-token',
+    refreshSession: async () => false,
+    onSessionExpired: endSession,
+  })
+  startSession({
+    accessToken: 'access-token',
+    refreshToken: 'refresh-token',
+    user: { id: 'admin-1', email: 'admin@oportunext.test', role: 'admin', organization: null },
+  })
+})
+
+describe('Panel de administración: organizaciones', () => {
+  it('Alta exitosa: crea la organización con su gestor y la selecciona', async () => {
+    await renderRoute(<AdminOrganizacionesPage />, { path: '/admin/organizations' })
+    await page.getByRole('button', { name: '+ Alta' }).click()
+    await page.getByLabelText('Nombre de la organización').fill('Manos Unidas')
+    await page.getByLabelText('Correo del gestor').fill('gestor@manos.org')
+    await page.getByRole('button', { name: 'Crear organización' }).click()
+
+    await expect.element(page.getByRole('status')).toHaveTextContent('Organización creada')
+    await expect.element(page.getByRole('heading', { level: 2, name: 'Manos Unidas' })).toBeVisible()
+    expect(backend.organization('Manos Unidas')?.managers[0]?.email).toBe('gestor@manos.org')
+  })
+
+  it('Desactivar una organización: queda desactivada y se avisa el efecto', async () => {
+    await renderRoute(<AdminOrganizacionesPage />, { path: '/admin/organizations' })
+    await page.getByRole('button', { name: 'Desactivar organización' }).click()
+
+    await expect.element(page.getByRole('status')).toHaveTextContent('sus gestores ya no pueden iniciar sesión')
+    await expect.element(page.getByRole('button', { name: 'Activar organización' })).toBeVisible()
+    expect(backend.organization('Techo Perú')?.isActive).toBe(false)
+  })
+})
+
+describe('Panel de administración: usuarios', () => {
+  it('Desactivar un usuario y ver su registro de auditoría', async () => {
+    await renderRoute(<AdminUsuariosPage />, { path: '/admin/users' })
+    await expect.element(page.getByRole('heading', { level: 2, name: 'ana@correo.com' })).toBeVisible()
+    await expect.element(page.getByRole('list', { name: 'Registro de auditoría' })).toHaveTextContent('cv.read')
+
+    await page.getByRole('button', { name: 'Desactivar cuenta' }).click()
+    await expect.element(page.getByRole('status')).toHaveTextContent('Cuenta desactivada')
+    expect(backend.user('ana@correo.com')?.isActive).toBe(false)
+  })
+
+  it('Filtrar por rol: muestra solo los gestores', async () => {
+    await renderRoute(<AdminUsuariosPage />, { path: '/admin/users' })
+    await page.getByRole('button', { name: 'Gestores' }).click()
+
+    await expect.element(page.getByRole('heading', { level: 2, name: 'gestor@techo.org' })).toBeVisible()
+    await expect.element(page.getByRole('list', { name: 'Usuarios' })).not.toHaveTextContent('ana@correo.com')
+  })
+})
+
+describe('Panel de administración: convocatorias', () => {
+  it('Baja directa: da de baja con motivo y muestra el motivo en la fila', async () => {
+    await renderRoute(<AdminConvocatoriasPage />, { path: '/admin/opportunities' })
+    await page.getByRole('button', { name: 'Dar de baja Taller de lectura' }).click()
+    await page.getByLabelText('Motivo de la baja (lo verá el gestor)').fill('Pide dinero a los voluntarios')
+    await page.getByRole('button', { name: 'Confirmar baja' }).click()
+
+    await expect.element(page.getByRole('status')).toHaveTextContent('"Taller de lectura" fue dada de baja')
+    await expect.element(page.getByText('Baja directa: Pide dinero a los voluntarios')).toBeVisible()
+    expect(backend.opportunity('opp-1')).toMatchObject({ status: 'removed', removal: { origin: 'admin' } })
+  })
+})

@@ -1,0 +1,36 @@
+import type { Opportunity, OpportunityStatus } from '@/entities/convocatoria'
+import { apiRequest, type Page } from '@/shared/api'
+import type { AdminOrganization, AdminUser, AuditEvent, ListableRole, StatusChange } from '../model/admin'
+
+const query = (params: Record<string, string | number | undefined>) => {
+  const search = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined) search.set(key, String(value))
+  }
+  return search.toString()
+}
+
+/** Contract of identidad, organizaciones, auditoría and moderación for the admin panel. */
+export const adminApi = {
+  listOrganizations: (page = 1, pageSize = 50) =>
+    apiRequest<Page<AdminOrganization>>(`/admin/organizations?${query({ page, pageSize })}`),
+  createOrganization: (name: string, managerEmail: string) =>
+    apiRequest<Omit<AdminOrganization, 'createdAt'>>('/admin/organizations', {
+      method: 'POST',
+      body: { name, managerEmail },
+    }),
+  setOrganizationStatus: (id: string, isActive: boolean) =>
+    apiRequest<StatusChange>(`/admin/organizations/${id}/status`, { method: 'PATCH', body: { isActive } }),
+
+  listUsers: (role?: ListableRole, page = 1, pageSize = 50) =>
+    apiRequest<Page<AdminUser>>(`/admin/users?${query({ role, page, pageSize })}`),
+  setUserStatus: (id: string, isActive: boolean) =>
+    apiRequest<StatusChange>(`/admin/users/${id}/status`, { method: 'PATCH', body: { isActive } }),
+  listUserAudit: (id: string, page = 1, pageSize = 10) =>
+    apiRequest<Page<AuditEvent>>(`/admin/users/${id}/audit?${query({ page, pageSize })}`),
+
+  listOpportunities: (status?: OpportunityStatus, page = 1, pageSize = 20) =>
+    apiRequest<Page<Opportunity>>(`/admin/opportunities?${query({ status, page, pageSize })}`),
+  removeOpportunity: (id: string, reason: string) =>
+    apiRequest<void>(`/admin/opportunities/${id}/removal`, { method: 'PATCH', body: { reason } }),
+}

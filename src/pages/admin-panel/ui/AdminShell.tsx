@@ -9,13 +9,6 @@ const NAV = [
   { label: 'Denuncias', to: '/admin/reports', icon: '🚩' },
 ] as const
 
-const COUNTS: Record<string, number> = {
-  '/admin/organizations': 24,
-  '/admin/opportunities': 142,
-  '/admin/users': 380,
-  '/admin/reports': 4,
-}
-
 export function AdminShell({ children }: { children: ReactNode }) {
   const location = useLocation()
   const { user } = useSession()
@@ -39,13 +32,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   <span aria-hidden="true">{item.icon}</span>
                   {item.label}
                 </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                    item.label === 'Denuncias' && COUNTS[item.to] ? 'bg-danger text-white' : 'bg-white/10 text-white/70'
-                  }`}
-                >
-                  {COUNTS[item.to]}
-                </span>
+                {item.label === 'Denuncias' && (
+                  <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs font-bold text-white/70">pronto</span>
+                )}
               </Link>
             )
           })}

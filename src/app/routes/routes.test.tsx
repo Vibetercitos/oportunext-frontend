@@ -2,6 +2,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
+import { createAdminBackend } from '@test/msw/admin-backend'
 import {
   createIdentityBackend,
   type IdentityBackend,
@@ -110,8 +111,10 @@ describe('Rutas protegidas', () => {
 
     const admin = backend.addUser({ email: 'admin@oportunext.test', role: 'admin' })
     startSession(backend.sessionFor(admin))
+    worker.use(...createAdminBackend().handlers)
     await router.navigate('/admin')
     await expect.element(page.getByRole('heading', { name: 'Organizaciones' })).toBeVisible()
+    await expect.element(page.getByRole('heading', { level: 2, name: 'Techo Perú' })).toBeVisible()
   })
 })
 
