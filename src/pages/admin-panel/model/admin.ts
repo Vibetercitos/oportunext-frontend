@@ -3,8 +3,11 @@ export interface AdminOrganization {
   id: string
   name: string
   isActive: boolean
-  managers: { id: string; email: string }[]
+  managers: { id: string; email: string; displayName?: string | null; isActive?: boolean; pending?: boolean }[]
   createdAt: string
+  department?: string | null
+  district?: string | null
+  opportunityCount?: number
 }
 
 /** Public profile data available to enrich an admin organization detail. */
@@ -31,6 +34,7 @@ export interface AdminUserOverview {
   department: string | null
   district: string | null
   hasCv: boolean
+  hasProfile?: boolean
   applicationCount: number
   acceptedCount: number
   reportCount: number
@@ -47,6 +51,9 @@ export interface AdminUser {
   isActive: boolean
   organization: { id: string; name: string } | null
   createdAt: string
+  displayName?: string | null
+  department?: string | null
+  district?: string | null
 }
 
 export interface StatusChange {
@@ -78,6 +85,11 @@ export interface AdminReport {
 export interface AdminReportGroup {
   opportunityId: string
   title: string | null
+  status?: string | null
+  organizationName?: string | null
+  department?: string | null
+  district?: string | null
+  publishedAt?: string | null
   count: number
   reports: AdminReport[]
 }

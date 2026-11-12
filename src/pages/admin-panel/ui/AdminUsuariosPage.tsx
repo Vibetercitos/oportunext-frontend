@@ -119,14 +119,14 @@ export function AdminUsuariosPage() {
     }
   }
 
-  const visible = (users ?? []).filter((u) => u.email.toLowerCase().includes(search.trim().toLowerCase()))
+  const visible = (users ?? []).filter((u) => `${u.displayName ?? ''} ${u.email}`.toLowerCase().includes(search.trim().toLowerCase()))
   const active = users?.find((u) => u.id === activeId) ?? null
   const selectedOverview = overview?.id === activeId ? overview : null
 
   return (
     <AdminShell wide>
-      <div className="grid min-h-dvh lg:grid-cols-[350px_minmax(0,1fr)]">
-        <div className="border-r border-line bg-surface p-5 lg:p-7">
+      <div className="admin-split min-h-dvh">
+        <div data-testid="admin-users-list" className="min-w-0 overflow-hidden border-r border-line bg-surface p-5 lg:p-6">
           <h1 className="font-display text-3xl font-extrabold">Usuarios</h1>
           <div className="mt-4 flex rounded-xl border border-line bg-surface p-1 text-sm" role="group" aria-label="Filtrar por rol">
             {([
@@ -150,28 +150,28 @@ export function AdminUsuariosPage() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             className="focus-ring mt-3 min-h-11 w-full rounded-md border border-line bg-surface px-3 text-sm"
-            placeholder="Buscar en esta página por correo…"
+            placeholder="Buscar nombre o correo en esta página…"
           />
           {!users && !error && <PageSpinner label="Cargando usuarios…" />}
-          <ul className="mt-3 grid gap-2" aria-label="Usuarios">
+          <ul className="mt-3 flex min-w-0 flex-col gap-2" aria-label="Usuarios">
             {users && visible.length === 0 && <li className="text-sm text-muted">No hay usuarios.</li>}
             {visible.map((u) => (
-              <li key={u.id}>
+              <li key={u.id} className="min-w-0">
                 <button
                   type="button"
                   onClick={() => setActiveId(u.id)}
-                  className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition ${
+                  className={`flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-2xl border p-3 text-left transition ${
                     u.id === activeId ? 'border-line bg-surface shadow-soft' : 'border-transparent bg-surface hover:bg-paper'
                   } ${!u.isActive ? 'opacity-60' : ''}`}
                 >
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-cat-educacion-soft font-display text-sm font-extrabold text-cat-educacion-text">
-                    {initials(u.email)}
+                    {initials(u.displayName ?? u.email)}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{u.email}</p>
+                    <p className="truncate font-semibold">{u.displayName ?? u.email}</p>
                     <p className="truncate text-sm text-muted">
                       {ROLE_LABEL[u.role]}
-                      {u.organization ? ` · ${u.organization.name}` : ''}
+                      {u.organization ? ` · ${u.organization.name}` : u.department ? ` · ${u.department}` : ''}
                     </p>
                   </div>
                   <span className={`size-2.5 shrink-0 rounded-full ${u.isActive ? 'bg-success' : 'bg-faint'}`} />
@@ -182,30 +182,30 @@ export function AdminUsuariosPage() {
           {users && <div className="mt-5 overflow-hidden rounded-xl border border-line"><AdminPagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={(next) => { setPage(next); setUsers(null); setActiveId(null); setSearch(''); setError(null) }} /></div>}
         </div>
 
-        <div className="grid content-start gap-5 p-5 lg:p-8">
+        <div data-testid="admin-users-detail" className="grid min-w-0 content-start gap-5 p-5 lg:p-8">
           {error && <Alert tone="error">{error}</Alert>}
           {notice && <Alert tone="success">{notice}</Alert>}
           {active && (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-4">
                   <span className="flex size-16 items-center justify-center rounded-full bg-cat-educacion-soft font-display text-xl font-extrabold text-cat-educacion-text">
-                    {initials(selectedOverview?.displayName ?? active.email)}
+                    {initials(selectedOverview?.displayName ?? active.displayName ?? active.email)}
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-display text-2xl font-extrabold">{selectedOverview?.displayName ?? active.email}</h2>
-                      <Badge tone="info">{ROLE_LABEL[active.role]}</Badge>
-                      <Badge tone={active.isActive ? 'success' : 'neutral'}>{active.isActive ? 'Activa' : 'Desactivada'}</Badge>
+                      <h2 className="min-w-0 truncate font-display text-3xl font-extrabold">{selectedOverview?.displayName ?? active.displayName ?? active.email}</h2>
+                      <Badge tone="info" dot={false} className="rounded-md text-sm">{ROLE_LABEL[active.role]}</Badge>
+                      <Badge tone={active.isActive ? 'success' : 'neutral'} className="rounded-md text-sm">{active.isActive ? 'Activa' : 'Desactivada'}</Badge>
                     </div>
-                    <p className="text-muted">{active.email}{selectedOverview?.department ? ` · ${selectedOverview.district ? `${selectedOverview.district}, ` : ''}${selectedOverview.department}` : ''} · se unió el {formatDate(active.createdAt)}</p>
+                    <p className="truncate text-muted">{active.email}{(selectedOverview?.department ?? active.department) ? ` · ${(selectedOverview?.district ?? active.district) ? `${selectedOverview?.district ?? active.district}, ` : ''}${selectedOverview?.department ?? active.department}` : ''} · se unió el {formatDate(active.createdAt)}</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   disabled={updating}
                   onClick={() => void toggleStatus(active)}
-                  className={`focus-ring rounded-md border px-4 py-2.5 text-sm font-semibold disabled:opacity-60 ${
+                  className={`focus-ring shrink-0 rounded-lg border bg-surface px-4 py-2.5 text-sm font-semibold disabled:opacity-60 ${
                     active.isActive ? 'border-danger text-danger-text hover:bg-danger-soft' : 'border-line bg-surface hover:bg-paper'
                   }`}
                 >
@@ -213,35 +213,38 @@ export function AdminUsuariosPage() {
                 </button>
               </div>
 
-              <div className="rounded-2xl border border-line bg-surface p-6">
+              <div className="admin-detail-pair">
+              <div data-testid="admin-account-card" className="min-w-0 rounded-2xl border border-line bg-surface p-6">
                 <p className="font-display text-lg font-bold">Cuenta</p>
-                <dl className="mt-3 grid gap-3 text-sm">
-                  <div className="flex justify-between">
+                <dl className="mt-5 grid text-sm">
+                  <div className="flex justify-between gap-3 py-3">
                     <dt className="text-muted">Rol</dt>
                     <dd className="font-semibold">{ROLE_LABEL[active.role]}</dd>
                   </div>
+                  <div className="flex justify-between gap-3 border-t border-line py-3"><dt className="text-muted">Perfil</dt><dd className={selectedOverview?.hasProfile ? 'font-semibold text-success-text' : 'font-semibold text-muted'}>{selectedOverview ? (selectedOverview.hasProfile ? 'Completo' : 'Incompleto') : '—'}</dd></div>
                   {active.organization && (
-                    <div className="flex justify-between border-t border-line pt-3">
+                    <div className="flex justify-between gap-3 border-t border-line py-3">
                       <dt className="text-muted">Organización</dt>
                       <dd className="font-semibold">{active.organization.name}</dd>
                     </div>
                   )}
                   {selectedOverview && <>
-                    <div className="flex justify-between border-t border-line pt-3"><dt className="text-muted">Ubicación</dt><dd className="font-semibold">{[selectedOverview.district, selectedOverview.department].filter(Boolean).join(', ') || 'Sin registrar'}</dd></div>
-                    <div className="flex justify-between border-t border-line pt-3"><dt className="text-muted">CV</dt><dd className="font-semibold">{selectedOverview.hasCv ? 'Cargado' : 'Sin cargar'}</dd></div>
+                    <div className="flex justify-between gap-3 border-t border-line py-3"><dt className="text-muted">Ubicación</dt><dd className="text-right font-semibold">{[selectedOverview.district, selectedOverview.department].filter(Boolean).join(', ') || 'Sin registrar'}</dd></div>
+                    <div className="flex justify-between gap-3 border-t border-line py-3"><dt className="text-muted">CV</dt><dd className="font-semibold">{selectedOverview.hasCv ? 'Cargado' : 'Sin cargar'}</dd></div>
                   </>}
                 </dl>
               </div>
 
-              {selectedOverview && <div className="rounded-2xl border border-line bg-surface p-6">
+              {selectedOverview && <div data-testid="admin-activity-card" className="min-w-0 rounded-2xl border border-line bg-surface p-6">
                 <p className="font-display text-lg font-bold">Actividad</p>
-                <div className="mt-4 grid grid-cols-3 gap-3">
+                <div className="mt-5 grid grid-cols-3 gap-3">
                   <div><p className="font-display text-2xl font-extrabold">{selectedOverview.applicationCount}</p><p className="text-sm text-muted">postulaciones</p></div>
                   <div><p className="font-display text-2xl font-extrabold text-success">{selectedOverview.acceptedCount}</p><p className="text-sm text-muted">aceptadas</p></div>
                   <div><p className="font-display text-2xl font-extrabold">{selectedOverview.reportCount}</p><p className="text-sm text-muted">denuncias hechas</p></div>
                 </div>
                 {selectedOverview.lastApplication && <p className="mt-4 text-sm text-muted">Última actividad: postuló a «{selectedOverview.lastApplication.title}» el {formatDate(selectedOverview.lastApplication.createdAt)}.</p>}
               </div>}
+              </div>
 
               <AuditLog key={active.id} userId={active.id} />
             </>

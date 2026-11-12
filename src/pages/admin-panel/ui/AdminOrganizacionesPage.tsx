@@ -123,8 +123,8 @@ export function AdminOrganizacionesPage() {
 
   return (
     <AdminShell wide>
-      <div className="grid min-h-dvh lg:grid-cols-[350px_minmax(0,1fr)]">
-        <div className="border-r border-line bg-surface p-5 lg:p-7">
+      <div className="admin-split min-h-dvh">
+        <div data-testid="admin-organizations-list" className="min-w-0 overflow-hidden border-r border-line bg-surface p-5 lg:p-6">
           <div className="flex items-center justify-between gap-3">
             <h1 className="font-display text-3xl font-extrabold">Organizaciones</h1>
             <button
@@ -154,23 +154,23 @@ export function AdminOrganizacionesPage() {
             placeholder="Buscar en esta página…"
           />
           {!organizations && !error && <PageSpinner label="Cargando organizaciones…" />}
-          <ul className="mt-3 grid gap-2" aria-label="Organizaciones">
+          <ul className="mt-3 flex min-w-0 flex-col gap-2" aria-label="Organizaciones">
             {organizations && visible.length === 0 && <li className="text-sm text-muted">No hay organizaciones.</li>}
-            {visible.map((org) => (
-              <li key={org.id}>
+            {visible.map((org, index) => (
+              <li key={org.id} className="min-w-0">
                 <button
                   type="button"
                   onClick={() => setActiveId(org.id)}
-                  className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition ${
+                  className={`flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-2xl border p-3 text-left transition ${
                     org.id === activeId ? 'border-line bg-surface shadow-soft' : 'border-transparent bg-surface hover:bg-paper'
                   } ${!org.isActive ? 'opacity-60' : ''}`}
                 >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-cat-educacion-soft font-display text-sm font-extrabold text-cat-educacion-text">
+                  <span className={`flex size-10 shrink-0 items-center justify-center rounded-lg font-display text-sm font-extrabold ${['bg-cat-educacion-soft text-cat-educacion-text', 'bg-cat-ambiente-soft text-cat-ambiente-text', 'bg-cat-cultura-soft text-cat-cultura-text'][index % 3]}`}>
                     {initials(org.name)}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{org.name}</p>
-                    <p className="truncate text-sm text-muted">{org.isActive ? 'Activa' : 'Desactivada'} · alta el {formatDate(org.createdAt)}</p>
+                    <p className="truncate text-sm text-muted">{org.isActive ? [org.district, org.department].filter(Boolean).join(', ') || 'Sin ubicación' : 'Desactivada'}{org.isActive && org.opportunityCount !== undefined ? ` · ${org.opportunityCount} convocatoria${org.opportunityCount === 1 ? '' : 's'}` : ''}</p>
                   </div>
                   <span className={`size-2.5 shrink-0 rounded-full ${org.isActive ? 'bg-success' : 'bg-faint'}`} />
                 </button>
@@ -180,20 +180,20 @@ export function AdminOrganizacionesPage() {
           {organizations && <div className="mt-5 overflow-hidden rounded-xl border border-line"><AdminPagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={(next) => { setPage(next); setOrganizations(null); setActiveId(null); setSearch(''); setError(null) }} /></div>}
         </div>
 
-        <div className="grid content-start gap-5 p-5 lg:p-8">
+        <div data-testid="admin-organizations-detail" className="grid min-w-0 content-start gap-5 p-5 lg:p-8">
           {error && <Alert tone="error">{error}</Alert>}
           {notice && <Alert tone="success">{notice}</Alert>}
           {active && (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-4">
                   <span className="flex size-14 items-center justify-center rounded-xl bg-cat-educacion-soft font-display text-xl font-extrabold text-cat-educacion-text">
                     {initials(active.name)}
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <h2 className="font-display text-3xl font-extrabold">{active.name}</h2>
-                      <Badge tone={active.isActive ? 'success' : 'neutral'}>{active.isActive ? 'Activa' : 'Desactivada'}</Badge>
+                      <h2 className="min-w-0 truncate font-display text-3xl font-extrabold">{active.name}</h2>
+                      <Badge tone={active.isActive ? 'success' : 'neutral'} className="rounded-md text-sm">{active.isActive ? 'Activa' : 'Desactivada'}</Badge>
                     </div>
                     <p className="text-muted">Organización piloto{overview?.id === active.id && overview.department ? ` · ${overview.district ? `${overview.district}, ` : ''}${overview.department}` : ''} · alta el {formatDate(active.createdAt)}</p>
                   </div>
@@ -202,11 +202,11 @@ export function AdminOrganizacionesPage() {
                   type="button"
                   disabled={updating}
                   onClick={() => void toggleStatus(active)}
-                  className={`focus-ring rounded-md border px-4 py-2.5 text-sm font-semibold disabled:opacity-60 ${
+                  className={`focus-ring shrink-0 rounded-lg border bg-surface px-4 py-2.5 text-sm font-semibold disabled:opacity-60 ${
                     active.isActive ? 'border-danger text-danger-text hover:bg-danger-soft' : 'border-line bg-surface hover:bg-paper'
                   }`}
                 >
-                  {active.isActive ? 'Desactivar organización' : 'Activar organización'}
+                  {active.isActive ? 'Desactivar' : 'Activar'}
                 </button>
               </div>
 
@@ -222,20 +222,23 @@ export function AdminOrganizacionesPage() {
                 <div className="rounded-2xl border border-line bg-surface p-6"><p className="font-display text-3xl font-extrabold text-danger-text">{overview.removedCount}</p><p className="text-sm text-muted">dadas de baja</p></div>
               </div>}
 
-              <div className="rounded-2xl border border-line bg-surface p-6">
+              <div className="admin-detail-pair">
+              <div className="min-w-0 rounded-2xl border border-line bg-surface p-6">
                 <p className="font-display text-lg font-bold">Gestores</p>
                 <p className="mt-1 text-sm text-muted">{active.managers.length} gestor{active.managers.length === 1 ? '' : 'es'} vinculado{active.managers.length === 1 ? '' : 's'}</p>
                 <ul className="mt-3 grid gap-3">
                   {active.managers.length === 0 && <li className="text-sm text-muted">Sin gestores registrados.</li>}
                   {active.managers.map((manager) => (
-                    <li key={manager.id} className="flex items-center justify-between border-t border-line pt-3 first:border-t-0 first:pt-0">
-                      <p className="font-semibold">{manager.email}</p>
-                      <Badge tone="info">Gestor</Badge>
+                    <li key={manager.id} className="flex min-w-0 items-center justify-between gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-cat-alimentacion-soft font-semibold text-cat-alimentacion-text">{initials(manager.displayName ?? manager.email)}</span>
+                      <div className="min-w-0 flex-1"><p className="truncate font-semibold">{manager.displayName ?? manager.email}</p>{manager.displayName && <p className="truncate text-xs text-muted">{manager.email}</p>}</div>
+                      <Badge tone={manager.pending ? 'warning' : manager.isActive === false ? 'neutral' : 'success'} dot={false} className="shrink-0 rounded-md">{manager.pending ? 'Pendiente' : manager.isActive === false ? 'Desactivada' : 'Activa'}</Badge>
                     </li>
                   ))}
                 </ul>
               </div>
-              {overview?.id === active.id && <div className="rounded-2xl border border-line bg-surface p-6"><p className="font-display text-lg font-bold">Convocatorias recientes</p><ul className="mt-3 divide-y divide-line">{overview.opportunities.length === 0 && <li className="py-3 text-sm text-muted">No hay convocatorias.</li>}{overview.opportunities.map((item) => <li key={item.id} className="flex justify-between gap-3 py-3 text-sm"><span className="font-semibold">{item.title}</span><Badge tone={item.status === 'published' ? 'success' : 'neutral'}>{item.status === 'published' ? 'Publicada' : item.status === 'removed' ? 'Dada de baja' : item.status === 'draft' ? 'Borrador' : 'Cerrada'}</Badge></li>)}</ul></div>}
+              {overview?.id === active.id && <div className="min-w-0 rounded-2xl border border-line bg-surface p-6"><p className="font-display text-lg font-bold">Convocatorias</p><ul className="mt-3 divide-y divide-line">{overview.opportunities.length === 0 && <li className="py-3 text-sm text-muted">No hay convocatorias.</li>}{overview.opportunities.map((item) => <li key={item.id} className="flex min-w-0 items-center justify-between gap-3 py-3 text-sm"><div className="flex min-w-0 items-center gap-3"><span className={`h-8 w-1.5 shrink-0 rounded-full ${item.status === 'published' ? 'bg-cat-educacion' : item.status === 'removed' ? 'bg-neutral' : 'bg-cat-ambiente'}`} /><div className="min-w-0"><p className="truncate font-semibold">{item.title}</p><p className="font-mono text-xs text-faint">{item.id.slice(0, 8)}</p></div></div><Badge tone={item.status === 'published' ? 'success' : item.status === 'removed' ? 'danger' : 'neutral'} dot={false} className="shrink-0 rounded-md">{item.status === 'published' ? 'Publicada' : item.status === 'removed' ? 'Baja' : item.status === 'draft' ? 'Borrador' : 'Cerrada'}</Badge></li>)}</ul></div>}
+              </div>
             </>
           )}
         </div>

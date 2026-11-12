@@ -6,13 +6,23 @@ import { ROUTES } from '@/shared/config'
 import { adminApi } from '../api/admin-api'
 
 const NAV = [
-  { label: 'Organizaciones', to: '/admin/organizations', icon: '▥', key: 'organizations' },
-  { label: 'Convocatorias', to: '/admin/opportunities', icon: '▤', key: 'opportunities' },
-  { label: 'Usuarios', to: '/admin/users', icon: '♙', key: 'users' },
-  { label: 'Denuncias', to: '/admin/reports', icon: '⚑', key: 'reports' },
+  { label: 'Organizaciones', to: '/admin/organizations', key: 'organizations' },
+  { label: 'Convocatorias', to: '/admin/opportunities', key: 'opportunities' },
+  { label: 'Usuarios', to: '/admin/users', key: 'users' },
+  { label: 'Denuncias', to: '/admin/reports', key: 'reports' },
 ] as const
 
 type Counts = Partial<Record<(typeof NAV)[number]['key'], number>>
+
+function NavIcon({ kind }: { kind: (typeof NAV)[number]['key'] }) {
+  const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+  return <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0" {...common}>
+    {kind === 'organizations' && <><path d="M4 20h16M6 20V7l8-3v16M14 9l4-1v12M9 9v2M9 14v2" /></>}
+    {kind === 'opportunities' && <><rect x="4" y="3" width="16" height="18" rx="1" /><path d="M4 8h16M8 12h8" /></>}
+    {kind === 'users' && <><circle cx="12" cy="8" r="3" /><path d="M5 21v-2a7 7 0 0 1 14 0v2" /></>}
+    {kind === 'reports' && <><path d="M5 21V4m0 1c3-3 5 2 8 0s5-1 6 0v12c-3-2-5 1-8 0s-4-1-6 0" /></>}
+  </svg>
+}
 
 export function AdminShell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   const location = useLocation()
@@ -40,8 +50,8 @@ export function AdminShell({ children, wide = false }: { children: ReactNode; wi
   }, [location.pathname])
 
   return (
-    <div className="min-h-dvh bg-paper lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
-      <aside className="flex flex-col bg-admin-panel px-5 py-7 text-white lg:min-h-dvh">
+    <div data-testid="admin-shell" className="admin-shell overflow-x-clip bg-paper">
+      <aside data-testid="admin-sidebar" className="flex min-w-0 flex-col bg-admin-panel px-4 py-7 text-white lg:sticky lg:top-0 lg:h-dvh">
         <Link to="/admin/organizations" className="mb-10 flex items-center gap-3 text-white">
           <span aria-hidden="true" className="relative inline-block h-9 w-7 rounded-t-full bg-brand"><span className="absolute left-2.5 top-2 size-2 rounded-full bg-cat-animales" /></span>
           <span className="font-display text-xl font-extrabold tracking-tight">OportuNext</span>
@@ -53,7 +63,7 @@ export function AdminShell({ children, wide = false }: { children: ReactNode; wi
             return (
               <Link key={item.to} to={item.to} aria-current={active ? 'page' : undefined}
                 className={`flex min-w-0 items-center justify-between gap-2 rounded-xl px-3 py-3 font-semibold transition ${active ? 'bg-brand text-white' : 'text-white/60 hover:bg-white/10 hover:text-white'}`}>
-                <span className="flex min-w-0 items-center gap-3"><span aria-hidden="true" className="w-5 shrink-0 text-xl leading-none">{item.icon}</span><span className="truncate">{item.label}</span></span>
+                <span className="flex min-w-0 items-center gap-3"><NavIcon kind={item.key} /><span className="truncate">{item.label}</span></span>
                 {counts[item.key] !== undefined && <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${item.key === 'reports' && counts.reports ? 'bg-danger text-white' : 'bg-white/15 text-white/80'}`}>{counts[item.key]}</span>}
               </Link>
             )
@@ -65,7 +75,7 @@ export function AdminShell({ children, wide = false }: { children: ReactNode; wi
         </div>
         <button type="button" onClick={() => { const refreshToken = getRefreshToken(); endSession(); navigate(ROUTES.login, { replace: true }); if (refreshToken) void apiRequest('/auth/logout', { method: 'POST', body: { refreshToken }, auth: false }).catch(() => undefined) }} className="focus-ring mt-3 self-start rounded-lg px-3 py-2 text-xs font-semibold text-white/55 hover:bg-white/10 hover:text-white">Cerrar sesión</button>
       </aside>
-      <main className={wide ? 'min-w-0' : 'min-w-0 p-5 lg:p-8'}>{children}</main>
+      <main className={wide ? 'min-w-0 overflow-hidden' : 'min-w-0 overflow-hidden p-5 lg:p-8'}>{children}</main>
     </div>
   )
 }

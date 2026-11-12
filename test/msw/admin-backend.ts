@@ -26,6 +26,9 @@ interface FakeUser {
   isActive: boolean
   organization: { id: string; name: string } | null
   createdAt: string
+  displayName?: string | null
+  department?: string | null
+  district?: string | null
 }
 
 interface FakeOpportunity {
@@ -74,7 +77,7 @@ export function createAdminBackend() {
     { id: 'org-1', name: 'Techo Perú', isActive: true, managers: [{ id: 'm-1', email: 'gestor@techo.org' }], createdAt: NOW },
   ]
   const users: FakeUser[] = [
-    { id: 'u-1', email: 'ana@correo.com', role: 'volunteer', isActive: true, organization: null, createdAt: NOW },
+    { id: 'u-1', email: 'ana@correo.com', displayName: 'Ana Torres', department: 'Lima', district: null, role: 'volunteer', isActive: true, organization: null, createdAt: NOW },
     { id: 'm-1', email: 'gestor@techo.org', role: 'manager', isActive: true, organization: { id: 'org-1', name: 'Techo Perú' }, createdAt: NOW },
   ]
   const opportunities: FakeOpportunity[] = [
@@ -90,7 +93,8 @@ export function createAdminBackend() {
 
   const pendingGroups = () => opportunities.map((opportunity) => {
     const pending = reports.filter((report) => report.opportunityId === opportunity.id && report.status === 'pending')
-    return { opportunityId: opportunity.id, title: opportunity.title, count: pending.length,
+    return { opportunityId: opportunity.id, title: opportunity.title, status: opportunity.status,
+      organizationName: opportunity.organization.name, department: 'Lima', district: null, publishedAt: NOW, count: pending.length,
       reports: pending.map(({ id, reason, comment, createdAt }) => ({ id, reason, comment, createdAt })) }
   }).filter((group) => group.count > 0)
 
@@ -106,8 +110,8 @@ export function createAdminBackend() {
     http.get(url('/admin/users/:id/overview'), ({ params }) => {
       const user = users.find((item) => item.id === params.id)
       if (!user) return HttpResponse.json({ code: 'NOT_FOUND' }, { status: 404 })
-      return HttpResponse.json({ id: user.id, displayName: user.id === 'u-1' ? 'Ana Torres' : null,
-        department: 'Lima', district: null, hasCv: false, applicationCount: 0, acceptedCount: 0,
+      return HttpResponse.json({ id: user.id, displayName: user.displayName ?? null,
+        department: user.department ?? null, district: user.district ?? null, hasCv: false, hasProfile: user.id === 'u-1', applicationCount: 0, acceptedCount: 0,
         reportCount: 0, lastApplication: null })
     }),
     http.get(url('/organizaciones/:id'), ({ params }) => {
@@ -115,7 +119,7 @@ export function createAdminBackend() {
       if (!organization) return HttpResponse.json({ statusCode: 404, code: 'NOT_FOUND', message: 'not found' }, { status: 404 })
       return HttpResponse.json({ id: organization.id, name: organization.name, description: null, category: null, department: 'Lima', province: 'Lima', district: null, logoUrl: null, galleryUrls: [], socialLinks: [], publishedOpportunities: opportunities.filter((item) => item.organization.id === organization.id && item.status === 'published').map((item) => ({ id: item.id, title: item.title, area: 'Lima' })) })
     }),
-    http.get(url('/admin/organizations'), ({ request }) => HttpResponse.json(page(organizations, request))),
+    http.get(url('/admin/organizations'), ({ request }) => HttpResponse.json(page(organizations.map((organization) => ({ ...organization, department: 'Lima', district: null, opportunityCount: opportunities.filter((item) => item.organization.id === organization.id).length })), request))),
     http.post(url('/admin/organizations'), async ({ request }) => {
       const body = await bodyOf(request)
       const manager = { id: next('manager'), email: String(body.managerEmail) }

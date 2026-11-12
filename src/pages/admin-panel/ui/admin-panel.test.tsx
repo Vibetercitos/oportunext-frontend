@@ -51,9 +51,9 @@ describe('Panel de administración: organizaciones', () => {
     await page.getByLabelText('Correo del gestor').fill('gestor@manos.org')
     await page.getByRole('button', { name: 'Crear organización' }).click()
     await expect.element(page.getByRole('heading', { level: 2, name: 'Manos Unidas' })).toBeVisible()
-    await page.getByRole('button', { name: 'Desactivar organización' }).click()
+    await page.getByRole('button', { name: 'Desactivar' }).click()
     await expect.element(page.getByRole('status')).toHaveTextContent('Organización desactivada')
-    await expect.element(page.getByRole('button', { name: 'Activar organización' })).toBeVisible()
+    await expect.element(page.getByRole('button', { name: 'Activar' })).toBeVisible()
     expect(backend.organization('Manos Unidas')?.isActive).toBe(false)
   })
   it('Alta exitosa: crea la organización con su gestor y la selecciona', async () => {
@@ -70,10 +70,10 @@ describe('Panel de administración: organizaciones', () => {
 
   it('Desactivar una organización: queda desactivada y se avisa el efecto', async () => {
     await renderRoute(<AdminOrganizacionesPage />, { path: '/admin/organizations' })
-    await page.getByRole('button', { name: 'Desactivar organización' }).click()
+    await page.getByRole('button', { name: 'Desactivar' }).click()
 
     await expect.element(page.getByRole('status')).toHaveTextContent('sus gestores ya no pueden iniciar sesión')
-    await expect.element(page.getByRole('button', { name: 'Activar organización' })).toBeVisible()
+    await expect.element(page.getByRole('button', { name: 'Activar' })).toBeVisible()
     expect(backend.organization('Techo Perú')?.isActive).toBe(false)
   })
 })
@@ -91,6 +91,7 @@ describe('Panel de administración: denuncias', () => {
   it('desestima una denuncia y deja la convocatoria publicada', async () => {
     await renderRoute(<AdminDenunciasPage />, { path: '/admin/reports' })
     await expect.element(page.getByRole('heading', { level: 2, name: 'Taller de lectura' })).toBeVisible()
+    await page.getByRole('button', { name: 'Otro…' }).click()
     await page.getByLabelText('Motivo de la decisión (lo verá el gestor si das de baja)').fill('No hay evidencia')
     await page.getByRole('button', { name: 'Desestimar' }).click()
     await expect.element(page.getByRole('status')).toHaveTextContent('Denuncia desestimada')
@@ -101,6 +102,7 @@ describe('Panel de administración: denuncias', () => {
   it('confirma una denuncia y la retira de la bandeja', async () => {
     await renderRoute(<AdminDenunciasPage />, { path: '/admin/reports' })
     await expect.element(page.getByRole('heading', { level: 2, name: 'Taller de lectura' })).toBeVisible()
+    await page.getByRole('button', { name: 'Otro…' }).click()
     await page.getByLabelText('Motivo de la decisión (lo verá el gestor si das de baja)').fill('Cobro a voluntarios')
     await page.getByRole('button', { name: 'Dar de baja' }).click()
     await expect.element(page.getByRole('status')).toHaveTextContent('Convocatoria dada de baja')
@@ -215,5 +217,49 @@ describe('Panel de administración: convocatorias', () => {
     await expect.element(page.getByRole('status')).toHaveTextContent('"Taller de lectura" fue dada de baja')
     await expect.element(page.getByText('Baja directa: Pide dinero a los voluntarios')).toBeVisible()
     expect(backend.opportunity('opp-1')).toMatchObject({ status: 'removed', removal: { origin: 'admin' } })
+  })
+})
+
+describe('Distribución del panel de administración', () => {
+  it('mantiene barra lateral, lista y detalle de usuario sin superposición', async () => {
+    await page.viewport(1147, 900)
+    worker.use(http.get(`${API_URL}/admin/users`, () => HttpResponse.json({
+      items: [{ id: 'u-1', email: 'usuario-con-un-correo-extraordinariamente-largo@organizacion-ejemplo.oportunext.pe', displayName: null, role: 'volunteer', isActive: true, organization: null, createdAt: '2026-10-12T15:00:00.000Z' }],
+      total: 1, page: 1, pageSize: 10,
+    })))
+    await renderRoute(<AdminUsuariosPage />, { path: '/admin/users' })
+    await expect.element(page.getByTestId('admin-activity-card')).toBeVisible()
+    const sidebar = document.querySelector('[data-testid="admin-sidebar"]')!.getBoundingClientRect()
+    const list = document.querySelector('[data-testid="admin-users-list"]')!.getBoundingClientRect()
+    const detail = document.querySelector('[data-testid="admin-users-detail"]')!.getBoundingClientRect()
+    const account = document.querySelector('[data-testid="admin-account-card"]')!.getBoundingClientRect()
+    const activity = document.querySelector('[data-testid="admin-activity-card"]')!.getBoundingClientRect()
+    expect(sidebar.right).toBeLessThanOrEqual(list.left + 1)
+    expect(list.right).toBeLessThanOrEqual(detail.left + 1)
+    expect(account.right).toBeLessThanOrEqual(activity.left + 1)
+    expect(Math.abs(account.top - activity.top)).toBeLessThan(2)
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
+  })
+
+  it('presenta métricas y tarjetas de organización en dos columnas', async () => {
+    await page.viewport(1440, 900)
+    await renderRoute(<AdminOrganizacionesPage />, { path: '/admin/organizations' })
+    await expect.element(page.getByText('postulaciones recibidas')).toBeVisible()
+    const list = document.querySelector('[data-testid="admin-organizations-list"]')!.getBoundingClientRect()
+    const detail = document.querySelector('[data-testid="admin-organizations-detail"]')!.getBoundingClientRect()
+    expect(list.right).toBeLessThanOrEqual(detail.left + 1)
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
+  })
+
+  it('apila la navegación, lista y detalle en móvil sin desplazar la página lateralmente', async () => {
+    await page.viewport(390, 844)
+    await renderRoute(<AdminUsuariosPage />, { path: '/admin/users' })
+    await expect.element(page.getByTestId('admin-activity-card')).toBeVisible()
+    const sidebar = document.querySelector('[data-testid="admin-sidebar"]')!.getBoundingClientRect()
+    const list = document.querySelector('[data-testid="admin-users-list"]')!.getBoundingClientRect()
+    const detail = document.querySelector('[data-testid="admin-users-detail"]')!.getBoundingClientRect()
+    expect(sidebar.bottom).toBeLessThanOrEqual(list.top + 1)
+    expect(list.bottom).toBeLessThanOrEqual(detail.top + 1)
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
   })
 })
