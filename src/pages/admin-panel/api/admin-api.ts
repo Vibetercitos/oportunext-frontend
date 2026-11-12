@@ -1,6 +1,6 @@
 import type { Opportunity, OpportunityStatus } from '@/entities/convocatoria'
 import { apiRequest, type Page } from '@/shared/api'
-import type { AdminOrganization, AdminUser, AuditEvent, ListableRole, StatusChange } from '../model/admin'
+import type { AdminOrganization, AdminReportGroup, AdminUser, AuditEvent, ListableRole, StatusChange } from '../model/admin'
 
 const query = (params: Record<string, string | number | undefined>) => {
   const search = new URLSearchParams()
@@ -33,4 +33,10 @@ export const adminApi = {
     apiRequest<Page<Opportunity>>(`/admin/opportunities?${query({ status, page, pageSize })}`),
   removeOpportunity: (id: string, reason: string) =>
     apiRequest<void>(`/admin/opportunities/${id}/removal`, { method: 'PATCH', body: { reason } }),
+
+  listPendingReports: () => apiRequest<AdminReportGroup[]>('/admin/reports'),
+  resolveReport: (id: string, decision: 'dismiss' | 'uphold', reason: string) =>
+    apiRequest<{ id: string; status: 'dismissed' | 'upheld' }>(`/admin/reports/${id}/resolve`, {
+      method: 'PATCH', body: { decision, reason },
+    }),
 }

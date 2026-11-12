@@ -1,12 +1,12 @@
 # Tasks
 
-> Implementación (F14): siguiendo *pages first*, los tipos, el cliente API y las acciones viven en `pages/admin-panel` (`model/admin.ts`, `api/admin-api.ts`, `ui/`) en lugar de `entities/*` y `features/*`, porque solo los usa el panel; se extraen si otra página los necesita. Las pruebas de componente están en `ui/admin-panel.test.tsx` con el fake `test/msw/admin-backend.ts`. La baja directa usa `PATCH /admin/opportunities/:id/removal` del backend. Denuncias (1.3, 2.5, 4.2) sigue con datos de ejemplo hasta que exista `moderacion` en el backend.
+> Implementación (F14): siguiendo *pages first*, los tipos, el cliente API y las acciones viven en `pages/admin-panel` (`model/admin.ts`, `api/admin-api.ts`, `ui/`) en lugar de `entities/*` y `features/*`, porque solo los usa el panel; se extraen si otra página los necesita. Las pruebas de componente están en `ui/admin-panel.test.tsx` con el fake `test/msw/admin-backend.ts`. La baja directa usa `PATCH /admin/opportunities/:id/removal`; denuncias usa `GET /admin/reports` y `PATCH /admin/reports/:id/resolve`.
 
 ## 1. Entidades
 
 - [x] 1.1 `entities/organizacion`: tipos y cliente API (listar, activar/desactivar, alta)
 - [x] 1.2 `entities/usuario-admin`: tipos y cliente API (listar, activar/desactivar)
-- [ ] 1.3 `entities/denuncia`: tipos y cliente API (listar pendientes, resolver)
+- [x] 1.3 `entities/denuncia`: tipos y cliente API (listar pendientes, resolver)
 
 ## 2. Features (con tests de componente)
 
@@ -14,8 +14,8 @@
 - [x] 2.2 `features/gestionar-organizacion`: activar/desactivar, y verificar con test de componente "desactivar una organización"
 - [x] 2.3 `features/gestionar-convocatoria-admin`: baja directa con motivo (reutiliza `entities/convocatoria`), y verificar con test de componente "baja directa"
 - [x] 2.4 `features/gestionar-usuario`: activar/desactivar, y verificar con test de componente "desactivar un usuario"
-- [ ] 2.5 `features/resolver-denuncia`: desestimar/confirmar, y verificar con test de componente "resolver una denuncia"
-- [x] 2.6 Conectar el registro de auditoría del detalle de usuario a `GET /admin/users/:id/audit` y verificar paginación y estado vacío (implementados con "Ver más" y mensaje vacío; la prueba de componente cubre el listado, no la paginación)
+- [x] 2.5 `features/resolver-denuncia`: desestimar/confirmar, y verificar con test de componente "resolver una denuncia"
+- [x] 2.6 Conectar el registro de auditoría del detalle de usuario a `GET /admin/users/:id/audit` y verificar paginación y estado vacío (cubiertos por pruebas de componente, incluido "Ver más")
 
 ## 3. Widget y páginas
 
@@ -27,6 +27,8 @@
 
 - [ ] 4.1 Test e2e (o de integración con mocks de API): dar de alta una organización → desactivarla → ya no aparece activa en la lista, y verificar que pasa en CI
 - [ ] 4.2 Test e2e: resolver una denuncia confirmándola → desaparece de la bandeja de pendientes, y verificar que pasa en CI
+
+> Los flujos 4.1 y 4.2 ya tienen pruebas de integración con MSW que pasan localmente. Quedan abiertos hasta comprobarlos en CI.
 
 ## Workflow follow-up
 

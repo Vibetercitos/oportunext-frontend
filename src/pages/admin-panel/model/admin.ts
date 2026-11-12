@@ -36,6 +36,30 @@ export interface AuditEvent {
   occurredAt: string
 }
 
+export type ReportReason = 'misleading' | 'charges_money' | 'inappropriate' | 'expired' | 'other'
+
+export interface AdminReport {
+  id: string
+  reason: ReportReason
+  comment: string | null
+  createdAt: string
+}
+
+export interface AdminReportGroup {
+  opportunityId: string
+  title: string | null
+  count: number
+  reports: AdminReport[]
+}
+
+export const REPORT_REASON_LABEL: Record<ReportReason, string> = {
+  misleading: 'Información falsa o engañosa',
+  charges_money: 'Cobro de dinero al voluntario',
+  inappropriate: 'Contenido inapropiado',
+  expired: 'Convocatoria no vigente',
+  other: 'Otro motivo',
+}
+
 export const ROLE_LABEL: Record<ListableRole, string> = {
   volunteer: 'Voluntario',
   manager: 'Gestor',

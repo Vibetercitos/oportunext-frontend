@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
+import { http, HttpResponse } from 'msw'
 import { type AdminBackend, createAdminBackend } from '@test/msw/admin-backend'
 import { worker } from '@test/msw/worker'
 import { renderRoute } from '@test/support/render-route'
 import { endSession, startSession } from '@/entities/session'
 import { configureApi } from '@/shared/api'
+import { API_URL } from '@/shared/config'
 import { AdminConvocatoriasPage } from './AdminConvocatoriasPage'
+import { AdminDenunciasPage } from './AdminDenunciasPage'
 import { AdminOrganizacionesPage } from './AdminOrganizacionesPage'
 import { AdminUsuariosPage } from './AdminUsuariosPage'
 
@@ -27,6 +30,18 @@ beforeEach(() => {
 })
 
 describe('Panel de administración: organizaciones', () => {
+  it('Alta y desactivación: la nueva organización deja de figurar activa', async () => {
+    await renderRoute(<AdminOrganizacionesPage />, { path: '/admin/organizations' })
+    await page.getByRole('button', { name: '+ Alta' }).click()
+    await page.getByLabelText('Nombre de la organización').fill('Manos Unidas')
+    await page.getByLabelText('Correo del gestor').fill('gestor@manos.org')
+    await page.getByRole('button', { name: 'Crear organización' }).click()
+    await expect.element(page.getByRole('heading', { level: 2, name: 'Manos Unidas' })).toBeVisible()
+    await page.getByRole('button', { name: 'Desactivar organización' }).click()
+    await expect.element(page.getByRole('status')).toHaveTextContent('Organización desactivada')
+    await expect.element(page.getByRole('button', { name: 'Activar organización' })).toBeVisible()
+    expect(backend.organization('Manos Unidas')?.isActive).toBe(false)
+  })
   it('Alta exitosa: crea la organización con su gestor y la selecciona', async () => {
     await renderRoute(<AdminOrganizacionesPage />, { path: '/admin/organizations' })
     await page.getByRole('button', { name: '+ Alta' }).click()
@@ -49,6 +64,29 @@ describe('Panel de administración: organizaciones', () => {
   })
 })
 
+describe('Panel de administración: denuncias', () => {
+  it('desestima una denuncia y deja la convocatoria publicada', async () => {
+    await renderRoute(<AdminDenunciasPage />, { path: '/admin/reports' })
+    await expect.element(page.getByRole('heading', { level: 2, name: 'Taller de lectura' })).toBeVisible()
+    await page.getByLabelText('Motivo de la decisión (lo verá el gestor si das de baja)').fill('No hay evidencia')
+    await page.getByRole('button', { name: 'Desestimar' }).click()
+    await expect.element(page.getByRole('status')).toHaveTextContent('Denuncia desestimada')
+    expect(backend.pendingReports()[0]?.count).toBe(1)
+    expect(backend.opportunity('opp-1')?.status).toBe('published')
+  })
+
+  it('confirma una denuncia y la retira de la bandeja', async () => {
+    await renderRoute(<AdminDenunciasPage />, { path: '/admin/reports' })
+    await expect.element(page.getByRole('heading', { level: 2, name: 'Taller de lectura' })).toBeVisible()
+    await page.getByLabelText('Motivo de la decisión (lo verá el gestor si das de baja)').fill('Cobro a voluntarios')
+    await page.getByRole('button', { name: 'Dar de baja' }).click()
+    await expect.element(page.getByRole('status')).toHaveTextContent('Convocatoria dada de baja')
+    await expect.element(page.getByText('No hay denuncias pendientes.')).toBeVisible()
+    expect(backend.pendingReports()).toEqual([])
+    expect(backend.opportunity('opp-1')?.removal).toMatchObject({ origin: 'report', reason: 'Cobro a voluntarios' })
+  })
+})
+
 describe('Panel de administración: usuarios', () => {
   it('Desactivar un usuario y ver su registro de auditoría', async () => {
     await renderRoute(<AdminUsuariosPage />, { path: '/admin/users' })
@@ -66,6 +104,40 @@ describe('Panel de administración: usuarios', () => {
 
     await expect.element(page.getByRole('heading', { level: 2, name: 'gestor@techo.org' })).toBeVisible()
     await expect.element(page.getByRole('list', { name: 'Usuarios' })).not.toHaveTextContent('ana@correo.com')
+  })
+
+  it('Pagina el registro de auditoría y conserva los eventos anteriores', async () => {
+    const events = Array.from({ length: 11 }, (_, index) => ({
+      id: `audit-${index + 1}`,
+      actorId: 'u-1',
+      actorRole: 'volunteer',
+      action: index === 10 ? 'audit.last' : `audit.event.${index + 1}`,
+      resourceType: 'cv',
+      resourceId: 'u-1',
+      outcome: 'allowed',
+      occurredAt: '2026-10-12T15:00:00.000Z',
+    }))
+    worker.use(http.get(`${API_URL}/admin/users/:id/audit`, ({ request }) => {
+      const pageNumber = Number(new URL(request.url).searchParams.get('page'))
+      return HttpResponse.json({ items: events.slice((pageNumber - 1) * 10, pageNumber * 10), total: events.length, page: pageNumber, pageSize: 10 })
+    }))
+
+    await renderRoute(<AdminUsuariosPage />, { path: '/admin/users' })
+    const audit = page.getByRole('list', { name: 'Registro de auditoría' })
+    await expect.element(audit).toHaveTextContent('audit.event.1')
+    await page.getByRole('button', { name: 'Ver más' }).click()
+    await expect.element(audit).toHaveTextContent('audit.last')
+    await expect.element(audit).toHaveTextContent('audit.event.1')
+    await expect.element(page.getByRole('button', { name: 'Ver más' })).not.toBeInTheDocument()
+  })
+
+  it('Muestra el estado vacío si el usuario no tiene eventos de auditoría', async () => {
+    worker.use(http.get(`${API_URL}/admin/users/:id/audit`, () =>
+      HttpResponse.json({ items: [], total: 0, page: 1, pageSize: 10 }),
+    ))
+
+    await renderRoute(<AdminUsuariosPage />, { path: '/admin/users' })
+    await expect.element(page.getByText('Sin eventos registrados.')).toBeVisible()
   })
 })
 

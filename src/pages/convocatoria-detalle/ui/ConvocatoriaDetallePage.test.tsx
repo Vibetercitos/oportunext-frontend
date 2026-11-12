@@ -5,6 +5,7 @@ import { createSearchBackend, fakeOpportunity, type SearchBackend, WANCHAQ } fro
 import { worker } from '@test/msw/worker'
 import { renderRoute } from '@test/support/render-route'
 import { configureApi } from '@/shared/api'
+import { endSession, startSession } from '@/entities/session'
 import { API_URL, ROUTES } from '@/shared/config'
 import { ConvocatoriaDetallePage } from './ConvocatoriaDetallePage'
 
@@ -19,6 +20,7 @@ const opportunity = fakeOpportunity({
 })
 
 beforeEach(() => {
+  endSession()
   backend = createSearchBackend([opportunity])
   worker.use(
     ...backend.handlers,
@@ -35,6 +37,34 @@ const render = (id: string, state?: unknown) =>
   })
 
 describe('Detalle de una convocatoria', () => {
+  it('permite denunciar una convocatoria y comunica que seguirá publicada', async () => {
+    startSession({ accessToken: 'access-token', refreshToken: 'refresh-token', user: { id: 'vol-1', email: 'vol@correo.com', role: 'volunteer', organization: null } })
+    let reportBody: unknown
+    worker.use(http.post(`${API_URL}/opportunities/:id/reports`, async ({ request }) => {
+      reportBody = await request.json()
+      return HttpResponse.json({ id: 'report-1', status: 'pending' }, { status: 201 })
+    }))
+    await render(opportunity.id)
+    await page.getByRole('button', { name: 'Denunciar' }).click()
+    await page.getByLabelText('Motivo').selectOptions('charges_money')
+    await page.getByRole('button', { name: 'Enviar denuncia' }).click()
+    await expect.element(page.getByRole('status')).toHaveTextContent('Denuncia enviada')
+    expect(reportBody).toMatchObject({ reason: 'charges_money' })
+  })
+
+  it('exige comentario para otro motivo y explica una denuncia repetida', async () => {
+    startSession({ accessToken: 'access-token', refreshToken: 'refresh-token', user: { id: 'vol-1', email: 'vol@correo.com', role: 'volunteer', organization: null } })
+    worker.use(http.post(`${API_URL}/opportunities/:id/reports`, () =>
+      HttpResponse.json({ statusCode: 409, code: 'REPORT_ALREADY_EXISTS', message: 'already reported' }, { status: 409 }),
+    ))
+    await render(opportunity.id)
+    await page.getByRole('button', { name: 'Denunciar' }).click()
+    await page.getByLabelText('Motivo').selectOptions('other')
+    await expect.element(page.getByRole('button', { name: 'Enviar denuncia' })).toBeDisabled()
+    await page.getByLabelText('Comentario (obligatorio)').fill('Datos de contacto falsos')
+    await page.getByRole('button', { name: 'Enviar denuncia' }).click()
+    await expect.element(page.getByRole('alert')).toHaveTextContent('Ya denunciaste esta convocatoria')
+  })
   it('Ver el detalle: datos, organización, ubicación y distancia desde el perfil', async () => {
     backend.state.profilePoint = { lat: -13.516667, lng: -71.978333, place: 'Cusco, Cusco' }
     await render(opportunity.id)
