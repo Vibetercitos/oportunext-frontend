@@ -1,0 +1,3 @@
+- [x] Crear los skeletons animados y estilos de movimiento reducido.
+- [x] Integrar los estados de carga en las vistas administrativas.
+- [x] Verificar carga, error y reemplazo por datos con pruebas y compilación.

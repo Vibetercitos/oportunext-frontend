@@ -3,11 +3,12 @@ import { Link } from 'react-router'
 import { ROUTES } from '@/shared/config'
 import { type Opportunity, type OpportunityStatus, OpportunityStatusBadge } from '@/entities/convocatoria'
 import { describeError } from '@/shared/api'
-import { Alert, PageSpinner } from '@/shared/ui'
+import { Alert } from '@/shared/ui'
 import { adminApi } from '../api/admin-api'
 import { formatDate } from '../model/admin'
 import { AdminPagination } from './AdminPagination'
 import { AdminShell } from './AdminShell'
+import { AdminTableSkeleton } from './AdminSkeleton'
 
 const PAGE_SIZE = 20
 const TODAY = new Date()
@@ -153,7 +154,7 @@ export function AdminConvocatoriasPage() {
     {bulkOpen && <form onSubmit={(event) => { event.preventDefault(); void removeSelected() }} className="flex flex-wrap items-end gap-3 border-b border-line bg-surface px-7 py-4"><label className="grid min-w-64 flex-1 gap-1 text-sm font-semibold">Motivo de la baja (lo verá el gestor)<textarea value={bulkReason} onChange={(event) => setBulkReason(event.target.value)} required maxLength={500} rows={2} className="focus-ring rounded-lg border border-line p-2 font-normal" /></label><button type="submit" disabled={bulkSaving || !bulkReason.trim()} className="focus-ring rounded-lg bg-danger px-4 py-2 font-semibold text-white disabled:opacity-50">{bulkSaving ? 'Procesando…' : 'Confirmar bajas'}</button><button type="button" onClick={() => setBulkOpen(false)} className="focus-ring rounded-lg border border-line px-4 py-2">Cancelar</button></form>}
     {error && <div className="p-5"><Alert tone="error">{error}</Alert></div>}
     {notice && <div className="p-5"><Alert tone="success">{notice}</Alert></div>}
-    {!result && !error && <div className="p-8"><PageSpinner label="Cargando convocatorias…" /></div>}
+    {!result && !error && <AdminTableSkeleton />}
     {result && <div className="overflow-x-auto bg-surface"><table className="w-full min-w-[900px] border-collapse text-left text-sm">
       <thead className="border-b border-line text-xs font-bold text-faint"><tr><th className="w-14 px-7 py-3"><input type="checkbox" aria-label="Seleccionar página" checked={allVisibleSelected} onChange={(event) => setSelectedIds(event.target.checked ? visible.map((item) => item.id) : [])} className="size-[18px] accent-brand" /></th><th className="w-[29%] py-3">Convocatoria ↕</th><th className="w-[19%] px-3 py-3">Organización</th><th className="w-[16%] px-3 py-3">Estado</th><th className="w-[14%] px-3 py-3">Denuncias</th><th className="w-[11%] px-3 py-3">Cierra</th><th className="px-3 py-3"><span className="sr-only">Acciones</span></th></tr></thead>
       <tbody>{visible.length === 0 && <tr><td colSpan={7} className="px-7 py-12 text-center text-muted">No hay convocatorias para esta vista.</td></tr>}{visible.map((item) => <tr key={item.id} className={`border-b border-line hover:bg-paper/60 ${reports[item.id] ? 'bg-[#fcf9f4]' : ''} ${item.status === 'removed' ? 'opacity-65' : ''}`}>

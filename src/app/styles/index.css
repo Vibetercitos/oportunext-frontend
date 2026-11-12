@@ -81,6 +81,22 @@
 }
 
 @layer utilities {
+  .admin-skeleton {
+    background-color: #e9e9e6;
+    background-image: linear-gradient(100deg, #e9e9e6 30%, #f8f8f6 50%, #e9e9e6 70%);
+    background-size: 200% 100%;
+    animation: admin-skeleton-shimmer 1.5s ease-in-out infinite;
+  }
+
+  @keyframes admin-skeleton-shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .admin-skeleton { animation: none; }
+  }
+
   .admin-shell {
     display: grid;
     min-height: 100dvh;

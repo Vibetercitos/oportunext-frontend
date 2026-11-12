@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { describeError } from '@/shared/api'
-import { Alert, PageSpinner } from '@/shared/ui'
+import { Alert } from '@/shared/ui'
 import { adminApi } from '../api/admin-api'
 import { type AdminReportGroup, formatDate, REPORT_REASON_LABEL } from '../model/admin'
 import { AdminPagination } from './AdminPagination'
 import { AdminShell } from './AdminShell'
+import { AdminReportsSkeleton } from './AdminSkeleton'
 
 const PAGE_SIZE = 8
 
@@ -76,7 +77,7 @@ export function AdminDenunciasPage() {
       <p className="mt-1 text-muted">No ves quién denunció. Resuelve desestimando o dando de baja.</p>
       {error && <Alert tone="error">{error}</Alert>}
       {notice && <p role="status" className="mt-4 rounded-md bg-surface p-3 text-ink">{notice}</p>}
-      {!groups && !error && <PageSpinner label="Cargando denuncias…" />}
+      {!groups && !error && <AdminReportsSkeleton />}
       {groups?.length === 0 && <p className="mt-6 rounded-xl border border-line bg-surface p-6 text-muted">No hay denuncias pendientes.</p>}
 
       {!!groups?.length && (

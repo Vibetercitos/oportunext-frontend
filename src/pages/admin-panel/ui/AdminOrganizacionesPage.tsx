@@ -1,10 +1,11 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react'
 import { describeError } from '@/shared/api'
-import { Alert, Badge, PageSpinner } from '@/shared/ui'
+import { Alert, Badge } from '@/shared/ui'
 import { adminApi } from '../api/admin-api'
 import { type AdminOrganization, type AdminOrganizationOverview, formatDate, initials } from '../model/admin'
 import { AdminPagination } from './AdminPagination'
 import { AdminShell } from './AdminShell'
+import { AdminListSkeleton, AdminOverviewSkeleton, AdminSplitDetailSkeleton } from './AdminSkeleton'
 
 const PAGE_SIZE = 10
 
@@ -61,6 +62,7 @@ export function AdminOrganizacionesPage() {
   const [total, setTotal] = useState(0)
   const [activeId, setActiveId] = useState<string | null>(null)
   const [overview, setOverview] = useState<AdminOrganizationOverview | null>(null)
+  const [overviewFinishedId, setOverviewFinishedId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const [search, setSearch] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -99,7 +101,7 @@ export function AdminOrganizacionesPage() {
   useEffect(() => {
     if (!activeId) return
     let cancelled = false
-    adminApi.getOrganizationOverview(activeId).then((value) => { if (!cancelled) setOverview(value) }).catch(() => { if (!cancelled) setOverview(null) })
+    adminApi.getOrganizationOverview(activeId).then((value) => { if (!cancelled) setOverview(value) }).catch(() => { if (!cancelled) setOverview(null) }).finally(() => { if (!cancelled) setOverviewFinishedId(activeId) })
     return () => { cancelled = true }
   }, [activeId])
 
@@ -120,6 +122,7 @@ export function AdminOrganizacionesPage() {
 
   const visible = (organizations ?? []).filter((o) => o.name.toLowerCase().includes(search.trim().toLowerCase()))
   const active = organizations?.find((o) => o.id === activeId) ?? null
+  const overviewLoading = Boolean(activeId && overviewFinishedId !== activeId)
 
   return (
     <AdminShell wide>
@@ -153,7 +156,7 @@ export function AdminOrganizacionesPage() {
             className="focus-ring mt-4 min-h-11 w-full rounded-md border border-line bg-surface px-3 text-sm"
             placeholder="Buscar en esta página…"
           />
-          {!organizations && !error && <PageSpinner label="Cargando organizaciones…" />}
+          {!organizations && !error && <AdminListSkeleton label="Cargando organizaciones…" />}
           <ul className="mt-3 flex min-w-0 flex-col gap-2" aria-label="Organizaciones">
             {organizations && visible.length === 0 && <li className="text-sm text-muted">No hay organizaciones.</li>}
             {visible.map((org, index) => (
@@ -183,6 +186,7 @@ export function AdminOrganizacionesPage() {
         <div data-testid="admin-organizations-detail" className="grid min-w-0 content-start gap-5 p-5 lg:p-8">
           {error && <Alert tone="error">{error}</Alert>}
           {notice && <Alert tone="success">{notice}</Alert>}
+          {!organizations && !error && <AdminSplitDetailSkeleton label="Cargando detalle de organización…" organization />}
           {active && (
             <>
               <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">
@@ -216,13 +220,14 @@ export function AdminOrganizacionesPage() {
                 </p>
               )}
 
-              {overview?.id === active.id && <div className="grid gap-3 sm:grid-cols-3">
+              {overviewLoading && overview?.id !== active.id && <AdminOverviewSkeleton label="Cargando datos de organización…" organization />}
+              {!overviewLoading && overview?.id === active.id && <div className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded-2xl border border-line bg-surface p-6"><p className="font-display text-3xl font-extrabold">{overview.opportunityCount}</p><p className="text-sm text-muted">convocatorias</p></div>
                 <div className="rounded-2xl border border-line bg-surface p-6"><p className="font-display text-3xl font-extrabold">{overview.applicationCount}</p><p className="text-sm text-muted">postulaciones recibidas</p></div>
                 <div className="rounded-2xl border border-line bg-surface p-6"><p className="font-display text-3xl font-extrabold text-danger-text">{overview.removedCount}</p><p className="text-sm text-muted">dadas de baja</p></div>
               </div>}
 
-              <div className="admin-detail-pair">
+              {!overviewLoading && <div className="admin-detail-pair">
               <div className="min-w-0 rounded-2xl border border-line bg-surface p-6">
                 <p className="font-display text-lg font-bold">Gestores</p>
                 <p className="mt-1 text-sm text-muted">{active.managers.length} gestor{active.managers.length === 1 ? '' : 'es'} vinculado{active.managers.length === 1 ? '' : 's'}</p>
@@ -238,7 +243,7 @@ export function AdminOrganizacionesPage() {
                 </ul>
               </div>
               {overview?.id === active.id && <div className="min-w-0 rounded-2xl border border-line bg-surface p-6"><p className="font-display text-lg font-bold">Convocatorias</p><ul className="mt-3 divide-y divide-line">{overview.opportunities.length === 0 && <li className="py-3 text-sm text-muted">No hay convocatorias.</li>}{overview.opportunities.map((item) => <li key={item.id} className="flex min-w-0 items-center justify-between gap-3 py-3 text-sm"><div className="flex min-w-0 items-center gap-3"><span className={`h-8 w-1.5 shrink-0 rounded-full ${item.status === 'published' ? 'bg-cat-educacion' : item.status === 'removed' ? 'bg-neutral' : 'bg-cat-ambiente'}`} /><div className="min-w-0"><p className="truncate font-semibold">{item.title}</p><p className="font-mono text-xs text-faint">{item.id.slice(0, 8)}</p></div></div><Badge tone={item.status === 'published' ? 'success' : item.status === 'removed' ? 'danger' : 'neutral'} dot={false} className="shrink-0 rounded-md">{item.status === 'published' ? 'Publicada' : item.status === 'removed' ? 'Baja' : item.status === 'draft' ? 'Borrador' : 'Cerrada'}</Badge></li>)}</ul></div>}
-              </div>
+              </div>}
             </>
           )}
         </div>

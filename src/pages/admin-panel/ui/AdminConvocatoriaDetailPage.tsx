@@ -3,10 +3,11 @@ import { Link, useParams } from 'react-router'
 import { type Opportunity, OpportunityStatusBadge } from '@/entities/convocatoria'
 import { describeError } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
-import { Alert, PageSpinner } from '@/shared/ui'
+import { Alert } from '@/shared/ui'
 import { adminApi } from '../api/admin-api'
 import { formatDate } from '../model/admin'
 import { AdminShell } from './AdminShell'
+import { AdminOpportunityDetailSkeleton } from './AdminSkeleton'
 
 export function AdminConvocatoriaDetailPage() {
   const { id } = useParams()
@@ -40,7 +41,7 @@ export function AdminConvocatoriaDetailPage() {
     <div className="mx-auto max-w-6xl">
       <Link to={ROUTES.adminOpportunities} className="focus-ring mb-6 inline-flex text-sm font-semibold text-brand-deep">← Volver a convocatorias</Link>
       {error && <Alert tone="error">{error}</Alert>}
-      {!opportunity && !error && <PageSpinner label="Cargando convocatoria…" />}
+      {!opportunity && !error && <AdminOpportunityDetailSkeleton />}
       {opportunity && <>
         <header className="mb-7 flex flex-wrap items-start justify-between gap-5">
           <div className="min-w-0">

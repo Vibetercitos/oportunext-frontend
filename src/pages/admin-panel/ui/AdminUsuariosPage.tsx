@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { describeError } from '@/shared/api'
-import { Alert, Badge, PageSpinner } from '@/shared/ui'
+import { Alert, Badge } from '@/shared/ui'
 import { adminApi } from '../api/admin-api'
 import { type AdminUser, type AdminUserOverview, type AuditEvent, auditActionLabel, formatDate, formatDateTime, initials, type ListableRole, ROLE_LABEL } from '../model/admin'
 import { AdminPagination } from './AdminPagination'
 import { AdminShell } from './AdminShell'
+import { AdminAuditSkeleton, AdminListSkeleton, AdminOverviewSkeleton, AdminSplitDetailSkeleton } from './AdminSkeleton'
 
 type Filter = 'all' | ListableRole
 
@@ -53,6 +54,7 @@ function AuditLog({ userId }: { userId: string }) {
           </li>
         ))}
       </ul>
+      {loading && <AdminAuditSkeleton />}
       {events.length < total && (
         <button
           type="button"
@@ -74,6 +76,7 @@ export function AdminUsuariosPage() {
   const [total, setTotal] = useState(0)
   const [activeId, setActiveId] = useState<string | null>(null)
   const [overview, setOverview] = useState<AdminUserOverview | null>(null)
+  const [overviewFinishedId, setOverviewFinishedId] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -100,7 +103,7 @@ export function AdminUsuariosPage() {
   useEffect(() => {
     if (!activeId) return
     let cancelled = false
-    adminApi.getUserOverview(activeId).then((value) => { if (!cancelled) setOverview(value) }).catch(() => { if (!cancelled) setOverview(null) })
+    adminApi.getUserOverview(activeId).then((value) => { if (!cancelled) setOverview(value) }).catch(() => { if (!cancelled) setOverview(null) }).finally(() => { if (!cancelled) setOverviewFinishedId(activeId) })
     return () => { cancelled = true }
   }, [activeId])
 
@@ -121,6 +124,7 @@ export function AdminUsuariosPage() {
 
   const visible = (users ?? []).filter((u) => `${u.displayName ?? ''} ${u.email}`.toLowerCase().includes(search.trim().toLowerCase()))
   const active = users?.find((u) => u.id === activeId) ?? null
+  const overviewLoading = Boolean(activeId && overviewFinishedId !== activeId)
   const selectedOverview = overview?.id === activeId ? overview : null
 
   return (
@@ -152,7 +156,7 @@ export function AdminUsuariosPage() {
             className="focus-ring mt-3 min-h-11 w-full rounded-md border border-line bg-surface px-3 text-sm"
             placeholder="Buscar nombre o correo en esta página…"
           />
-          {!users && !error && <PageSpinner label="Cargando usuarios…" />}
+          {!users && !error && <AdminListSkeleton label="Cargando usuarios…" roundAvatar />}
           <ul className="mt-3 flex min-w-0 flex-col gap-2" aria-label="Usuarios">
             {users && visible.length === 0 && <li className="text-sm text-muted">No hay usuarios.</li>}
             {visible.map((u) => (
@@ -185,6 +189,7 @@ export function AdminUsuariosPage() {
         <div data-testid="admin-users-detail" className="grid min-w-0 content-start gap-5 p-5 lg:p-8">
           {error && <Alert tone="error">{error}</Alert>}
           {notice && <Alert tone="success">{notice}</Alert>}
+          {!users && !error && <AdminSplitDetailSkeleton label="Cargando detalle de usuario…" />}
           {active && (
             <>
               <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">
@@ -213,7 +218,8 @@ export function AdminUsuariosPage() {
                 </button>
               </div>
 
-              <div className="admin-detail-pair">
+              {overviewLoading && overview?.id !== active.id && <AdminOverviewSkeleton label="Cargando datos de usuario…" />}
+              {!overviewLoading && <div className="admin-detail-pair">
               <div data-testid="admin-account-card" className="min-w-0 rounded-2xl border border-line bg-surface p-6">
                 <p className="font-display text-lg font-bold">Cuenta</p>
                 <dl className="mt-5 grid text-sm">
@@ -244,9 +250,9 @@ export function AdminUsuariosPage() {
                 </div>
                 {selectedOverview.lastApplication && <p className="mt-4 text-sm text-muted">Última actividad: postuló a «{selectedOverview.lastApplication.title}» el {formatDate(selectedOverview.lastApplication.createdAt)}.</p>}
               </div>}
-              </div>
+              </div>}
 
-              <AuditLog key={active.id} userId={active.id} />
+              {!overviewLoading && <AuditLog key={active.id} userId={active.id} />}
             </>
           )}
         </div>

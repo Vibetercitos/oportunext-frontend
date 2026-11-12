@@ -249,6 +249,81 @@ describe('Panel de administración: convocatorias', () => {
   })
 })
 
+describe('Skeletons del panel de administración', () => {
+  it('muestra la estructura de la tabla mientras carga y la reemplaza con datos', async () => {
+    let release!: () => void
+    const pending = new Promise<void>((resolve) => { release = resolve })
+    worker.use(http.get(`${API_URL}/admin/opportunities`, async () => {
+      await pending
+      return HttpResponse.json({ items: [backend.opportunity('opp-1')], total: 1, page: 1, pageSize: 20 })
+    }))
+    await renderRoute(<AdminConvocatoriasPage />, { path: '/admin/opportunities' })
+    await expect.element(page.getByRole('status', { name: 'Cargando convocatorias…' })).toBeVisible()
+    expect(document.querySelectorAll('.admin-skeleton').length).toBeGreaterThan(10)
+    release()
+    await expect.element(page.getByRole('link', { name: 'Taller de lectura', exact: true })).toBeVisible()
+    await expect.element(page.getByRole('status', { name: 'Cargando convocatorias…' })).not.toBeInTheDocument()
+  })
+
+  it('muestra lista y detalle de usuarios mientras llegan los datos', async () => {
+    let release!: () => void
+    const pending = new Promise<void>((resolve) => { release = resolve })
+    worker.use(http.get(`${API_URL}/admin/users`, async () => {
+      await pending
+      return HttpResponse.json({ items: [backend.user('ana@correo.com')], total: 1, page: 1, pageSize: 10 })
+    }))
+    await renderRoute(<AdminUsuariosPage />, { path: '/admin/users' })
+    await expect.element(page.getByRole('status', { name: 'Cargando usuarios…' })).toBeVisible()
+    await expect.element(page.getByRole('status', { name: 'Cargando detalle de usuario…' })).toBeVisible()
+    release()
+    await expect.element(page.getByRole('heading', { level: 2, name: 'Ana Torres' })).toBeVisible()
+    await expect.element(page.getByRole('status', { name: 'Cargando usuarios…' })).not.toBeInTheDocument()
+  })
+
+  it('muestra lista y detalle de organizaciones durante la carga', async () => {
+    let release!: () => void
+    const pending = new Promise<void>((resolve) => { release = resolve })
+    worker.use(http.get(`${API_URL}/admin/organizations`, async () => {
+      await pending
+      return HttpResponse.json({ items: [backend.organization('Techo Perú')], total: 1, page: 1, pageSize: 10 })
+    }))
+    await renderRoute(<AdminOrganizacionesPage />, { path: '/admin/organizations' })
+    await expect.element(page.getByRole('status', { name: 'Cargando organizaciones…' })).toBeVisible()
+    await expect.element(page.getByRole('status', { name: 'Cargando detalle de organización…' })).toBeVisible()
+    release()
+    await expect.element(page.getByRole('heading', { level: 2, name: 'Techo Perú' })).toBeVisible()
+    await expect.element(page.getByRole('status', { name: 'Cargando organizaciones…' })).not.toBeInTheDocument()
+  })
+
+  it('reemplaza el skeleton de denuncias por la bandeja', async () => {
+    let release!: () => void
+    const pending = new Promise<void>((resolve) => { release = resolve })
+    worker.use(http.get(`${API_URL}/admin/reports`, async () => {
+      await pending
+      return HttpResponse.json(backend.pendingReports())
+    }))
+    await renderRoute(<AdminDenunciasPage />, { path: '/admin/reports' })
+    await expect.element(page.getByRole('status', { name: 'Cargando denuncias…' })).toBeVisible()
+    release()
+    await expect.element(page.getByRole('heading', { level: 2, name: 'Taller de lectura' })).toBeVisible()
+    await expect.element(page.getByRole('status', { name: 'Cargando denuncias…' })).not.toBeInTheDocument()
+  })
+
+  it('muestra el skeleton del detalle y lo retira al fallar la petición', async () => {
+    let release!: () => void
+    const pending = new Promise<void>((resolve) => { release = resolve })
+    worker.use(http.get(`${API_URL}/admin/opportunities/:id`, async () => {
+      await pending
+      return HttpResponse.json({ code: 'NOT_FOUND', message: 'No encontrada' }, { status: 404 })
+    }))
+    await renderRoute(<AdminConvocatoriaDetailPage />, { path: '/admin/opportunities/:id', initialEntry: '/admin/opportunities/opp-1' })
+    await expect.element(page.getByRole('status', { name: 'Cargando convocatoria…' })).toBeVisible()
+    release()
+    await expect.element(page.getByRole('alert')).toBeVisible()
+    await expect.element(page.getByRole('status', { name: 'Cargando convocatoria…' })).not.toBeInTheDocument()
+  })
+})
+
 describe('Distribución del panel de administración', () => {
   it('mantiene la tabla de convocatorias alineada a la barra lateral en escritorio', async () => {
     await page.viewport(1440, 900)
