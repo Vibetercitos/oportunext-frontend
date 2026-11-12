@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router'
 import { Navigate } from 'react-router'
 import {
   AdminConvocatoriasPage,
+  AdminConvocatoriaDetailPage,
   AdminDenunciasPage,
   AdminOrganizacionesPage,
   AdminUsuariosPage,
@@ -144,6 +145,14 @@ export const routes: RouteObject[] = [
         element: (
           <RequireSession roles={['admin']}>
             <AdminConvocatoriasPage />
+          </RequireSession>
+        ),
+      },
+      {
+        path: ROUTES.adminOpportunityDetail,
+        element: (
+          <RequireSession roles={['admin']}>
+            <AdminConvocatoriaDetailPage />
           </RequireSession>
         ),
       },

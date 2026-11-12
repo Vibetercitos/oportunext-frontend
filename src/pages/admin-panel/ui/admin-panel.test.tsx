@@ -8,6 +8,7 @@ import { endSession, startSession } from '@/entities/session'
 import { configureApi } from '@/shared/api'
 import { API_URL } from '@/shared/config'
 import { AdminConvocatoriasPage } from './AdminConvocatoriasPage'
+import { AdminConvocatoriaDetailPage } from './AdminConvocatoriaDetailPage'
 import { AdminDenunciasPage } from './AdminDenunciasPage'
 import { AdminOrganizacionesPage } from './AdminOrganizacionesPage'
 import { AdminUsuariosPage } from './AdminUsuariosPage'
@@ -186,6 +187,8 @@ describe('Panel de administración: convocatorias', () => {
   it('da de baja una convocatoria seleccionada desde la barra de acciones', async () => {
     await renderRoute(<AdminConvocatoriasPage />, { path: '/admin/opportunities' })
     await page.getByRole('checkbox', { name: 'Seleccionar Taller de lectura' }).click()
+    await page.getByRole('button', { name: 'Cambiar estado' }).click()
+    await expect.element(page.getByRole('button', { name: 'Dar de baja…' })).toBeVisible()
     await page.getByRole('button', { name: 'Dar de baja', exact: true }).click()
     await page.getByLabelText('Motivo de la baja (lo verá el gestor)').fill('Cobro indebido')
     await page.getByRole('button', { name: 'Confirmar bajas' }).click()
@@ -202,7 +205,8 @@ describe('Panel de administración: convocatorias', () => {
       return HttpResponse.json({ items: url.searchParams.get('status') === 'removed' ? [] : items.slice((current - 1) * size, current * size), total: url.searchParams.get('status') === 'removed' ? 0 : items.length, page: current, pageSize: size })
     }))
     await renderRoute(<AdminConvocatoriasPage />, { path: '/admin/opportunities' })
-    await page.getByRole('combobox', { name: 'Estado' }).selectOptions('published')
+    await page.getByRole('button', { name: 'Filtros' }).click()
+    await page.getByRole('menuitemradio', { name: 'Publicada' }).click()
     await page.getByRole('button', { name: 'Página siguiente' }).click()
     await expect.element(page.getByText('Taller 21')).toBeVisible()
     await expect.element(page.getByRole('navigation', { name: 'Paginación' })).toHaveTextContent('21–21 de 21')
@@ -218,9 +222,28 @@ describe('Panel de administración: convocatorias', () => {
     await expect.element(page.getByText('Baja directa: Pide dinero a los voluntarios')).toBeVisible()
     expect(backend.opportunity('opp-1')).toMatchObject({ status: 'removed', removal: { origin: 'admin' } })
   })
+
+  it('ofrece la navegación al detalle desde el título y la acción de vista', async () => {
+    await renderRoute(<AdminConvocatoriasPage />, { path: '/admin/opportunities', routes: [{ path: '/admin/opportunities/:id', element: <AdminConvocatoriaDetailPage /> }] })
+    await page.getByRole('link', { name: 'Taller de lectura', exact: true }).click()
+    await expect.element(page.getByRole('heading', { level: 1, name: 'Taller de lectura' })).toBeVisible()
+    await expect.element(page.getByRole('heading', { name: 'Datos de la convocatoria' })).toBeVisible()
+    await page.getByRole('link', { name: 'Volver a convocatorias' }).click()
+    await expect.element(page.getByRole('link', { name: 'Ver detalle de Taller de lectura' })).toHaveAttribute('href', '/admin/opportunities/opp-1')
+  })
 })
 
 describe('Distribución del panel de administración', () => {
+  it('mantiene la tabla de convocatorias alineada a la barra lateral en escritorio', async () => {
+    await page.viewport(1440, 900)
+    await renderRoute(<AdminConvocatoriasPage />, { path: '/admin/opportunities' })
+    await expect.element(page.getByRole('link', { name: 'Taller de lectura', exact: true })).toBeVisible()
+    const sidebar = document.querySelector('[data-testid="admin-sidebar"]')!.getBoundingClientRect()
+    const table = document.querySelector('table')!.getBoundingClientRect()
+    const header = document.querySelector('main header')!.getBoundingClientRect()
+    expect(sidebar.right).toBeLessThanOrEqual(table.left + 1)
+    expect(table.left).toBeGreaterThanOrEqual(header.left)
+  })
   it('mantiene barra lateral, lista y detalle de usuario sin superposición', async () => {
     await page.viewport(1147, 900)
     worker.use(http.get(`${API_URL}/admin/users`, () => HttpResponse.json({

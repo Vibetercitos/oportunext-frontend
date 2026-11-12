@@ -33,6 +33,7 @@ export const adminApi = {
 
   listOpportunities: (status?: OpportunityStatus, page = 1, pageSize = 20) =>
     apiRequest<Page<Opportunity>>(`/admin/opportunities?${query({ status, page, pageSize })}`),
+  getOpportunity: (id: string) => apiRequest<Opportunity>(`/admin/opportunities/${id}`),
   removeOpportunity: (id: string, reason: string) =>
     apiRequest<void>(`/admin/opportunities/${id}/removal`, { method: 'PATCH', body: { reason } }),
 

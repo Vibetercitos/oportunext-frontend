@@ -1,4 +1,6 @@
 import { type FormEvent, useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router'
+import { ROUTES } from '@/shared/config'
 import { type Opportunity, type OpportunityStatus, OpportunityStatusBadge } from '@/entities/convocatoria'
 import { describeError } from '@/shared/api'
 import { Alert, PageSpinner } from '@/shared/ui'
@@ -10,6 +12,7 @@ import { AdminShell } from './AdminShell'
 const PAGE_SIZE = 20
 const TODAY = new Date()
 type View = 'all' | 'reported' | 'closing'
+const shortDate = (value: string) => new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short' }).format(new Date(`${value}T12:00:00`))
 
 function RemovalForm({ opportunity, onDone, onCancel }: { opportunity: Opportunity; onDone: () => void; onCancel: () => void }) {
   const [reason, setReason] = useState('')
@@ -40,6 +43,7 @@ export function AdminConvocatoriasPage() {
   const [reports, setReports] = useState<Record<string, number>>({})
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState<'title' | 'endDate'>('title')
+  const [department, setDepartment] = useState('all')
   const [removingId, setRemovingId] = useState<string | null>(null)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [bulkReason, setBulkReason] = useState('')
@@ -48,6 +52,18 @@ export function AdminConvocatoriasPage() {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const [openMenu, setOpenMenu] = useState<'filters' | 'sort' | string | null>(null)
+  const [savedView, setSavedView] = useState<{ status: OpportunityStatus | 'all'; view: View; sort: 'title' | 'endDate' } | null>(() => { try { return JSON.parse(localStorage.getItem('admin-opportunity-view') || 'null') } catch { return null } })
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return
+      if (event.key === '/') { event.preventDefault(); document.getElementById('opportunity-search')?.focus() }
+      if (event.key.toLowerCase() === 'f') { event.preventDefault(); setOpenMenu('filters') }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -69,11 +85,12 @@ export function AdminConvocatoriasPage() {
     const week = new Date(TODAY.getTime() + 7 * 24 * 60 * 60 * 1000)
     return (result?.items ?? []).filter((item) => {
       if (search && !`${item.title} ${item.organization.name}`.toLowerCase().includes(search.toLowerCase())) return false
+      if (department !== 'all' && item.location?.department !== department) return false
       if (view === 'reported' && !reports[item.id]) return false
       if (view === 'closing' && (!item.endDate || new Date(`${item.endDate}T23:59:59`) < TODAY || new Date(`${item.endDate}T23:59:59`) > week)) return false
       return true
     }).sort((a, b) => sort === 'title' ? a.title.localeCompare(b.title) : (a.endDate ?? '9999').localeCompare(b.endDate ?? '9999'))
-  }, [result, reports, search, sort, view])
+  }, [result, reports, search, sort, view, department])
 
   const selected = (result?.items ?? []).filter((item) => selectedIds.includes(item.id))
   const allVisibleSelected = visible.length > 0 && visible.every((item) => selectedIds.includes(item.id))
@@ -105,44 +122,46 @@ export function AdminConvocatoriasPage() {
     setNotice(`${succeeded} convocatoria${succeeded === 1 ? '' : 's'} dada${succeeded === 1 ? '' : 's'} de baja${failed ? `; ${failed} no se pudieron actualizar` : ''}`)
   }
 
+  const detailPath = (id: string) => ROUTES.adminOpportunityDetail.replace(':id', id)
+  const changeStatus = (next: OpportunityStatus | 'all') => { setStatus(next); setPage(1); setResult(null); setSelectedIds([]); setError(null); setOpenMenu(null) }
+  const statusLabel = status === 'published' ? 'Publicada' : status === 'draft' ? 'Borrador' : status === 'closed' ? 'Cerrada' : 'Dada de baja'
+  const statusOptions: { value: OpportunityStatus | 'all'; label: string }[] = [{ value: 'all', label: 'Todos los estados' }, { value: 'published', label: 'Publicada' }, { value: 'draft', label: 'Borrador' }, { value: 'closed', label: 'Cerrada' }, { value: 'removed', label: 'Dada de baja' }]
+  const departments = [...new Set((result?.items ?? []).map((item) => item.location?.department).filter((value): value is string => Boolean(value)))].sort()
+
   return <AdminShell wide>
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-surface px-5 py-5 lg:px-8">
-      <h1 className="flex items-center gap-3 font-display text-3xl font-extrabold">Convocatorias {result && <span className="rounded-lg bg-neutral-soft px-2 py-1 font-mono text-sm font-semibold text-faint">{result.total} total</span>}</h1>
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="sr-only" htmlFor="opportunity-search">Buscar en esta página</label>
-        <input id="opportunity-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="⌕  Buscar en esta página…" className="focus-ring min-h-11 w-64 rounded-xl border border-line bg-paper px-4 text-sm" />
-        <label className="sr-only" htmlFor="opportunity-status">Estado</label>
-        <select id="opportunity-status" value={status} onChange={(event) => { setStatus(event.target.value as OpportunityStatus | 'all'); setPage(1); setResult(null); setSelectedIds([]); setError(null) }} className="focus-ring min-h-11 rounded-xl border border-line bg-surface px-3 text-sm font-semibold">
-          <option value="all">⚲  Filtros</option><option value="published">Estado: Publicada</option><option value="draft">Estado: Borrador</option><option value="closed">Estado: Cerrada</option><option value="removed">Estado: Dada de baja</option>
-        </select>
-        <label className="sr-only" htmlFor="opportunity-sort">Ordenar</label>
-        <select id="opportunity-sort" value={sort} onChange={(event) => setSort(event.target.value as 'title' | 'endDate')} className="focus-ring min-h-11 rounded-xl border border-line bg-surface px-3 text-sm font-semibold"><option value="title">≡  Ordenar</option><option value="endDate">Cierre primero</option></select>
-        <button type="button" onClick={exportCsv} className="focus-ring min-h-11 rounded-xl border border-line bg-surface px-3 text-sm font-semibold text-brand-deep">Exportar CSV</button>
+    <header className="flex min-h-[68px] flex-wrap items-center justify-between gap-4 border-b border-line bg-surface px-7 py-4">
+      <h1 className="flex items-center gap-3 font-display text-[25px] font-extrabold tracking-tight text-ink">Convocatorias {result && <span className="rounded-md bg-paper px-2 py-1 font-mono text-sm font-medium tracking-normal text-faint">{result.total} total</span>}</h1>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <label className="relative block"><span className="sr-only">Buscar en esta página</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-faint"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><input id="opportunity-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar…" className="focus-ring h-10 w-64 rounded-xl border border-line bg-paper pl-10 pr-9 text-sm placeholder:text-faint" /><span aria-hidden="true" className="absolute right-3 top-2 font-mono text-faint">/</span></label>
+        <div className="relative">
+          <button type="button" aria-expanded={openMenu === 'filters'} onClick={() => setOpenMenu(openMenu === 'filters' ? null : 'filters')} className="focus-ring flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm font-semibold text-ink"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-4"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Filtros <span className="rounded border border-line bg-paper px-1 font-mono text-[10px] text-faint">F</span></button>
+          {openMenu === 'filters' && <div className="absolute right-0 top-12 z-20 w-56 rounded-xl border border-line bg-surface p-2 shadow-xl"><p className="px-2 py-1 text-xs font-bold uppercase text-faint">Estado</p>{statusOptions.map((option) => <button key={option.value} type="button" role="menuitemradio" aria-checked={status === option.value} onClick={() => changeStatus(option.value)} className={`block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-paper ${status === option.value ? 'font-bold text-brand-deep' : ''}`}>{option.label}</button>)}{departments.length > 0 && <><p className="mt-2 border-t border-line px-2 py-2 text-xs font-bold uppercase text-faint">Departamento · página actual</p><button type="button" onClick={() => { setDepartment('all'); setOpenMenu(null) }} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-paper">Todos</button>{departments.map((name) => <button key={name} type="button" onClick={() => { setDepartment(name); setOpenMenu(null) }} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-paper">{name}</button>)}</>}</div>}
+        </div>
+        <div className="relative"><button type="button" aria-expanded={openMenu === 'sort'} onClick={() => setOpenMenu(openMenu === 'sort' ? null : 'sort')} className="focus-ring flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm font-semibold text-ink"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-4"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Ordenar</button>{openMenu === 'sort' && <div className="absolute right-0 top-12 z-20 w-48 rounded-xl border border-line bg-surface p-2 shadow-xl"><button type="button" onClick={() => { setSort('title'); setOpenMenu(null) }} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-paper">Nombre</button><button type="button" onClick={() => { setSort('endDate'); setOpenMenu(null) }} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-paper">Fecha de cierre</button></div>}</div>
       </div>
     </header>
-    <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface px-5 py-3 lg:px-8" role="group" aria-label="Vista de convocatorias">
-      {([['all', 'Todas'], ['reported', 'Con denuncias'], ['closing', 'Vencen esta semana']] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)} className={`rounded-lg px-4 py-2 text-sm font-semibold ${view === value ? 'bg-ink text-white' : 'text-faint hover:bg-paper'}`}>{label}</button>)}
-      {(view !== 'all' || search) && <span className="ml-auto text-xs text-faint">Filtro aplicado a la página actual</span>}
-      {status !== 'all' && <button type="button" onClick={() => { setStatus('all'); setPage(1); setResult(null) }} className="ml-auto rounded-full bg-brand-soft px-3 py-1.5 text-xs font-semibold text-brand-deep">Estado: {status === 'published' ? 'Publicada' : status === 'draft' ? 'Borrador' : status === 'closed' ? 'Cerrada' : 'Dada de baja'} ×</button>}
+    <div className="flex min-h-[52px] flex-wrap items-center gap-1 border-b border-line bg-surface px-7 py-2" role="group" aria-label="Vista de convocatorias">
+      {([['all', 'Todas'], ['reported', 'Con denuncias'], ['closing', 'Vencen esta semana']] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={view === value} onClick={() => { setView(value); setSelectedIds([]) }} className={`rounded-lg px-3 py-2 text-sm font-semibold ${view === value ? 'bg-ink text-white' : 'text-faint hover:bg-paper'}`}>{label}</button>)}
+      <button type="button" onClick={() => { const saved = { status, view, sort }; localStorage.setItem('admin-opportunity-view', JSON.stringify(saved)); setSavedView(saved); setNotice('Vista guardada en este navegador') }} className="rounded-lg px-3 py-2 text-sm font-semibold text-faint hover:bg-paper">+ Vista guardada</button>
+      {savedView && <button type="button" onClick={() => { changeStatus(savedView.status); setView(savedView.view); setSort(savedView.sort) }} className="rounded-lg px-3 py-2 text-sm font-semibold text-brand-deep hover:bg-brand-soft">Mi vista</button>}
+      <div className="ml-auto flex flex-wrap gap-2">{status !== 'all' && <button type="button" onClick={() => changeStatus('all')} className="rounded-full bg-brand-soft px-3 py-1.5 text-xs font-semibold text-brand-deep">Estado: {statusLabel} ×</button>}{department !== 'all' && <button type="button" onClick={() => setDepartment('all')} className="rounded-full bg-brand-soft px-3 py-1.5 text-xs font-semibold text-brand-deep">Depto: {department} ×</button>}{(view !== 'all' || search || department !== 'all') && <span className="self-center text-xs text-faint">Vista de esta página</span>}</div>
     </div>
-    {selected.length > 0 && <div className="flex flex-wrap items-center gap-3 border-b border-brand/20 bg-brand-soft px-5 py-3 text-sm lg:px-8"><span className="font-bold text-brand-deep">{selected.length} seleccionada{selected.length === 1 ? '' : 's'}</span><div className="ml-auto flex gap-2"><button type="button" disabled={selected.some((item) => item.status !== 'published')} onClick={() => setBulkOpen(true)} className="focus-ring rounded-lg border border-danger/30 bg-surface px-3 py-2 font-semibold text-danger-text disabled:opacity-40">Dar de baja</button><button type="button" onClick={exportCsv} className="focus-ring rounded-lg border border-brand/30 bg-surface px-3 py-2 font-semibold text-brand-deep">Exportar CSV</button></div></div>}
-    {bulkOpen && <form onSubmit={(event) => { event.preventDefault(); void removeSelected() }} className="flex flex-wrap items-end gap-3 border-b border-line bg-surface px-5 py-4 lg:px-8"><label className="grid min-w-64 flex-1 gap-1 text-sm font-semibold">Motivo de la baja (lo verá el gestor)<textarea value={bulkReason} onChange={(event) => setBulkReason(event.target.value)} required maxLength={500} rows={2} className="focus-ring rounded-lg border border-line p-2 font-normal" /></label><button type="submit" disabled={bulkSaving || !bulkReason.trim()} className="focus-ring rounded-lg bg-danger px-4 py-2 font-semibold text-white disabled:opacity-50">{bulkSaving ? 'Procesando…' : 'Confirmar bajas'}</button><button type="button" onClick={() => setBulkOpen(false)} className="focus-ring rounded-lg border border-line px-4 py-2">Cancelar</button></form>}
+    {selected.length > 0 && <div className="flex min-h-[52px] flex-wrap items-center gap-4 border-b border-brand/20 bg-brand-soft px-7 py-2 text-sm text-brand-deep"><span className="flex size-5 items-center justify-center rounded bg-brand text-xs text-white">✓</span><strong>{selected.length} seleccionada{selected.length === 1 ? '' : 's'}</strong><div className="ml-auto flex gap-2"><div className="relative"><button type="button" aria-expanded={openMenu === 'status'} onClick={() => setOpenMenu(openMenu === 'status' ? null : 'status')} className="focus-ring rounded-lg border border-brand/30 bg-surface px-3 py-2 font-semibold">Cambiar estado</button>{openMenu === 'status' && <div className="absolute right-0 top-11 z-20 w-52 rounded-xl border border-line bg-surface p-2 text-ink shadow-xl">{selected.every((item) => item.status === 'published') ? <button type="button" onClick={() => { setBulkOpen(true); setOpenMenu(null) }} className="w-full rounded-lg px-3 py-2 text-left text-sm text-danger-text hover:bg-danger-soft">Dar de baja…</button> : <p className="px-2 py-2 text-xs text-faint">Solo se puede dar de baja convocatorias publicadas.</p>}</div>}</div><button type="button" disabled={selected.some((item) => item.status !== 'published')} onClick={() => setBulkOpen(true)} className="focus-ring rounded-lg border border-danger/30 bg-surface px-3 py-2 font-semibold text-danger-text disabled:opacity-40">Dar de baja</button><button type="button" onClick={exportCsv} className="focus-ring rounded-lg border border-brand/30 bg-surface px-3 py-2 font-semibold">Exportar CSV</button></div></div>}
+    {bulkOpen && <form onSubmit={(event) => { event.preventDefault(); void removeSelected() }} className="flex flex-wrap items-end gap-3 border-b border-line bg-surface px-7 py-4"><label className="grid min-w-64 flex-1 gap-1 text-sm font-semibold">Motivo de la baja (lo verá el gestor)<textarea value={bulkReason} onChange={(event) => setBulkReason(event.target.value)} required maxLength={500} rows={2} className="focus-ring rounded-lg border border-line p-2 font-normal" /></label><button type="submit" disabled={bulkSaving || !bulkReason.trim()} className="focus-ring rounded-lg bg-danger px-4 py-2 font-semibold text-white disabled:opacity-50">{bulkSaving ? 'Procesando…' : 'Confirmar bajas'}</button><button type="button" onClick={() => setBulkOpen(false)} className="focus-ring rounded-lg border border-line px-4 py-2">Cancelar</button></form>}
     {error && <div className="p-5"><Alert tone="error">{error}</Alert></div>}
     {notice && <div className="p-5"><Alert tone="success">{notice}</Alert></div>}
     {!result && !error && <div className="p-8"><PageSpinner label="Cargando convocatorias…" /></div>}
-    {result && <div className="overflow-x-auto bg-surface">
-      <table className="w-full min-w-[850px] text-left text-sm">
-        <thead className="border-b border-line text-xs font-bold text-faint"><tr><th className="px-5 py-4 lg:pl-8"><input type="checkbox" aria-label="Seleccionar página" checked={allVisibleSelected} onChange={(event) => setSelectedIds(event.target.checked ? visible.map((item) => item.id) : [])} className="size-4 accent-brand" /></th><th className="px-5 py-4">Convocatoria</th><th className="px-5 py-4">Organización</th><th className="px-5 py-4">Estado</th><th className="px-5 py-4">Denuncias</th><th className="px-5 py-4">Cierra</th><th className="px-5 py-4"><span className="sr-only">Acciones</span></th></tr></thead>
-        <tbody>{visible.length === 0 && <tr><td colSpan={7} className="px-5 py-12 text-center text-muted">No hay convocatorias para esta vista.</td></tr>}
-          {visible.map((item) => <tr key={item.id} className="border-b border-line align-top hover:bg-paper/60">
-            <td className="px-5 py-5 lg:pl-8"><input type="checkbox" aria-label={`Seleccionar ${item.title}`} checked={selectedIds.includes(item.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? [...current, item.id] : current.filter((id) => id !== item.id))} className="size-4 accent-brand" /></td>
-            <td className="px-5 py-4"><div className="flex gap-3"><span className={`mt-0.5 w-1.5 shrink-0 rounded-full ${item.status === 'removed' ? 'bg-neutral' : item.category === 'environment' ? 'bg-cat-ambiente' : 'bg-info'}`} /><div><p className="font-semibold">{item.title}</p><p className="font-mono text-xs text-faint">{item.id.slice(0, 8)}</p>{item.removal && <p className="mt-1 text-xs text-danger-text">Baja {item.removal.origin === 'admin' ? 'directa' : 'por denuncia'}: {item.removal.reason}</p>}{removingId === item.id && <RemovalForm opportunity={item} onCancel={() => setRemovingId(null)} onDone={() => { setRemovingId(null); setNotice(`"${item.title}" fue dada de baja`); setReloadKey((key) => key + 1) }} />}</div></div></td>
-            <td className="px-5 py-4">{item.organization.name}</td><td className="px-5 py-4"><OpportunityStatusBadge status={item.status} /></td>
-            <td className={`px-5 py-4 ${reports[item.id] ? 'font-semibold text-danger-text' : 'text-faint'}`}>{reports[item.id] ? `${reports[item.id]} pend.` : '—'}</td>
-            <td className="px-5 py-4 font-mono text-faint">{item.endDate ? formatDate(`${item.endDate}T12:00:00`) : '—'}</td>
-            <td className="px-5 py-4 text-right">{item.status === 'published' && removingId !== item.id && <button type="button" aria-label={`Dar de baja ${item.title}`} title="Dar de baja" onClick={() => { setNotice(null); setRemovingId(item.id) }} className="focus-ring size-9 rounded-lg border border-danger/40 text-lg font-semibold text-danger-text hover:bg-danger-soft">⚑</button>}</td>
-          </tr>)}</tbody>
-      </table>
+    {result && <div className="overflow-x-auto bg-surface"><table className="w-full min-w-[900px] border-collapse text-left text-sm">
+      <thead className="border-b border-line text-xs font-bold text-faint"><tr><th className="w-14 px-7 py-3"><input type="checkbox" aria-label="Seleccionar página" checked={allVisibleSelected} onChange={(event) => setSelectedIds(event.target.checked ? visible.map((item) => item.id) : [])} className="size-[18px] accent-brand" /></th><th className="w-[29%] py-3">Convocatoria ↕</th><th className="w-[19%] px-3 py-3">Organización</th><th className="w-[16%] px-3 py-3">Estado</th><th className="w-[14%] px-3 py-3">Denuncias</th><th className="w-[11%] px-3 py-3">Cierra</th><th className="px-3 py-3"><span className="sr-only">Acciones</span></th></tr></thead>
+      <tbody>{visible.length === 0 && <tr><td colSpan={7} className="px-7 py-12 text-center text-muted">No hay convocatorias para esta vista.</td></tr>}{visible.map((item) => <tr key={item.id} className={`border-b border-line hover:bg-paper/60 ${reports[item.id] ? 'bg-[#fcf9f4]' : ''} ${item.status === 'removed' ? 'opacity-65' : ''}`}>
+        <td className="px-7 py-3"><input type="checkbox" aria-label={`Seleccionar ${item.title}`} checked={selectedIds.includes(item.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? [...current, item.id] : current.filter((id) => id !== item.id))} className="size-[18px] accent-brand" /></td>
+        <td className="py-3"><div className="flex min-h-10 items-stretch gap-3"><span aria-hidden="true" className={`w-2 shrink-0 rounded-full ${item.status === 'removed' ? 'bg-neutral' : item.category === 'environment' ? 'bg-cat-ambiente' : item.category === 'culture' ? 'bg-[#8655e9]' : 'bg-info'}`} /><div className="min-w-0"><Link to={detailPath(item.id)} className="focus-ring font-bold text-ink hover:text-brand-deep hover:underline">{item.title}</Link><p className="font-mono text-xs text-faint">{item.id.slice(0, 8)}</p>{item.removal && <p className="mt-1 text-xs text-danger-text">Baja {item.removal.origin === 'admin' ? 'directa' : 'por denuncia'}: {item.removal.reason}</p>}</div></div></td>
+        <td className="px-3 py-3">{item.organization.name}</td><td className="px-3 py-3"><OpportunityStatusBadge status={item.status} /></td>
+        <td className={`px-3 py-3 ${reports[item.id] ? 'font-semibold text-danger-text' : 'text-faint'}`}>{reports[item.id] ? `${reports[item.id]} pend.` : '—'}</td>
+        <td className="whitespace-nowrap px-3 py-3 font-mono text-faint" title={item.endDate ? formatDate(`${item.endDate}T12:00:00`) : undefined}>{item.endDate ? shortDate(item.endDate) : '—'}</td>
+        <td className="px-3 py-3"><div className="flex items-center justify-end gap-1.5"><Link to={detailPath(item.id)} aria-label={`Ver detalle de ${item.title}`} title="Ver detalle" className="focus-ring flex size-8 items-center justify-center rounded-lg border border-line text-faint hover:text-brand-deep"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-4"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></Link>{item.status === 'published' && <button type="button" aria-label={`Dar de baja ${item.title}`} title="Dar de baja" onClick={() => { setNotice(null); setRemovingId(item.id) }} className="focus-ring flex size-8 items-center justify-center rounded-lg border border-danger/20 text-danger-text hover:bg-danger-soft"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-4"><path d="M4 21V4m0 1c3-3 5 2 8 0s5-1 6 0v12c-3-2-5 1-8 0s-4-1-6 0"/></svg></button>}<div className="relative"><button type="button" aria-label={`Más opciones de ${item.title}`} aria-expanded={openMenu === item.id} onClick={() => setOpenMenu(openMenu === item.id ? null : item.id)} className="focus-ring flex size-8 items-center justify-center rounded-lg border border-line text-faint">⋮</button>{openMenu === item.id && <div className="absolute right-0 top-9 z-10 w-44 rounded-lg border border-line bg-surface p-1 shadow-xl"><Link to={detailPath(item.id)} className="block rounded px-3 py-2 text-sm hover:bg-paper">Ver detalle</Link>{item.status === 'published' && <button type="button" onClick={() => { setRemovingId(item.id); setOpenMenu(null) }} className="block w-full rounded px-3 py-2 text-left text-sm text-danger-text hover:bg-danger-soft">Dar de baja</button>}</div>}</div></div></td>
+      </tr>)}</tbody></table>
+      {removingId && result.items.some((item) => item.id === removingId) && <div className="border-b border-line px-7 py-3"><RemovalForm opportunity={result.items.find((item) => item.id === removingId)!} onCancel={() => setRemovingId(null)} onDone={() => { const item = result.items.find((row) => row.id === removingId)!; setRemovingId(null); setNotice(`"${item.title}" fue dada de baja`); setReloadKey((key) => key + 1) }} /></div>}
       <AdminPagination page={page} pageSize={PAGE_SIZE} total={result.total} onPageChange={(next) => { setPage(next); setResult(null); setRemovingId(null); setSelectedIds([]); setError(null) }} />
     </div>}
   </AdminShell>

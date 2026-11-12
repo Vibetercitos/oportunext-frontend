@@ -1,0 +1,3 @@
+- [x] Implementar el detalle administrativo en API y SPA.
+- [x] Ajustar la lista y sus controles a la referencia.
+- [x] Verificar pruebas, compilación y distribución visual.

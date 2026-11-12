@@ -153,6 +153,10 @@ export function createAdminBackend() {
       const status = new URL(request.url).searchParams.get('status')
       return HttpResponse.json(page(opportunities.filter((o) => !status || o.status === status), request))
     }),
+    http.get(url('/admin/opportunities/:id'), ({ params }) => {
+      const opportunity = opportunities.find((item) => item.id === params.id)
+      return opportunity ? HttpResponse.json(opportunity) : HttpResponse.json({ code: 'NOT_FOUND' }, { status: 404 })
+    }),
     http.patch(url('/admin/opportunities/:id/removal'), async ({ params, request }) => {
       const opportunity = opportunities.find((o) => o.id === params.id)
       if (!opportunity || opportunity.status !== 'published') return notEditable()

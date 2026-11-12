@@ -24,7 +24,7 @@ El sistema SHALL mostrar una lista paginada de organizaciones con su estado y ge
 - **THEN** la aplicación solicita esa página a la API y muestra el total real
 
 ### Requirement: Gestión de convocatorias
-El sistema SHALL mostrar una tabla paginada de convocatorias de cualquier estado, con organización, cierre y denuncias pendientes conocidas, y SHALL permitir dar de baja una directamente o varias publicadas seleccionadas. SHALL permitir exportar a CSV las filas seleccionadas o la página visible. La búsqueda y orden locales SHALL actuar sobre la página mostrada.
+El sistema SHALL mostrar una tabla paginada de convocatorias con distribución de encabezado, vistas, filtros, barra de selección, columnas, estados y acciones acorde con la referencia visual. SHALL permitir buscar y ordenar la página mostrada, filtrar por estado en la API, exportar filas visibles o seleccionadas, dar de baja convocatorias publicadas y abrir el detalle administrativo desde el título o la acción de vista.
 
 #### Scenario: Baja directa
 - **WHEN** el administrador da de baja una convocatoria sin que exista una denuncia
@@ -37,6 +37,14 @@ El sistema SHALL mostrar una tabla paginada de convocatorias de cualquier estado
 #### Scenario: Baja de convocatorias seleccionadas
 - **WHEN** el administrador selecciona convocatorias publicadas e indica un motivo común
 - **THEN** la aplicación solicita la baja de cada una e informa cuántas se actualizaron
+
+#### Scenario: Abrir detalle administrativo
+- **WHEN** el administrador abre una convocatoria de cualquier estado desde la tabla
+- **THEN** la aplicación muestra su detalle real sin depender de una ruta reservada al voluntario
+
+#### Scenario: Acciones de selección
+- **WHEN** el administrador selecciona una o más filas
+- **THEN** ve la cantidad seleccionada y las acciones disponibles para esas filas
 
 ### Requirement: Gestión de usuarios
 El sistema SHALL mostrar una lista paginada de voluntarios y gestores con su estado y un detalle del usuario seleccionado, y SHALL permitir activar o desactivar una cuenta. El detalle SHALL mostrar solo campos obtenidos de la API.
