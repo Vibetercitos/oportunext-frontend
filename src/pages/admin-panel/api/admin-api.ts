@@ -1,6 +1,6 @@
 import type { Opportunity, OpportunityStatus } from '@/entities/convocatoria'
 import { apiRequest, type Page } from '@/shared/api'
-import type { AdminOrganization, AdminReportGroup, AdminUser, AuditEvent, ListableRole, StatusChange } from '../model/admin'
+import type { AdminOrganization, AdminOrganizationOverview, AdminReportGroup, AdminUser, AdminUserOverview, AuditEvent, ListableRole, StatusChange } from '../model/admin'
 
 const query = (params: Record<string, string | number | undefined>) => {
   const search = new URLSearchParams()
@@ -14,6 +14,7 @@ const query = (params: Record<string, string | number | undefined>) => {
 export const adminApi = {
   listOrganizations: (page = 1, pageSize = 50) =>
     apiRequest<Page<AdminOrganization>>(`/admin/organizations?${query({ page, pageSize })}`),
+  getOrganizationOverview: (id: string) => apiRequest<AdminOrganizationOverview>(`/admin/organizations/${id}/overview`),
   createOrganization: (name: string, managerEmail: string) =>
     apiRequest<Omit<AdminOrganization, 'createdAt'>>('/admin/organizations', {
       method: 'POST',
@@ -24,6 +25,7 @@ export const adminApi = {
 
   listUsers: (role?: ListableRole, page = 1, pageSize = 50) =>
     apiRequest<Page<AdminUser>>(`/admin/users?${query({ role, page, pageSize })}`),
+  getUserOverview: (id: string) => apiRequest<AdminUserOverview>(`/admin/users/${id}/overview`),
   setUserStatus: (id: string, isActive: boolean) =>
     apiRequest<StatusChange>(`/admin/users/${id}/status`, { method: 'PATCH', body: { isActive } }),
   listUserAudit: (id: string, page = 1, pageSize = 10) =>

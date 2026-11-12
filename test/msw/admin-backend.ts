@@ -95,6 +95,26 @@ export function createAdminBackend() {
   }).filter((group) => group.count > 0)
 
   const handlers = [
+    http.get(url('/admin/organizations/:id/overview'), ({ params }) => {
+      const organization = organizations.find((item) => item.id === params.id)
+      if (!organization) return HttpResponse.json({ code: 'NOT_FOUND' }, { status: 404 })
+      const own = opportunities.filter((item) => item.organization.id === organization.id)
+      return HttpResponse.json({ id: organization.id, department: 'Lima', district: null,
+        opportunityCount: own.length, removedCount: own.filter((item) => item.status === 'removed').length,
+        applicationCount: 0, opportunities: own.map((item) => ({ id: item.id, title: item.title, status: item.status })) })
+    }),
+    http.get(url('/admin/users/:id/overview'), ({ params }) => {
+      const user = users.find((item) => item.id === params.id)
+      if (!user) return HttpResponse.json({ code: 'NOT_FOUND' }, { status: 404 })
+      return HttpResponse.json({ id: user.id, displayName: user.id === 'u-1' ? 'Ana Torres' : null,
+        department: 'Lima', district: null, hasCv: false, applicationCount: 0, acceptedCount: 0,
+        reportCount: 0, lastApplication: null })
+    }),
+    http.get(url('/organizaciones/:id'), ({ params }) => {
+      const organization = organizations.find((item) => item.id === params.id)
+      if (!organization) return HttpResponse.json({ statusCode: 404, code: 'NOT_FOUND', message: 'not found' }, { status: 404 })
+      return HttpResponse.json({ id: organization.id, name: organization.name, description: null, category: null, department: 'Lima', province: 'Lima', district: null, logoUrl: null, galleryUrls: [], socialLinks: [], publishedOpportunities: opportunities.filter((item) => item.organization.id === organization.id && item.status === 'published').map((item) => ({ id: item.id, title: item.title, area: 'Lima' })) })
+    }),
     http.get(url('/admin/organizations'), ({ request }) => HttpResponse.json(page(organizations, request))),
     http.post(url('/admin/organizations'), async ({ request }) => {
       const body = await bodyOf(request)

@@ -1,216 +1,148 @@
-import { type FormEvent, useEffect, useState } from 'react'
+import { type FormEvent, useEffect, useMemo, useState } from 'react'
 import { type Opportunity, type OpportunityStatus, OpportunityStatusBadge } from '@/entities/convocatoria'
 import { describeError } from '@/shared/api'
 import { Alert, PageSpinner } from '@/shared/ui'
 import { adminApi } from '../api/admin-api'
 import { formatDate } from '../model/admin'
+import { AdminPagination } from './AdminPagination'
 import { AdminShell } from './AdminShell'
 
 const PAGE_SIZE = 20
-
-const FILTERS: { value: OpportunityStatus | 'all'; label: string }[] = [
-  { value: 'all', label: 'Todas' },
-  { value: 'published', label: 'Publicadas' },
-  { value: 'removed', label: 'Dadas de baja' },
-  { value: 'closed', label: 'Cerradas' },
-]
+const TODAY = new Date()
+type View = 'all' | 'reported' | 'closing'
 
 function RemovalForm({ opportunity, onDone, onCancel }: { opportunity: Opportunity; onDone: () => void; onCancel: () => void }) {
   const [reason, setReason] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSaving(true)
     setError(null)
-    try {
-      await adminApi.removeOpportunity(opportunity.id, reason.trim())
-      onDone()
-    } catch (caught) {
-      setError(describeError(caught))
-    } finally {
-      setSaving(false)
-    }
+    try { await adminApi.removeOpportunity(opportunity.id, reason.trim()); onDone() }
+    catch (caught) { setError(describeError(caught)) }
+    finally { setSaving(false) }
   }
-
-  return (
-    <form onSubmit={submit} className="grid gap-2 rounded-lg bg-danger-soft/50 p-3">
-      <label className="grid gap-1 text-sm font-semibold">
-        Motivo de la baja (lo verá el gestor)
-        <textarea
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
-          required
-          maxLength={500}
-          rows={2}
-          className="focus-ring rounded-md border border-line bg-surface px-3 py-2 font-normal"
-        />
-      </label>
-      {error && <Alert tone="error">{error}</Alert>}
-      <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={saving || reason.trim().length === 0}
-          className="focus-ring rounded-md bg-danger px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-60"
-        >
-          {saving ? 'Dando de baja…' : 'Confirmar baja'}
-        </button>
-        <button type="button" onClick={onCancel} className="focus-ring rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-semibold hover:bg-paper">
-          Cancelar
-        </button>
-      </div>
-    </form>
-  )
+  return <form onSubmit={submit} className="mt-3 grid max-w-md gap-2 rounded-xl border border-danger/20 bg-danger-soft/50 p-4">
+    <label className="grid gap-1 text-sm font-semibold">Motivo de la baja (lo verá el gestor)
+      <textarea value={reason} onChange={(event) => setReason(event.target.value)} required maxLength={500} rows={2} className="focus-ring rounded-lg border border-line bg-surface p-2 font-normal" />
+    </label>
+    {error && <Alert tone="error">{error}</Alert>}
+    <div className="flex gap-2"><button type="submit" disabled={saving || !reason.trim()} className="focus-ring rounded-lg bg-danger px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">{saving ? 'Dando de baja…' : 'Confirmar baja'}</button><button type="button" onClick={onCancel} className="focus-ring rounded-lg border border-line bg-surface px-3 py-2 text-sm">Cancelar</button></div>
+  </form>
 }
 
 export function AdminConvocatoriasPage() {
-  const [filter, setFilter] = useState<OpportunityStatus | 'all'>('all')
+  const [status, setStatus] = useState<OpportunityStatus | 'all'>('all')
+  const [view, setView] = useState<View>('all')
   const [page, setPage] = useState(1)
   const [result, setResult] = useState<{ items: Opportunity[]; total: number } | null>(null)
+  const [reports, setReports] = useState<Record<string, number>>({})
+  const [search, setSearch] = useState('')
+  const [sort, setSort] = useState<'title' | 'endDate'>('title')
   const [removingId, setRemovingId] = useState<string | null>(null)
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [bulkReason, setBulkReason] = useState('')
+  const [bulkOpen, setBulkOpen] = useState(false)
+  const [bulkSaving, setBulkSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
-
   const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     let cancelled = false
-    adminApi
-      .listOpportunities(filter === 'all' ? undefined : filter, page, PAGE_SIZE)
-      .then((data) => {
-        if (!cancelled) setResult({ items: data.items, total: data.total })
-      })
-      .catch((caught: unknown) => {
-        if (!cancelled) setError(describeError(caught))
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [filter, page, reloadKey])
+    adminApi.listOpportunities(status === 'all' ? undefined : status, page, PAGE_SIZE).then((data) => {
+      if (!cancelled) setResult({ items: data.items, total: data.total })
+    }).catch((caught: unknown) => { if (!cancelled) setError(describeError(caught)) })
+    return () => { cancelled = true }
+  }, [status, page, reloadKey])
 
-  const pages = result ? Math.max(1, Math.ceil(result.total / PAGE_SIZE)) : 1
-  const from = result && result.total > 0 ? (page - 1) * PAGE_SIZE + 1 : 0
-  const to = result ? Math.min(page * PAGE_SIZE, result.total) : 0
+  useEffect(() => {
+    let cancelled = false
+    adminApi.listPendingReports().then((groups) => {
+      if (!cancelled) setReports(Object.fromEntries(groups.map((group) => [group.opportunityId, group.count])))
+    }).catch(() => { /* The opportunity list remains usable if reports are unavailable. */ })
+    return () => { cancelled = true }
+  }, [reloadKey])
 
-  return (
-    <AdminShell>
-      <h1 className="flex items-center gap-2 font-display text-3xl font-extrabold">
-        Convocatorias
-        {result && <span className="rounded-md bg-neutral-soft px-2 py-1 text-sm font-semibold text-muted">{result.total} total</span>}
-      </h1>
+  const visible = useMemo(() => {
+    const week = new Date(TODAY.getTime() + 7 * 24 * 60 * 60 * 1000)
+    return (result?.items ?? []).filter((item) => {
+      if (search && !`${item.title} ${item.organization.name}`.toLowerCase().includes(search.toLowerCase())) return false
+      if (view === 'reported' && !reports[item.id]) return false
+      if (view === 'closing' && (!item.endDate || new Date(`${item.endDate}T23:59:59`) < TODAY || new Date(`${item.endDate}T23:59:59`) > week)) return false
+      return true
+    }).sort((a, b) => sort === 'title' ? a.title.localeCompare(b.title) : (a.endDate ?? '9999').localeCompare(b.endDate ?? '9999'))
+  }, [result, reports, search, sort, view])
 
-      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
-        {FILTERS.map((item) => (
-          <button
-            key={item.value}
-            type="button"
-            aria-pressed={filter === item.value}
-            onClick={() => {
-              setFilter(item.value)
-              setPage(1)
-            }}
-            className={`rounded-full px-4 py-2 text-sm font-semibold ${filter === item.value ? 'bg-ink text-white' : 'text-muted hover:bg-paper'}`}
-          >
-            {item.label}
-          </button>
-        ))}
+  const selected = (result?.items ?? []).filter((item) => selectedIds.includes(item.id))
+  const allVisibleSelected = visible.length > 0 && visible.every((item) => selectedIds.includes(item.id))
+
+  function exportCsv() {
+    const rows = selected.length ? selected : visible
+    const escape = (value: string) => `"${value.replaceAll('"', '""')}"`
+    const csv = [['ID', 'Convocatoria', 'Organización', 'Estado', 'Denuncias pendientes', 'Cierre'], ...rows.map((item) => [item.id, item.title, item.organization.name, item.status, String(reports[item.id] ?? 0), item.endDate ?? ''])].map((row) => row.map(escape).join(',')).join('\n')
+    const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }))
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = 'convocatorias-admin.csv'
+    anchor.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  async function removeSelected() {
+    if (!bulkReason.trim() || selected.length === 0) return
+    setBulkSaving(true)
+    setError(null)
+    const outcomes = await Promise.allSettled(selected.map((item) => adminApi.removeOpportunity(item.id, bulkReason.trim())))
+    const succeeded = outcomes.filter((result) => result.status === 'fulfilled').length
+    const failed = outcomes.length - succeeded
+    setBulkSaving(false)
+    setBulkOpen(false)
+    setBulkReason('')
+    setSelectedIds([])
+    setReloadKey((key) => key + 1)
+    setNotice(`${succeeded} convocatoria${succeeded === 1 ? '' : 's'} dada${succeeded === 1 ? '' : 's'} de baja${failed ? `; ${failed} no se pudieron actualizar` : ''}`)
+  }
+
+  return <AdminShell wide>
+    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-surface px-5 py-5 lg:px-8">
+      <h1 className="flex items-center gap-3 font-display text-3xl font-extrabold">Convocatorias {result && <span className="rounded-lg bg-neutral-soft px-2 py-1 font-mono text-sm font-semibold text-faint">{result.total} total</span>}</h1>
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor="opportunity-search">Buscar en esta página</label>
+        <input id="opportunity-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar en esta página…" className="focus-ring min-h-11 rounded-xl border border-line bg-paper px-4 text-sm" />
+        <label className="sr-only" htmlFor="opportunity-status">Estado</label>
+        <select id="opportunity-status" value={status} onChange={(event) => { setStatus(event.target.value as OpportunityStatus | 'all'); setPage(1); setResult(null); setSelectedIds([]); setError(null) }} className="focus-ring min-h-11 rounded-xl border border-line bg-surface px-3 text-sm font-semibold">
+          <option value="all">Todos los estados</option><option value="published">Publicada</option><option value="draft">Borrador</option><option value="closed">Cerrada</option><option value="removed">Dada de baja</option>
+        </select>
+        <label className="sr-only" htmlFor="opportunity-sort">Ordenar</label>
+        <select id="opportunity-sort" value={sort} onChange={(event) => setSort(event.target.value as 'title' | 'endDate')} className="focus-ring min-h-11 rounded-xl border border-line bg-surface px-3 text-sm font-semibold"><option value="title">Ordenar: nombre</option><option value="endDate">Ordenar: cierre</option></select>
       </div>
-
-      <div className="mt-4 grid gap-3">
-        {error && <Alert tone="error">{error}</Alert>}
-        {notice && <Alert tone="success">{notice}</Alert>}
-      </div>
-
-      {!result && !error && <PageSpinner label="Cargando convocatorias…" />}
-      {result && (
-        <div className="mt-4 overflow-x-auto rounded-xl border border-line bg-surface">
-          <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="border-b border-line text-xs font-semibold uppercase tracking-wide text-muted">
-              <tr>
-                <th className="px-4 py-3">Convocatoria</th>
-                <th className="px-4 py-3">Organización</th>
-                <th className="px-4 py-3">Estado</th>
-                <th className="px-4 py-3">Cierra</th>
-                <th className="px-4 py-3">
-                  <span className="sr-only">Acciones</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.items.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="px-4 py-6 text-center text-muted">
-                    No hay convocatorias con este estado.
-                  </td>
-                </tr>
-              )}
-              {result.items.map((opportunity) => (
-                <tr key={opportunity.id} className="border-t border-line align-top">
-                  <td className="px-4 py-4">
-                    <p className="font-semibold">{opportunity.title}</p>
-                    {opportunity.removal && (
-                      <p className="mt-1 text-xs text-danger-text">
-                        Baja {opportunity.removal.origin === 'admin' ? 'directa' : 'por denuncia'}: {opportunity.removal.reason}
-                      </p>
-                    )}
-                    {removingId === opportunity.id && (
-                      <div className="mt-3">
-                        <RemovalForm
-                          opportunity={opportunity}
-                          onCancel={() => setRemovingId(null)}
-                          onDone={() => {
-                            setRemovingId(null)
-                            setNotice(`"${opportunity.title}" fue dada de baja`)
-                            setReloadKey((key) => key + 1)
-                          }}
-                        />
-                      </div>
-                    )}
-                  </td>
-                  <td className="px-4 py-4 text-muted">{opportunity.organization.name}</td>
-                  <td className="px-4 py-4">
-                    <OpportunityStatusBadge status={opportunity.status} />
-                  </td>
-                  <td className="px-4 py-4 text-muted">{opportunity.endDate ? formatDate(`${opportunity.endDate}T12:00:00`) : '—'}</td>
-                  <td className="px-4 py-4 text-right">
-                    {opportunity.status === 'published' && removingId !== opportunity.id && (
-                      <button
-                        type="button"
-                        aria-label={`Dar de baja ${opportunity.title}`}
-                        onClick={() => {
-                          setNotice(null)
-                          setRemovingId(opportunity.id)
-                        }}
-                        className="focus-ring rounded-md border border-danger px-3 py-1.5 text-sm font-semibold text-danger-text hover:bg-danger-soft"
-                      >
-                        Dar de baja
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {result && result.total > PAGE_SIZE && (
-        <div className="mt-4 flex items-center justify-between text-sm text-muted">
-          <span>
-            {from}–{to} de {result.total}
-          </span>
-          <div className="flex gap-1">
-            <button type="button" disabled={page === 1} onClick={() => setPage(page - 1)} className="focus-ring size-8 rounded-md border border-line disabled:opacity-40">
-              ‹
-            </button>
-            <span className="flex size-8 items-center justify-center rounded-md bg-ink font-semibold text-white">{page}</span>
-            <button type="button" disabled={page === pages} onClick={() => setPage(page + 1)} className="focus-ring size-8 rounded-md border border-line disabled:opacity-40">
-              ›
-            </button>
-          </div>
-        </div>
-      )}
-    </AdminShell>
-  )
+    </header>
+    <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface px-5 py-3 lg:px-8" role="group" aria-label="Vista de convocatorias">
+      {([['all', 'Todas'], ['reported', 'Con denuncias'], ['closing', 'Vencen esta semana']] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)} className={`rounded-lg px-4 py-2 text-sm font-semibold ${view === value ? 'bg-ink text-white' : 'text-faint hover:bg-paper'}`}>{label}</button>)}
+      {(view !== 'all' || search) && <span className="ml-auto text-xs text-faint">Filtro aplicado a la página actual</span>}
+    </div>
+    {selected.length > 0 && <div className="flex flex-wrap items-center gap-3 border-b border-brand/20 bg-brand-soft px-5 py-3 text-sm lg:px-8"><span className="font-bold text-brand-deep">{selected.length} seleccionada{selected.length === 1 ? '' : 's'}</span><div className="ml-auto flex gap-2"><button type="button" disabled={selected.some((item) => item.status !== 'published')} onClick={() => setBulkOpen(true)} className="focus-ring rounded-lg border border-danger/30 bg-surface px-3 py-2 font-semibold text-danger-text disabled:opacity-40">Dar de baja</button><button type="button" onClick={exportCsv} className="focus-ring rounded-lg border border-brand/30 bg-surface px-3 py-2 font-semibold text-brand-deep">Exportar CSV</button></div></div>}
+    {bulkOpen && <form onSubmit={(event) => { event.preventDefault(); void removeSelected() }} className="flex flex-wrap items-end gap-3 border-b border-line bg-surface px-5 py-4 lg:px-8"><label className="grid min-w-64 flex-1 gap-1 text-sm font-semibold">Motivo de la baja (lo verá el gestor)<textarea value={bulkReason} onChange={(event) => setBulkReason(event.target.value)} required maxLength={500} rows={2} className="focus-ring rounded-lg border border-line p-2 font-normal" /></label><button type="submit" disabled={bulkSaving || !bulkReason.trim()} className="focus-ring rounded-lg bg-danger px-4 py-2 font-semibold text-white disabled:opacity-50">{bulkSaving ? 'Procesando…' : 'Confirmar bajas'}</button><button type="button" onClick={() => setBulkOpen(false)} className="focus-ring rounded-lg border border-line px-4 py-2">Cancelar</button></form>}
+    {result && <div className="flex justify-end bg-surface px-5 py-2 lg:px-8"><button type="button" onClick={exportCsv} className="focus-ring rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-muted">Exportar página CSV</button></div>}
+    {error && <div className="p-5"><Alert tone="error">{error}</Alert></div>}
+    {notice && <div className="p-5"><Alert tone="success">{notice}</Alert></div>}
+    {!result && !error && <div className="p-8"><PageSpinner label="Cargando convocatorias…" /></div>}
+    {result && <div className="overflow-x-auto bg-surface">
+      <table className="w-full min-w-[850px] text-left text-sm">
+        <thead className="border-b border-line text-xs font-bold text-faint"><tr><th className="px-5 py-4 lg:pl-8"><input type="checkbox" aria-label="Seleccionar página" checked={allVisibleSelected} onChange={(event) => setSelectedIds(event.target.checked ? visible.map((item) => item.id) : [])} className="size-4 accent-brand" /></th><th className="px-5 py-4">Convocatoria</th><th className="px-5 py-4">Organización</th><th className="px-5 py-4">Estado</th><th className="px-5 py-4">Denuncias</th><th className="px-5 py-4">Cierra</th><th className="px-5 py-4"><span className="sr-only">Acciones</span></th></tr></thead>
+        <tbody>{visible.length === 0 && <tr><td colSpan={7} className="px-5 py-12 text-center text-muted">No hay convocatorias para esta vista.</td></tr>}
+          {visible.map((item) => <tr key={item.id} className="border-b border-line align-top hover:bg-paper/60">
+            <td className="px-5 py-4 lg:pl-8"><input type="checkbox" aria-label={`Seleccionar ${item.title}`} checked={selectedIds.includes(item.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? [...current, item.id] : current.filter((id) => id !== item.id))} className="size-4 accent-brand" /></td>
+            <td className="px-5 py-4"><div className="flex gap-3"><span className={`mt-0.5 w-1.5 shrink-0 rounded-full ${item.status === 'removed' ? 'bg-neutral' : item.category === 'environment' ? 'bg-cat-ambiente' : 'bg-info'}`} /><div><p className="font-semibold">{item.title}</p><p className="font-mono text-xs text-faint">{item.id.slice(0, 8)}</p>{item.removal && <p className="mt-1 text-xs text-danger-text">Baja {item.removal.origin === 'admin' ? 'directa' : 'por denuncia'}: {item.removal.reason}</p>}{removingId === item.id && <RemovalForm opportunity={item} onCancel={() => setRemovingId(null)} onDone={() => { setRemovingId(null); setNotice(`"${item.title}" fue dada de baja`); setReloadKey((key) => key + 1) }} />}</div></div></td>
+            <td className="px-5 py-4">{item.organization.name}</td><td className="px-5 py-4"><OpportunityStatusBadge status={item.status} /></td>
+            <td className={`px-5 py-4 ${reports[item.id] ? 'font-semibold text-danger-text' : 'text-faint'}`}>{reports[item.id] ? `${reports[item.id]} pend.` : '—'}</td>
+            <td className="px-5 py-4 font-mono text-faint">{item.endDate ? formatDate(`${item.endDate}T12:00:00`) : '—'}</td>
+            <td className="px-5 py-4 text-right">{item.status === 'published' && removingId !== item.id && <button type="button" aria-label={`Dar de baja ${item.title}`} onClick={() => { setNotice(null); setRemovingId(item.id) }} className="focus-ring rounded-lg border border-danger/40 px-3 py-1.5 font-semibold text-danger-text hover:bg-danger-soft">Dar de baja</button>}</td>
+          </tr>)}</tbody>
+      </table>
+      <AdminPagination page={page} pageSize={PAGE_SIZE} total={result.total} onPageChange={(next) => { setPage(next); setResult(null); setRemovingId(null); setSelectedIds([]); setError(null) }} />
+    </div>}
+  </AdminShell>
 }

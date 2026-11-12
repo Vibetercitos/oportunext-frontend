@@ -30,6 +30,20 @@ beforeEach(() => {
 })
 
 describe('Panel de administración: organizaciones', () => {
+  it('solicita la segunda página y cambia el detalle seleccionado', async () => {
+    worker.use(http.get(`${API_URL}/admin/organizations`, ({ request }) => {
+      const current = Number(new URL(request.url).searchParams.get('page') ?? 1)
+      const items = Array.from({ length: 11 }, (_, index) => ({ id: `org-${index + 1}`, name: `Organización ${index + 1}`, isActive: true, managers: [], createdAt: '2026-10-12T15:00:00.000Z' }))
+      const size = Number(new URL(request.url).searchParams.get('pageSize') ?? 10)
+      return HttpResponse.json({ items: items.slice((current - 1) * size, current * size), total: items.length, page: current, pageSize: size })
+    }))
+    await renderRoute(<AdminOrganizacionesPage />, { path: '/admin/organizations' })
+    await expect.element(page.getByRole('heading', { level: 2, name: 'Organización 1' })).toBeVisible()
+    await page.getByRole('button', { name: 'Página siguiente' }).click()
+    await expect.element(page.getByRole('heading', { level: 2, name: 'Organización 11' })).toBeVisible()
+    await expect.element(page.getByRole('navigation', { name: 'Paginación' })).toHaveTextContent('11–11 de 11')
+  })
+
   it('Alta y desactivación: la nueva organización deja de figurar activa', async () => {
     await renderRoute(<AdminOrganizacionesPage />, { path: '/admin/organizations' })
     await page.getByRole('button', { name: '+ Alta' }).click()
@@ -65,6 +79,15 @@ describe('Panel de administración: organizaciones', () => {
 })
 
 describe('Panel de administración: denuncias', () => {
+  it('pagina los grupos de denuncias sin perder el total', async () => {
+    const groups = Array.from({ length: 9 }, (_, index) => ({ opportunityId: `opp-${index + 1}`, title: `Convocatoria ${index + 1}`, count: 1, reports: [{ id: `report-${index + 1}`, reason: 'misleading', comment: null, createdAt: '2026-10-12T15:00:00.000Z' }] }))
+    worker.use(http.get(`${API_URL}/admin/reports`, () => HttpResponse.json(groups)))
+    await renderRoute(<AdminDenunciasPage />, { path: '/admin/reports' })
+    await page.getByRole('button', { name: 'Página siguiente' }).click()
+    await expect.element(page.getByRole('heading', { level: 2, name: 'Convocatoria 9' })).toBeVisible()
+    await expect.element(page.getByRole('navigation', { name: 'Paginación' })).toHaveTextContent('9–9 de 9')
+  })
+
   it('desestima una denuncia y deja la convocatoria publicada', async () => {
     await renderRoute(<AdminDenunciasPage />, { path: '/admin/reports' })
     await expect.element(page.getByRole('heading', { level: 2, name: 'Taller de lectura' })).toBeVisible()
@@ -88,9 +111,25 @@ describe('Panel de administración: denuncias', () => {
 })
 
 describe('Panel de administración: usuarios', () => {
+  it('pagina usuarios conservando el filtro por rol', async () => {
+    worker.use(http.get(`${API_URL}/admin/users`, ({ request }) => {
+      const url = new URL(request.url)
+      const current = Number(url.searchParams.get('page') ?? 1)
+      const size = Number(url.searchParams.get('pageSize') ?? 10)
+      const items = Array.from({ length: 11 }, (_, index) => ({ id: `u-${index + 1}`, email: `gestor${index + 1}@correo.com`, role: 'manager', isActive: true, organization: null, createdAt: '2026-10-12T15:00:00.000Z' }))
+      return HttpResponse.json({ items: url.searchParams.get('role') === 'volunteer' ? [] : items.slice((current - 1) * size, current * size), total: url.searchParams.get('role') === 'volunteer' ? 0 : items.length, page: current, pageSize: size })
+    }))
+    await renderRoute(<AdminUsuariosPage />, { path: '/admin/users' })
+    await page.getByRole('button', { name: 'Gestores' }).click()
+    await page.getByRole('button', { name: 'Página siguiente' }).click()
+    await expect.element(page.getByRole('heading', { level: 2, name: 'gestor11@correo.com' })).toBeVisible()
+    await expect.element(page.getByRole('navigation', { name: 'Paginación' })).toHaveTextContent('11–11 de 11')
+  })
+
   it('Desactivar un usuario y ver su registro de auditoría', async () => {
     await renderRoute(<AdminUsuariosPage />, { path: '/admin/users' })
-    await expect.element(page.getByRole('heading', { level: 2, name: 'ana@correo.com' })).toBeVisible()
+    await expect.element(page.getByRole('heading', { level: 2, name: 'Ana Torres' })).toBeVisible()
+    await expect.element(page.getByText('postulaciones', { exact: true })).toBeVisible()
     await expect.element(page.getByRole('list', { name: 'Registro de auditoría' })).toHaveTextContent('cv.read')
 
     await page.getByRole('button', { name: 'Desactivar cuenta' }).click()
@@ -142,6 +181,31 @@ describe('Panel de administración: usuarios', () => {
 })
 
 describe('Panel de administración: convocatorias', () => {
+  it('da de baja una convocatoria seleccionada desde la barra de acciones', async () => {
+    await renderRoute(<AdminConvocatoriasPage />, { path: '/admin/opportunities' })
+    await page.getByRole('checkbox', { name: 'Seleccionar Taller de lectura' }).click()
+    await page.getByRole('button', { name: 'Dar de baja', exact: true }).click()
+    await page.getByLabelText('Motivo de la baja (lo verá el gestor)').fill('Cobro indebido')
+    await page.getByRole('button', { name: 'Confirmar bajas' }).click()
+    await expect.element(page.getByRole('status')).toHaveTextContent('1 convocatoria dada de baja')
+    expect(backend.opportunity('opp-1')?.removal).toMatchObject({ origin: 'admin', reason: 'Cobro indebido' })
+  })
+
+  it('pagina la tabla y conserva el filtro de estado', async () => {
+    worker.use(http.get(`${API_URL}/admin/opportunities`, ({ request }) => {
+      const url = new URL(request.url)
+      const current = Number(url.searchParams.get('page') ?? 1)
+      const size = Number(url.searchParams.get('pageSize') ?? 20)
+      const items = Array.from({ length: 21 }, (_, index) => ({ id: `opp-${index + 1}`, title: `Taller ${index + 1}`, status: 'published', organization: { id: 'org-1', name: 'Techo Perú' }, endDate: '2026-11-30', category: null, removal: null }))
+      return HttpResponse.json({ items: url.searchParams.get('status') === 'removed' ? [] : items.slice((current - 1) * size, current * size), total: url.searchParams.get('status') === 'removed' ? 0 : items.length, page: current, pageSize: size })
+    }))
+    await renderRoute(<AdminConvocatoriasPage />, { path: '/admin/opportunities' })
+    await page.getByRole('combobox', { name: 'Estado' }).selectOptions('published')
+    await page.getByRole('button', { name: 'Página siguiente' }).click()
+    await expect.element(page.getByText('Taller 21')).toBeVisible()
+    await expect.element(page.getByRole('navigation', { name: 'Paginación' })).toHaveTextContent('21–21 de 21')
+  })
+
   it('Baja directa: da de baja con motivo y muestra el motivo en la fila', async () => {
     await renderRoute(<AdminConvocatoriasPage />, { path: '/admin/opportunities' })
     await page.getByRole('button', { name: 'Dar de baja Taller de lectura' }).click()

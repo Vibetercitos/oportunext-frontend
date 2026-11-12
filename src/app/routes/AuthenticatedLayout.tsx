@@ -1,10 +1,11 @@
-import { Outlet } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
 import { RoleMenu } from '@/widgets/role-menu'
 
 export function AuthenticatedLayout() {
+  const location = useLocation()
   return (
     <>
-      <RoleMenu />
+      {!location.pathname.startsWith('/admin') && <RoleMenu />}
       <Outlet />
     </>
   )

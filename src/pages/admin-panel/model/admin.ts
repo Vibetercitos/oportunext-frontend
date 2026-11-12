@@ -7,6 +7,36 @@ export interface AdminOrganization {
   createdAt: string
 }
 
+/** Public profile data available to enrich an admin organization detail. */
+export interface AdminOrganizationProfile {
+  id: string
+  department: string | null
+  district: string | null
+  publishedOpportunities: { id: string; title: string; area: string }[]
+}
+
+export interface AdminOrganizationOverview {
+  id: string
+  department: string | null
+  district: string | null
+  opportunityCount: number
+  removedCount: number
+  applicationCount: number
+  opportunities: { id: string; title: string; status: string }[]
+}
+
+export interface AdminUserOverview {
+  id: string
+  displayName: string | null
+  department: string | null
+  district: string | null
+  hasCv: boolean
+  applicationCount: number
+  acceptedCount: number
+  reportCount: number
+  lastApplication: { title: string; createdAt: string } | null
+}
+
 export type ListableRole = 'volunteer' | 'manager'
 
 /** Admin view of a volunteer or manager account (GET /admin/users). */
@@ -67,6 +97,24 @@ export const ROLE_LABEL: Record<ListableRole, string> = {
 
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+export function formatDateTime(iso: string): string {
+  return new Date(iso).toLocaleString('es-PE', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
+
+export function auditActionLabel(action: string): string {
+  const labels: Record<string, string> = {
+    'cv.read': 'Acceso al CV',
+    'user.activate': 'Cuenta activada',
+    'user.deactivate': 'Cuenta desactivada',
+    'organization.activate': 'Organización activada',
+    'organization.deactivate': 'Organización desactivada',
+    'report.dismiss': 'Denuncia desestimada',
+    'report.uphold': 'Denuncia confirmada',
+    'opportunity.remove': 'Convocatoria dada de baja',
+  }
+  return labels[action] ?? action
 }
 
 export function initials(text: string): string {
