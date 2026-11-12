@@ -26,13 +26,16 @@ function RemovalForm({ opportunity, onDone, onCancel }: { opportunity: Opportuni
     catch (caught) { setError(describeError(caught)) }
     finally { setSaving(false) }
   }
-  return <form onSubmit={submit} className="mt-3 grid max-w-md gap-2 rounded-xl border border-danger/20 bg-danger-soft/50 p-4">
-    <label className="grid gap-1 text-sm font-semibold">Motivo de la baja (lo verá el gestor)
-      <textarea value={reason} onChange={(event) => setReason(event.target.value)} required maxLength={500} rows={2} className="focus-ring rounded-lg border border-line bg-surface p-2 font-normal" />
-    </label>
-    {error && <Alert tone="error">{error}</Alert>}
-    <div className="flex gap-2"><button type="submit" disabled={saving || !reason.trim()} className="focus-ring rounded-lg bg-danger px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">{saving ? 'Dando de baja…' : 'Confirmar baja'}</button><button type="button" onClick={onCancel} className="focus-ring rounded-lg border border-line bg-surface px-3 py-2 text-sm">Cancelar</button></div>
-  </form>
+  return <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 p-4">
+    <form role="dialog" aria-modal="true" aria-labelledby="opportunity-removal-title" onKeyDown={(event) => { if (event.key === 'Escape' && !saving) onCancel() }} onSubmit={submit} className="grid w-full max-w-md gap-4 rounded-2xl border border-line bg-surface p-6 shadow-2xl">
+      <div><h2 id="opportunity-removal-title" className="font-display text-xl font-extrabold text-ink">Dar de baja convocatoria</h2><p className="mt-1 text-sm text-muted">{opportunity.title}</p></div>
+      <label className="grid gap-2 text-sm font-semibold">Motivo de la baja (lo verá el gestor)
+        <textarea autoFocus value={reason} onChange={(event) => setReason(event.target.value)} required maxLength={500} rows={3} className="focus-ring rounded-lg border border-line bg-surface p-3 font-normal" />
+      </label>
+      {error && <Alert tone="error">{error}</Alert>}
+      <div className="flex justify-end gap-2"><button type="button" onClick={onCancel} disabled={saving} className="focus-ring rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold">Cancelar</button><button type="submit" disabled={saving || !reason.trim()} className="focus-ring rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{saving ? 'Dando de baja…' : 'Confirmar baja'}</button></div>
+    </form>
+  </div>
 }
 
 export function AdminConvocatoriasPage() {
@@ -161,8 +164,8 @@ export function AdminConvocatoriasPage() {
         <td className="whitespace-nowrap px-3 py-3 font-mono text-faint" title={item.endDate ? formatDate(`${item.endDate}T12:00:00`) : undefined}>{item.endDate ? shortDate(item.endDate) : '—'}</td>
         <td className="px-3 py-3"><div className="flex items-center justify-end gap-1.5"><Link to={detailPath(item.id)} aria-label={`Ver detalle de ${item.title}`} title="Ver detalle" className="focus-ring flex size-8 items-center justify-center rounded-lg border border-line text-faint hover:text-brand-deep"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-4"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></Link>{item.status === 'published' && <button type="button" aria-label={`Dar de baja ${item.title}`} title="Dar de baja" onClick={() => { setNotice(null); setRemovingId(item.id) }} className="focus-ring flex size-8 items-center justify-center rounded-lg border border-danger/20 text-danger-text hover:bg-danger-soft"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-4"><path d="M4 21V4m0 1c3-3 5 2 8 0s5-1 6 0v12c-3-2-5 1-8 0s-4-1-6 0"/></svg></button>}<div className="relative"><button type="button" aria-label={`Más opciones de ${item.title}`} aria-expanded={openMenu === item.id} onClick={() => setOpenMenu(openMenu === item.id ? null : item.id)} className="focus-ring flex size-8 items-center justify-center rounded-lg border border-line text-faint">⋮</button>{openMenu === item.id && <div className="absolute right-0 top-9 z-10 w-44 rounded-lg border border-line bg-surface p-1 shadow-xl"><Link to={detailPath(item.id)} className="block rounded px-3 py-2 text-sm hover:bg-paper">Ver detalle</Link>{item.status === 'published' && <button type="button" onClick={() => { setRemovingId(item.id); setOpenMenu(null) }} className="block w-full rounded px-3 py-2 text-left text-sm text-danger-text hover:bg-danger-soft">Dar de baja</button>}</div>}</div></div></td>
       </tr>)}</tbody></table>
-      {removingId && result.items.some((item) => item.id === removingId) && <div className="border-b border-line px-7 py-3"><RemovalForm opportunity={result.items.find((item) => item.id === removingId)!} onCancel={() => setRemovingId(null)} onDone={() => { const item = result.items.find((row) => row.id === removingId)!; setRemovingId(null); setNotice(`"${item.title}" fue dada de baja`); setReloadKey((key) => key + 1) }} /></div>}
       <AdminPagination page={page} pageSize={PAGE_SIZE} total={result.total} onPageChange={(next) => { setPage(next); setResult(null); setRemovingId(null); setSelectedIds([]); setError(null) }} />
     </div>}
+    {removingId && result?.items.some((item) => item.id === removingId) && <RemovalForm opportunity={result.items.find((item) => item.id === removingId)!} onCancel={() => setRemovingId(null)} onDone={() => { const item = result.items.find((row) => row.id === removingId)!; setRemovingId(null); setNotice(`"${item.title}" fue dada de baja`); setReloadKey((key) => key + 1) }} />}
   </AdminShell>
 }

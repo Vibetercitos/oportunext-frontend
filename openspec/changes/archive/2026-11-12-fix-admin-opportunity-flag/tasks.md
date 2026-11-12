@@ -1,0 +1,2 @@
+- [x] Mostrar diálogo visible desde la bandera.
+- [x] Cubrir la regresión en una tabla larga y verificar pruebas.

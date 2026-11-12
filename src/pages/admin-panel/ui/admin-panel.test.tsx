@@ -223,6 +223,22 @@ describe('Panel de administración: convocatorias', () => {
     expect(backend.opportunity('opp-1')).toMatchObject({ status: 'removed', removal: { origin: 'admin' } })
   })
 
+  it('muestra el diálogo de la bandera dentro de la pantalla aun con una tabla larga', async () => {
+    await page.viewport(1440, 500)
+    worker.use(http.get(`${API_URL}/admin/opportunities`, ({ request }) => {
+      const items = Array.from({ length: 20 }, (_, index) => ({ id: `opp-${index + 1}`, title: `Taller ${index + 1}`, status: 'published', organization: { id: 'org-1', name: 'Techo Perú' }, endDate: '2026-11-30', category: null, removal: null }))
+      return HttpResponse.json({ items, total: items.length, page: 1, pageSize: Number(new URL(request.url).searchParams.get('pageSize') ?? 20) })
+    }))
+    await renderRoute(<AdminConvocatoriasPage />, { path: '/admin/opportunities' })
+    await page.getByRole('button', { name: 'Dar de baja Taller 1', exact: true }).click()
+    await expect.element(page.getByRole('dialog', { name: 'Dar de baja convocatoria' })).toBeVisible()
+    const dialog = document.querySelector('[role="dialog"]')!.getBoundingClientRect()
+    expect(dialog.top).toBeGreaterThanOrEqual(0)
+    expect(dialog.bottom).toBeLessThanOrEqual(window.innerHeight)
+    await page.getByRole('button', { name: 'Cancelar' }).click()
+    await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
+  })
+
   it('ofrece la navegación al detalle desde el título y la acción de vista', async () => {
     await renderRoute(<AdminConvocatoriasPage />, { path: '/admin/opportunities', routes: [{ path: '/admin/opportunities/:id', element: <AdminConvocatoriaDetailPage /> }] })
     await page.getByRole('link', { name: 'Taller de lectura', exact: true }).click()
