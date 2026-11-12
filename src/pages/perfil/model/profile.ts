@@ -72,7 +72,6 @@ export type MissingProfileField =
   | 'documentNumber'
   | 'birthDate'
   | 'location'
-  | 'profilePhoto'
   | 'skills'
   | 'interests'
   | 'experience'
@@ -131,7 +130,6 @@ export const missingProfileLabels: Record<MissingProfileField, string> = {
   documentNumber: 'número de documento',
   birthDate: 'fecha de nacimiento',
   location: 'ubicación',
-  profilePhoto: 'foto de perfil',
   skills: 'habilidades',
   interests: 'intereses',
   experience: 'experiencia',

@@ -176,4 +176,27 @@ describe('Mi perfil: edición', () => {
     await expect.element(page.getByText('Perfil incompleto')).toBeVisible()
     await expect.element(page.getByRole('button', { name: 'nombres', exact: true })).toBeVisible()
   })
+
+  it('Perfil completo sin foto: está listo para postular', async () => {
+    backend.setProfile({
+      firstName: 'Ana',
+      lastName: 'Torres',
+      documentType: 'dni',
+      documentNumber: '12345678',
+      birthDate: '1998-04-12',
+      department: 'Lima',
+      province: 'Lima',
+      district: 'Miraflores',
+      skills: [{ label: 'Tutoría', source: 'catalog' }],
+      interests: ['educacion'],
+      experience: 'Experiencia en voluntariado',
+      bio: 'Me gusta enseñar',
+      availability: 'weekends',
+    })
+    await openEditForm()
+
+    await expect.element(page.getByText('¡Listo para postular!')).toBeVisible()
+    await expect.element(page.getByText('100%')).toBeVisible()
+    expect(backend.currentProfile().profilePhotoUrl).toBeNull()
+  })
 })

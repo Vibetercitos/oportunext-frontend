@@ -6,9 +6,9 @@ import { API_URL } from '@/shared/config'
  * In-memory fake of oportunext-backend's `perfiles` API, following the
  * "Contrato HTTP" table of oportunext-backend's design.md for add-perfiles:
  * `isComplete` requires firstName, lastName, documentType, documentNumber,
- * birthDate, department+province+district, profilePhotoKey, skills,
- * interests, experience, bio and availability — banner, gallery and CV never
- * affect it.
+ * birthDate, department+province+district, skills, interests, experience,
+ * bio and availability — profile photo, banner, gallery and CV never affect
+ * it (update-perfil-foto-opcional).
  */
 
 const url = (path: string) => `${API_URL}${path}`
@@ -78,7 +78,6 @@ function view(profile: FakeProfile) {
   if (!profile.documentNumber) missingFields.push('documentNumber')
   if (!profile.birthDate) missingFields.push('birthDate')
   if (!profile.department || !profile.province || !profile.district) missingFields.push('location')
-  if (!profile.profilePhotoUrl) missingFields.push('profilePhoto')
   if (profile.skills.length === 0) missingFields.push('skills')
   if (profile.interests.length === 0) missingFields.push('interests')
   if (!profile.experience) missingFields.push('experience')

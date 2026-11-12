@@ -4,11 +4,12 @@ import { missingProfileLabels } from '../model/profile'
 
 const RADIUS = 58
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+const REQUIRED_FIELDS = Object.keys(missingProfileLabels).length
 
 export function ProfileCompleteness({ profile }: { profile: VolunteerProfile }) {
   const percent = profile.isComplete
     ? 100
-    : Math.max(0, Math.round(((12 - profile.missingFields.length) / 12) * 100))
+    : Math.max(0, Math.round(((REQUIRED_FIELDS - profile.missingFields.length) / REQUIRED_FIELDS) * 100))
   const offset = CIRCUMFERENCE * (1 - percent / 100)
 
   return (
