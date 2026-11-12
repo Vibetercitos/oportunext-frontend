@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
+import { http, HttpResponse } from 'msw'
 import { type AdminBackend, createAdminBackend } from '@test/msw/admin-backend'
 import { worker } from '@test/msw/worker'
 import { renderRoute } from '@test/support/render-route'
 import { endSession, startSession } from '@/entities/session'
 import { configureApi } from '@/shared/api'
+import { API_URL } from '@/shared/config'
 import { AdminConvocatoriasPage } from './AdminConvocatoriasPage'
 import { AdminDenunciasPage } from './AdminDenunciasPage'
 import { AdminOrganizacionesPage } from './AdminOrganizacionesPage'
@@ -36,6 +38,7 @@ describe('Panel de administración: organizaciones', () => {
     await page.getByRole('button', { name: 'Crear organización' }).click()
     await expect.element(page.getByRole('heading', { level: 2, name: 'Manos Unidas' })).toBeVisible()
     await page.getByRole('button', { name: 'Desactivar organización' }).click()
+    await expect.element(page.getByRole('status')).toHaveTextContent('Organización desactivada')
     await expect.element(page.getByRole('button', { name: 'Activar organización' })).toBeVisible()
     expect(backend.organization('Manos Unidas')?.isActive).toBe(false)
   })
@@ -101,6 +104,40 @@ describe('Panel de administración: usuarios', () => {
 
     await expect.element(page.getByRole('heading', { level: 2, name: 'gestor@techo.org' })).toBeVisible()
     await expect.element(page.getByRole('list', { name: 'Usuarios' })).not.toHaveTextContent('ana@correo.com')
+  })
+
+  it('Pagina el registro de auditoría y conserva los eventos anteriores', async () => {
+    const events = Array.from({ length: 11 }, (_, index) => ({
+      id: `audit-${index + 1}`,
+      actorId: 'u-1',
+      actorRole: 'volunteer',
+      action: index === 10 ? 'audit.last' : `audit.event.${index + 1}`,
+      resourceType: 'cv',
+      resourceId: 'u-1',
+      outcome: 'allowed',
+      occurredAt: '2026-10-12T15:00:00.000Z',
+    }))
+    worker.use(http.get(`${API_URL}/admin/users/:id/audit`, ({ request }) => {
+      const pageNumber = Number(new URL(request.url).searchParams.get('page'))
+      return HttpResponse.json({ items: events.slice((pageNumber - 1) * 10, pageNumber * 10), total: events.length, page: pageNumber, pageSize: 10 })
+    }))
+
+    await renderRoute(<AdminUsuariosPage />, { path: '/admin/users' })
+    const audit = page.getByRole('list', { name: 'Registro de auditoría' })
+    await expect.element(audit).toHaveTextContent('audit.event.1')
+    await page.getByRole('button', { name: 'Ver más' }).click()
+    await expect.element(audit).toHaveTextContent('audit.last')
+    await expect.element(audit).toHaveTextContent('audit.event.1')
+    await expect.element(page.getByRole('button', { name: 'Ver más' })).not.toBeInTheDocument()
+  })
+
+  it('Muestra el estado vacío si el usuario no tiene eventos de auditoría', async () => {
+    worker.use(http.get(`${API_URL}/admin/users/:id/audit`, () =>
+      HttpResponse.json({ items: [], total: 0, page: 1, pageSize: 10 }),
+    ))
+
+    await renderRoute(<AdminUsuariosPage />, { path: '/admin/users' })
+    await expect.element(page.getByText('Sin eventos registrados.')).toBeVisible()
   })
 })
 

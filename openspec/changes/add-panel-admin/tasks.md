@@ -15,7 +15,7 @@
 - [x] 2.3 `features/gestionar-convocatoria-admin`: baja directa con motivo (reutiliza `entities/convocatoria`), y verificar con test de componente "baja directa"
 - [x] 2.4 `features/gestionar-usuario`: activar/desactivar, y verificar con test de componente "desactivar un usuario"
 - [x] 2.5 `features/resolver-denuncia`: desestimar/confirmar, y verificar con test de componente "resolver una denuncia"
-- [x] 2.6 Conectar el registro de auditoría del detalle de usuario a `GET /admin/users/:id/audit` y verificar paginación y estado vacío (implementados con "Ver más" y mensaje vacío; la prueba de componente cubre el listado, no la paginación)
+- [x] 2.6 Conectar el registro de auditoría del detalle de usuario a `GET /admin/users/:id/audit` y verificar paginación y estado vacío (cubiertos por pruebas de componente, incluido "Ver más")
 
 ## 3. Widget y páginas
 
