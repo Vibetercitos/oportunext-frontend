@@ -37,6 +37,15 @@ interface FakeOpportunity {
   removal: { reason: string; origin: 'admin' | 'report'; removedAt: string } | null
 }
 
+interface FakeReport {
+  id: string
+  opportunityId: string
+  reason: 'misleading' | 'charges_money' | 'inappropriate' | 'expired' | 'other'
+  comment: string | null
+  status: 'pending' | 'dismissed' | 'upheld'
+  createdAt: string
+}
+
 function page<T>(items: T[], request: Request) {
   const search = new URL(request.url).searchParams
   const pageNumber = Number(search.get('page') ?? 1)
@@ -74,6 +83,16 @@ export function createAdminBackend() {
   const audit = [
     { id: 'a-1', actorId: 'u-1', actorRole: 'volunteer', action: 'cv.read', resourceType: 'cv', resourceId: 'u-1', outcome: 'allowed', occurredAt: NOW },
   ]
+  const reports: FakeReport[] = [
+    { id: 'report-1', opportunityId: 'opp-1', reason: 'misleading', comment: 'El horario no coincide', status: 'pending', createdAt: NOW },
+    { id: 'report-2', opportunityId: 'opp-1', reason: 'charges_money', comment: null, status: 'pending', createdAt: NOW },
+  ]
+
+  const pendingGroups = () => opportunities.map((opportunity) => {
+    const pending = reports.filter((report) => report.opportunityId === opportunity.id && report.status === 'pending')
+    return { opportunityId: opportunity.id, title: opportunity.title, count: pending.length,
+      reports: pending.map(({ id, reason, comment, createdAt }) => ({ id, reason, comment, createdAt })) }
+  }).filter((group) => group.count > 0)
 
   const handlers = [
     http.get(url('/admin/organizations'), ({ request }) => HttpResponse.json(page(organizations, request))),
@@ -117,6 +136,19 @@ export function createAdminBackend() {
       opportunity.removal = { reason: String((await bodyOf(request)).reason), origin: 'admin', removedAt: NOW }
       return new HttpResponse(null, { status: 204 })
     }),
+    http.get(url('/admin/reports'), () => HttpResponse.json(pendingGroups())),
+    http.patch(url('/admin/reports/:id/resolve'), async ({ params, request }) => {
+      const report = reports.find((item) => item.id === params.id)
+      if (!report || report.status !== 'pending') return HttpResponse.json({ statusCode: 404, code: 'NOT_FOUND', message: 'not found' }, { status: 404 })
+      const body = await bodyOf(request)
+      if (body.decision === 'uphold') {
+        const opportunity = opportunities.find((item) => item.id === report.opportunityId)!
+        opportunity.status = 'removed'
+        opportunity.removal = { reason: String(body.reason), origin: 'report', removedAt: NOW }
+        for (const item of reports) if (item.opportunityId === report.opportunityId && item.status === 'pending') item.status = 'upheld'
+      } else report.status = 'dismissed'
+      return HttpResponse.json({ id: report.id, status: report.status })
+    }),
   ]
 
   return {
@@ -124,6 +156,7 @@ export function createAdminBackend() {
     organization: (name: string) => organizations.find((o) => o.name === name),
     user: (email: string) => users.find((u) => u.email === email),
     opportunity: (id: string) => opportunities.find((o) => o.id === id),
+    pendingReports: pendingGroups,
   }
 }
 

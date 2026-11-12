@@ -6,6 +6,7 @@ import { renderRoute } from '@test/support/render-route'
 import { endSession, startSession } from '@/entities/session'
 import { configureApi } from '@/shared/api'
 import { AdminConvocatoriasPage } from './AdminConvocatoriasPage'
+import { AdminDenunciasPage } from './AdminDenunciasPage'
 import { AdminOrganizacionesPage } from './AdminOrganizacionesPage'
 import { AdminUsuariosPage } from './AdminUsuariosPage'
 
@@ -27,6 +28,17 @@ beforeEach(() => {
 })
 
 describe('Panel de administración: organizaciones', () => {
+  it('Alta y desactivación: la nueva organización deja de figurar activa', async () => {
+    await renderRoute(<AdminOrganizacionesPage />, { path: '/admin/organizations' })
+    await page.getByRole('button', { name: '+ Alta' }).click()
+    await page.getByLabelText('Nombre de la organización').fill('Manos Unidas')
+    await page.getByLabelText('Correo del gestor').fill('gestor@manos.org')
+    await page.getByRole('button', { name: 'Crear organización' }).click()
+    await expect.element(page.getByRole('heading', { level: 2, name: 'Manos Unidas' })).toBeVisible()
+    await page.getByRole('button', { name: 'Desactivar organización' }).click()
+    await expect.element(page.getByRole('button', { name: 'Activar organización' })).toBeVisible()
+    expect(backend.organization('Manos Unidas')?.isActive).toBe(false)
+  })
   it('Alta exitosa: crea la organización con su gestor y la selecciona', async () => {
     await renderRoute(<AdminOrganizacionesPage />, { path: '/admin/organizations' })
     await page.getByRole('button', { name: '+ Alta' }).click()
@@ -46,6 +58,29 @@ describe('Panel de administración: organizaciones', () => {
     await expect.element(page.getByRole('status')).toHaveTextContent('sus gestores ya no pueden iniciar sesión')
     await expect.element(page.getByRole('button', { name: 'Activar organización' })).toBeVisible()
     expect(backend.organization('Techo Perú')?.isActive).toBe(false)
+  })
+})
+
+describe('Panel de administración: denuncias', () => {
+  it('desestima una denuncia y deja la convocatoria publicada', async () => {
+    await renderRoute(<AdminDenunciasPage />, { path: '/admin/reports' })
+    await expect.element(page.getByRole('heading', { level: 2, name: 'Taller de lectura' })).toBeVisible()
+    await page.getByLabelText('Motivo de la decisión (lo verá el gestor si das de baja)').fill('No hay evidencia')
+    await page.getByRole('button', { name: 'Desestimar' }).click()
+    await expect.element(page.getByRole('status')).toHaveTextContent('Denuncia desestimada')
+    expect(backend.pendingReports()[0]?.count).toBe(1)
+    expect(backend.opportunity('opp-1')?.status).toBe('published')
+  })
+
+  it('confirma una denuncia y la retira de la bandeja', async () => {
+    await renderRoute(<AdminDenunciasPage />, { path: '/admin/reports' })
+    await expect.element(page.getByRole('heading', { level: 2, name: 'Taller de lectura' })).toBeVisible()
+    await page.getByLabelText('Motivo de la decisión (lo verá el gestor si das de baja)').fill('Cobro a voluntarios')
+    await page.getByRole('button', { name: 'Dar de baja' }).click()
+    await expect.element(page.getByRole('status')).toHaveTextContent('Convocatoria dada de baja')
+    await expect.element(page.getByText('No hay denuncias pendientes.')).toBeVisible()
+    expect(backend.pendingReports()).toEqual([])
+    expect(backend.opportunity('opp-1')?.removal).toMatchObject({ origin: 'report', reason: 'Cobro a voluntarios' })
   })
 })
 

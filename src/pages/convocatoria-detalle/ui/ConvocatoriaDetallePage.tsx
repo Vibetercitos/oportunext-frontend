@@ -8,6 +8,7 @@ import {
   TIME_SLOT_LABEL,
 } from '@/entities/convocatoria'
 import { applicationApi, ApplyButton } from '@/entities/application'
+import { useSession } from '@/entities/session'
 import { apiRequest, describeError, isApiError } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
 import { Alert, MapView, PageSpinner } from '@/shared/ui'
@@ -15,6 +16,14 @@ import { detailApi } from '../api/detail-api'
 
 const DAY = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 const formatDate = (date: string) => DAY.format(new Date(`${date}T00:00:00Z`))
+const REPORT_REASONS = {
+  misleading: 'Información falsa o engañosa',
+  charges_money: 'Cobro de dinero al voluntario',
+  inappropriate: 'Contenido inapropiado',
+  expired: 'Convocatoria no vigente',
+  other: 'Otro motivo',
+} as const
+type ReportReason = keyof typeof REPORT_REASONS
 
 type Load =
   | { status: 'loading' }
@@ -40,6 +49,30 @@ export function ConvocatoriaDetallePage() {
   const [profileComplete, setProfileComplete] = useState<boolean | null>(null)
   const [alreadyApplied, setAlreadyApplied] = useState(false)
   const [applyReadinessError, setApplyReadinessError] = useState<string | null>(null)
+  const session = useSession()
+  const [reportOpen, setReportOpen] = useState(false)
+  const [reportReason, setReportReason] = useState<ReportReason>('misleading')
+  const [reportComment, setReportComment] = useState('')
+  const [reportError, setReportError] = useState<string | null>(null)
+  const [reportNotice, setReportNotice] = useState<string | null>(null)
+  const [reporting, setReporting] = useState(false)
+
+  async function submitReport() {
+    if (!id || (reportReason === 'other' && !reportComment.trim())) return
+    setReporting(true)
+    setReportError(null)
+    try {
+      await apiRequest(`/opportunities/${id}/reports`, {
+        method: 'POST', body: { reason: reportReason, comment: reportComment.trim() || undefined },
+      })
+      setReportOpen(false)
+      setReportNotice('Denuncia enviada. La convocatoria seguirá publicada hasta que el administrador la revise.')
+    } catch (error) {
+      setReportError(isApiError(error, 'REPORT_ALREADY_EXISTS') ? 'Ya denunciaste esta convocatoria.' : describeError(error))
+    } finally {
+      setReporting(false)
+    }
+  }
 
   useEffect(() => {
     if (!id) return
@@ -240,11 +273,31 @@ export function ConvocatoriaDetallePage() {
               Postulas con los datos de tu perfil. La organización verá tu perfil y tu CV.
             </p>
           </div>
-          <button type="button" disabled title="Las denuncias se habilitan pronto" className="min-h-12 rounded-xl border border-danger/40 bg-surface text-sm font-semibold text-danger-text">
+          <button type="button" disabled={session.user?.role !== 'volunteer'} title={session.user?.role === 'volunteer' ? undefined : 'Inicia sesión como voluntario para denunciar'} onClick={() => setReportOpen(true)} className="min-h-12 rounded-xl border border-danger/40 bg-surface text-sm font-semibold text-danger-text disabled:opacity-60">
             🚩 Denunciar
           </button>
+          {reportNotice && <p role="status" className="rounded-md bg-surface p-3 text-sm text-ink">{reportNotice}</p>}
         </aside>
       </div>
+      {reportOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div role="dialog" aria-modal="true" aria-labelledby="report-title" className="w-full max-w-md rounded-xl bg-surface p-6 shadow-pop">
+            <h2 id="report-title" className="font-display text-2xl font-extrabold">Denunciar convocatoria</h2>
+            <p className="mt-2 text-sm text-muted">El administrador revisará tu denuncia. No se mostrará tu identidad al gestor.</p>
+            <label htmlFor="report-reason" className="mt-5 block text-sm font-semibold">Motivo</label>
+            <select id="report-reason" value={reportReason} onChange={(event) => setReportReason(event.target.value as ReportReason)} className="focus-ring mt-2 min-h-11 w-full rounded-md border border-line bg-surface px-3">
+              {Object.entries(REPORT_REASONS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+            <label htmlFor="report-comment" className="mt-4 block text-sm font-semibold">Comentario {reportReason === 'other' ? '(obligatorio)' : '(opcional)'}</label>
+            <textarea id="report-comment" value={reportComment} onChange={(event) => setReportComment(event.target.value)} maxLength={1000} className="focus-ring mt-2 min-h-24 w-full rounded-md border border-line bg-surface p-3" />
+            {reportError && <p role="alert" className="mt-3 text-sm text-danger-text">{reportError}</p>}
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" onClick={() => { setReportOpen(false); setReportError(null) }} className="focus-ring rounded-md border border-line px-4 py-2.5 font-semibold">Cancelar</button>
+              <button type="button" disabled={reporting || (reportReason === 'other' && !reportComment.trim())} onClick={submitReport} className="focus-ring rounded-md bg-danger px-4 py-2.5 font-semibold text-white disabled:opacity-50">Enviar denuncia</button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   )
 }
