@@ -118,3 +118,29 @@ El sistema SHALL mostrar skeletons animados que respeten la distribución de las
 #### Scenario: Carga terminada
 - **WHEN** la API devuelve datos, una lista vacía o un error
 - **THEN** desaparecen los placeholders y se muestra el estado correspondiente
+
+### Requirement: Vistas guardadas de convocatorias
+El sistema SHALL permitir al administrador nombrar y guardar varias combinaciones de estado, pestaña, búsqueda, departamento y orden. SHALL mostrar las vistas guardadas, permitir aplicarlas y eliminarlas, y conservarlas al volver a abrir el panel en el mismo navegador.
+
+#### Scenario: Guardar y aplicar una vista
+- **WHEN** el administrador define criterios, asigna un nombre y guarda la vista
+- **THEN** la vista aparece en la lista y al aplicarla restaura todos esos criterios desde la primera página
+
+#### Scenario: Eliminar una vista
+- **WHEN** el administrador elimina una vista guardada
+- **THEN** deja de aparecer y no se recupera al recargar la página
+
+#### Scenario: Almacenamiento no disponible
+- **WHEN** el navegador impide guardar localmente
+- **THEN** la aplicación informa el error y no afirma haber guardado la vista
+
+### Requirement: Paginación del registro de auditoría
+El sistema SHALL mostrar el registro de auditoría del usuario en páginas, con rango y total reales. SHALL permitir avanzar y retroceder sin acumular eventos de otras páginas.
+
+#### Scenario: Navegar entre páginas
+- **WHEN** hay más eventos que el tamaño de página y el administrador avanza
+- **THEN** la aplicación solicita la página siguiente a la API y reemplaza las filas anteriores
+
+#### Scenario: Cambiar de usuario
+- **WHEN** el administrador selecciona otro usuario
+- **THEN** el registro comienza en la primera página de ese usuario

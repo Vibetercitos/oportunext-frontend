@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { http, HttpResponse } from 'msw'
 import { type AdminBackend, createAdminBackend } from '@test/msw/admin-backend'
@@ -16,6 +16,8 @@ import { AdminUsuariosPage } from './AdminUsuariosPage'
 let backend: AdminBackend
 
 beforeEach(() => {
+  localStorage.removeItem('admin-opportunity-saved-views-v1')
+  localStorage.removeItem('admin-opportunity-view')
   backend = createAdminBackend()
   worker.use(...backend.handlers)
   configureApi({
@@ -124,7 +126,7 @@ describe('Panel de administración: usuarios', () => {
     }))
     await renderRoute(<AdminUsuariosPage />, { path: '/admin/users' })
     await page.getByRole('button', { name: 'Gestores' }).click()
-    await page.getByRole('button', { name: 'Página siguiente' }).click()
+    await page.getByRole('navigation', { name: 'Paginación', exact: true }).getByRole('button', { name: 'Página siguiente' }).click()
     await expect.element(page.getByRole('heading', { level: 2, name: 'gestor11@correo.com' })).toBeVisible()
     await expect.element(page.getByRole('navigation', { name: 'Paginación' })).toHaveTextContent('11–11 de 11')
   })
@@ -148,7 +150,7 @@ describe('Panel de administración: usuarios', () => {
     await expect.element(page.getByRole('list', { name: 'Usuarios' })).not.toHaveTextContent('ana@correo.com')
   })
 
-  it('Pagina el registro de auditoría y conserva los eventos anteriores', async () => {
+  it('pagina el registro de auditoría sin acumular eventos anteriores y permite volver', async () => {
     const events = Array.from({ length: 11 }, (_, index) => ({
       id: `audit-${index + 1}`,
       actorId: 'u-1',
@@ -160,17 +162,29 @@ describe('Panel de administración: usuarios', () => {
       occurredAt: '2026-10-12T15:00:00.000Z',
     }))
     worker.use(http.get(`${API_URL}/admin/users/:id/audit`, ({ request }) => {
-      const pageNumber = Number(new URL(request.url).searchParams.get('page'))
-      return HttpResponse.json({ items: events.slice((pageNumber - 1) * 10, pageNumber * 10), total: events.length, page: pageNumber, pageSize: 10 })
+      const query = new URL(request.url).searchParams
+      const pageNumber = Number(query.get('page'))
+      const pageSize = Number(query.get('pageSize'))
+      return HttpResponse.json({ items: events.slice((pageNumber - 1) * pageSize, pageNumber * pageSize), total: events.length, page: pageNumber, pageSize })
     }))
 
     await renderRoute(<AdminUsuariosPage />, { path: '/admin/users' })
     const audit = page.getByRole('list', { name: 'Registro de auditoría' })
     await expect.element(audit).toHaveTextContent('audit.event.1')
-    await page.getByRole('button', { name: 'Ver más' }).click()
+    const pagination = page.getByRole('navigation', { name: 'Paginación de auditoría' })
+    await expect.element(pagination).toHaveTextContent('1–5 de 11')
+    await pagination.getByRole('button', { name: 'Página siguiente' }).click()
+    await expect.element(audit).toHaveTextContent('audit.event.6')
+    await expect.element(audit.getByText('audit.event.1', { exact: true })).not.toBeInTheDocument()
+    await expect.element(pagination).toHaveTextContent('6–10 de 11')
+    await pagination.getByRole('button', { name: 'Página siguiente' }).click()
     await expect.element(audit).toHaveTextContent('audit.last')
-    await expect.element(audit).toHaveTextContent('audit.event.1')
-    await expect.element(page.getByRole('button', { name: 'Ver más' })).not.toBeInTheDocument()
+    await expect.element(audit).not.toHaveTextContent('audit.event.6')
+    await expect.element(pagination).toHaveTextContent('11–11 de 11')
+    await pagination.getByRole('button', { name: 'Página anterior' }).click()
+    await expect.element(audit).toHaveTextContent('audit.event.6')
+    await page.getByRole('list', { name: 'Usuarios' }).getByRole('button', { name: /gestor@techo.org/ }).click()
+    await expect.element(page.getByRole('navigation', { name: 'Paginación de auditoría' })).toHaveTextContent('1–5 de 11')
   })
 
   it('Muestra el estado vacío si el usuario no tiene eventos de auditoría', async () => {
@@ -184,6 +198,79 @@ describe('Panel de administración: usuarios', () => {
 })
 
 describe('Panel de administración: convocatorias', () => {
+  it('guarda una vista con nombre y restaura estado, búsqueda, departamento, pestaña y orden', async () => {
+    worker.use(http.get(`${API_URL}/admin/opportunities`, () => HttpResponse.json({
+      items: [{ ...backend.opportunity('opp-1'), location: { department: 'Cusco' } }],
+      total: 1, page: 1, pageSize: 20,
+    })))
+    const { router } = await renderRoute(<AdminConvocatoriasPage />, { path: '/admin/opportunities' })
+    await page.getByRole('button', { name: 'Filtros' }).click()
+    await page.getByRole('menuitemradio', { name: 'Publicada' }).click()
+    await page.getByRole('button', { name: 'Con denuncias' }).click()
+    await page.getByLabelText('Buscar en esta página').fill('Taller')
+    await page.getByRole('button', { name: 'Filtros' }).click()
+    await page.getByRole('button', { name: 'Cusco' }).click()
+    await page.getByRole('button', { name: 'Ordenar' }).click()
+    await page.getByRole('button', { name: 'Fecha de cierre' }).click()
+    await page.getByRole('button', { name: '+ Vista guardada' }).click()
+    await expect.element(page.getByRole('dialog', { name: 'Guardar vista de convocatorias' })).toHaveTextContent('Departamento: Cusco')
+    await page.getByLabelText('Nombre de la vista').fill('Alertas Cusco')
+    await page.getByRole('button', { name: 'Guardar vista' }).click()
+    await expect.element(page.getByRole('button', { name: 'Vistas guardadas (1)' })).toBeVisible()
+
+    await page.getByRole('button', { name: 'Todas', exact: true }).click()
+    await page.getByLabelText('Buscar en esta página').fill('')
+    await page.getByRole('button', { name: 'Depto: Cusco ×' }).click()
+    await page.getByRole('button', { name: 'Estado: Publicada ×' }).click()
+    await page.getByRole('button', { name: 'Ordenar' }).click()
+    await page.getByRole('button', { name: 'Nombre' }).click()
+
+    await router.navigate('/otra-ruta')
+    await router.navigate('/admin/opportunities')
+    await page.getByRole('button', { name: 'Vistas guardadas (1)' }).click()
+    await page.getByRole('button', { name: 'Alertas Cusco', exact: true }).click()
+    await expect.element(page.getByRole('button', { name: 'Estado: Publicada ×' })).toBeVisible()
+    await expect.element(page.getByRole('button', { name: 'Depto: Cusco ×' })).toBeVisible()
+    await expect.element(page.getByLabelText('Buscar en esta página')).toHaveValue('Taller')
+    await expect.element(page.getByRole('button', { name: 'Con denuncias' })).toHaveAttribute('aria-pressed', 'true')
+    await page.getByRole('button', { name: 'Ordenar' }).click()
+    await expect.element(page.getByRole('button', { name: 'Fecha de cierre' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('permite eliminar una vista y no la recupera al volver', async () => {
+    const { router } = await renderRoute(<AdminConvocatoriasPage />, { path: '/admin/opportunities' })
+    await page.getByRole('button', { name: '+ Vista guardada' }).click()
+    await page.getByLabelText('Nombre de la vista').fill('Mi filtro')
+    await page.getByRole('button', { name: 'Guardar vista' }).click()
+    await page.getByRole('button', { name: 'Vistas guardadas (1)' }).click()
+    await page.getByRole('button', { name: 'Eliminar vista Mi filtro' }).click()
+    await expect.element(page.getByRole('button', { name: 'Vistas guardadas (1)' })).not.toBeInTheDocument()
+    await router.navigate('/otra-ruta')
+    await router.navigate('/admin/opportunities')
+    await expect.element(page.getByRole('button', { name: 'Vistas guardadas (1)' })).not.toBeInTheDocument()
+  })
+
+  it('recupera la vista guardada con el formato anterior', async () => {
+    localStorage.setItem('admin-opportunity-view', JSON.stringify({ status: 'published', view: 'reported', sort: 'endDate' }))
+    await renderRoute(<AdminConvocatoriasPage />, { path: '/admin/opportunities' })
+    await page.getByRole('button', { name: 'Vistas guardadas (1)' }).click()
+    await expect.element(page.getByRole('button', { name: 'Mi vista', exact: true })).toBeVisible()
+  })
+
+  it('informa cuando el navegador impide guardar la vista', async () => {
+    await renderRoute(<AdminConvocatoriasPage />, { path: '/admin/opportunities' })
+    await page.getByRole('button', { name: '+ Vista guardada' }).click()
+    await page.getByLabelText('Nombre de la vista').fill('Sin espacio')
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('Storage unavailable') })
+    try {
+      await page.getByRole('button', { name: 'Guardar vista' }).click()
+      await expect.element(page.getByRole('alert')).toHaveTextContent('No se pudo guardar la vista')
+      await expect.element(page.getByRole('button', { name: 'Vistas guardadas (1)' })).not.toBeInTheDocument()
+    } finally {
+      setItem.mockRestore()
+    }
+  })
+
   it('da de baja una convocatoria seleccionada desde la barra de acciones', async () => {
     await renderRoute(<AdminConvocatoriasPage />, { path: '/admin/opportunities' })
     await page.getByRole('checkbox', { name: 'Seleccionar Taller de lectura' }).click()

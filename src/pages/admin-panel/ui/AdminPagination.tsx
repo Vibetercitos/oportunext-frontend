@@ -1,9 +1,9 @@
-export function AdminPagination({ page, pageSize, total, onPageChange }: { page: number; pageSize: number; total: number; onPageChange: (page: number) => void }) {
+export function AdminPagination({ page, pageSize, total, onPageChange, ariaLabel = 'Paginación' }: { page: number; pageSize: number; total: number; onPageChange: (page: number) => void; ariaLabel?: string }) {
   const pages = Math.max(1, Math.ceil(total / pageSize))
   const from = total ? (page - 1) * pageSize + 1 : 0
   const to = Math.min(page * pageSize, total)
   return (
-    <nav aria-label="Paginación" className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-5 py-4 text-sm text-faint">
+    <nav aria-label={ariaLabel} className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-5 py-4 text-sm text-faint">
       <span>{from}–{to} de {total}</span>
       <div className="flex items-center gap-1">
         <button type="button" aria-label="Página anterior" disabled={page <= 1} onClick={() => onPageChange(page - 1)} className="focus-ring size-9 rounded-lg border border-line disabled:opacity-40">‹</button>

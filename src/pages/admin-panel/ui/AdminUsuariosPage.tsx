@@ -9,16 +9,15 @@ import { AdminAuditSkeleton, AdminListSkeleton, AdminOverviewSkeleton, AdminSpli
 
 type Filter = 'all' | ListableRole
 
-const AUDIT_PAGE_SIZE = 10
+const AUDIT_PAGE_SIZE = 5
 const PAGE_SIZE = 10
 
 function AuditLog({ userId }: { userId: string }) {
-  const [events, setEvents] = useState<AuditEvent[]>([])
+  const [events, setEvents] = useState<AuditEvent[] | null>(null)
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
   const [error, setError] = useState<string | null>(null)
-  const [loadedPage, setLoadedPage] = useState(0)
-  const loading = loadedPage < page && !error
+  const loading = events === null && !error
 
   useEffect(() => {
     let cancelled = false
@@ -26,9 +25,8 @@ function AuditLog({ userId }: { userId: string }) {
       .listUserAudit(userId, page, AUDIT_PAGE_SIZE)
       .then((result) => {
         if (cancelled) return
-        setEvents((current) => (page === 1 ? result.items : [...current, ...result.items]))
+        setEvents(result.items)
         setTotal(result.total)
-        setLoadedPage(page)
       })
       .catch((caught: unknown) => {
         if (!cancelled) setError(describeError(caught))
@@ -42,29 +40,20 @@ function AuditLog({ userId }: { userId: string }) {
     <div className="rounded-2xl border border-line bg-surface p-6">
       <p className="font-display text-lg font-bold">Registro de auditoría {total > 0 && <span className="ml-2 rounded-lg bg-paper px-2 py-1 font-mono text-xs text-faint">{total}</span>}</p>
       {error && <Alert tone="error">{error}</Alert>}
-      {!loading && !error && events.length === 0 && <p className="mt-3 text-sm text-muted">Sin eventos registrados.</p>}
+      {!loading && !error && events?.length === 0 && <p className="mt-3 text-sm text-muted">Sin eventos registrados.</p>}
       <ul className="mt-3 divide-y divide-line" aria-label="Registro de auditoría">
-        {events.map((event) => (
+        {events?.map((event) => (
           <li key={event.id} className="flex items-center gap-3 py-3 text-sm">
             <span className={`size-2 shrink-0 rounded-full ${event.outcome === 'denied' ? 'bg-danger' : 'bg-success'}`} />
             <p>
-              <span className="font-semibold">{auditActionLabel(event.action)}</span> <span className="text-muted">({event.action}) · {event.resourceType} · {event.outcome === 'denied' ? 'denegado' : 'permitido'} · {event.actorRole ? `${event.actorRole === 'admin' ? 'Administrador' : event.actorRole === 'manager' ? 'Gestor' : 'Voluntario'} ${event.actorId?.slice(0, 8) ?? ''}` : 'Sistema'} · </span>
+              <span className="font-semibold">{auditActionLabel(event.action)}</span> <span className="text-muted">{auditActionLabel(event.action) === event.action ? '' : `(${event.action}) · `}{event.resourceType} · {event.outcome === 'denied' ? 'denegado' : 'permitido'} · {event.actorRole ? `${event.actorRole === 'admin' ? 'Administrador' : event.actorRole === 'manager' ? 'Gestor' : 'Voluntario'} ${event.actorId?.slice(0, 8) ?? ''}` : 'Sistema'} · </span>
               <span className="font-mono text-faint">{formatDateTime(event.occurredAt)}</span>
             </p>
           </li>
         ))}
       </ul>
       {loading && <AdminAuditSkeleton />}
-      {events.length < total && (
-        <button
-          type="button"
-          disabled={loading}
-          onClick={() => setPage((current) => current + 1)}
-          className="focus-ring mt-3 rounded-md border border-line px-3 py-1.5 text-sm font-semibold hover:bg-paper disabled:opacity-60"
-        >
-          Ver más
-        </button>
-      )}
+      {total > 0 && <div className="mt-4 overflow-hidden rounded-xl border border-line"><AdminPagination ariaLabel="Paginación de auditoría" page={page} pageSize={AUDIT_PAGE_SIZE} total={total} onPageChange={(next) => { setPage(next); setEvents(null); setError(null) }} /></div>}
     </div>
   )
 }

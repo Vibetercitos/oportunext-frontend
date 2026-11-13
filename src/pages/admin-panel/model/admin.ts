@@ -118,6 +118,8 @@ export function formatDateTime(iso: string): string {
 export function auditActionLabel(action: string): string {
   const labels: Record<string, string> = {
     'cv.read': 'Acceso al CV',
+    'profile.access_granted': 'Acceso al perfil permitido',
+    'profile.access_denied': 'Acceso al perfil denegado',
     'user.activate': 'Cuenta activada',
     'user.deactivate': 'Cuenta desactivada',
     'organization.activate': 'Organización activada',

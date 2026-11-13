@@ -1,0 +1,2 @@
+- [x] Reemplazar `Ver más` por paginación de servidor.
+- [x] Verificar navegación, total y cambio de usuario.

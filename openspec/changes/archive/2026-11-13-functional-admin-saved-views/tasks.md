@@ -1,0 +1,3 @@
+- [x] Implementar almacenamiento validado y flujo visible de guardar, aplicar y eliminar.
+- [x] Probar persistencia y restauración de todos los criterios.
+- [x] Ejecutar pruebas, compilación y lint; archivar la spec.
