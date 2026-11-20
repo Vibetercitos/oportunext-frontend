@@ -46,6 +46,10 @@ export function createOrganizationProfileBackend(organizationId = 'org-1') {
     publishedOpportunities: [],
   }
   const requests: { method: string; path: string }[] = []
+  /** Cloudinary-style signed form (`POST` multipart) instead of a presigned `PUT`. */
+  let signedUploads = false
+  /** Every signed form the client posted, for assertions. */
+  const signedForms: FormData[] = []
 
   async function bodyOf(request: Request): Promise<Record<string, unknown>> {
     const text = await request.text()
@@ -79,12 +83,25 @@ export function createOrganizationProfileBackend(organizationId = 'org-1') {
       if (params.id !== organizationId) return error(403, 'FORBIDDEN')
       const body = await bodyOf(request)
       const key = next(String(body.type))
-      return HttpResponse.json({
-        uploadUrl: url(`/__upload__/${key}`),
-        key,
-        expiresInSeconds: 300,
-        requiredHeaders: { 'Content-Type': String(body.contentType) },
-      })
+      return HttpResponse.json(
+        signedUploads
+          ? {
+              method: 'POST',
+              uploadUrl: url(`/__upload__/${key}`),
+              key,
+              expiresInSeconds: 3600,
+              requiredHeaders: {},
+              fields: { public_id: key, signature: 'signed' },
+            }
+          : {
+              method: 'PUT',
+              uploadUrl: url(`/__upload__/${key}`),
+              key,
+              expiresInSeconds: 300,
+              requiredHeaders: { 'Content-Type': String(body.contentType) },
+              fields: {},
+            },
+      )
     }),
 
     http.post(url('/organizaciones/:id/imagenes/logo/confirmar'), async ({ params, request }) => {
@@ -104,6 +121,12 @@ export function createOrganizationProfileBackend(organizationId = 'org-1') {
     // Stands in for the presigned S3 PUT the client uploads the file to.
     http.put(url('/__upload__/:key'), () => new HttpResponse(null, { status: 200 })),
 
+    // Stands in for Cloudinary's signed upload form.
+    http.post(url('/__upload__/:key'), async ({ request, params }) => {
+      signedForms.push(await request.formData())
+      return HttpResponse.json({ public_id: params.key })
+    }),
+
     // Stands in for the CDN the client renders uploaded images from.
     http.get('https://cdn.test/*', () => new HttpResponse(null, { status: 200 })),
   ]
@@ -113,6 +136,14 @@ export function createOrganizationProfileBackend(organizationId = 'org-1') {
 
     requestsTo(path: string) {
       return requests.filter((r) => r.path === path)
+    },
+
+    useSignedUploads(): void {
+      signedUploads = true
+    },
+
+    signedForms() {
+      return signedForms
     },
 
     setProfile(partial: Partial<FakeOrganizationProfile>): void {

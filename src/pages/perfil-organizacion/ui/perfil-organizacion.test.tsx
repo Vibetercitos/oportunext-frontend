@@ -61,6 +61,21 @@ describe('Mi organización (gestor)', () => {
     expect(backend.currentProfile().logoUrl).toBeTruthy()
   })
 
+  it('Cambiar logo con subida firmada (Cloudinary): lo sube por formulario y lo refleja', async () => {
+    backend.useSignedUploads()
+    loginAsManager()
+    await renderRoute(<MiOrganizacionPage />, { path: '/manager/organization' })
+    await expect.element(page.getByLabelText('Descripción')).toBeInTheDocument()
+    const image = new File(['img'], 'logo.png', { type: 'image/png' })
+
+    await page.getByLabelText('Cambiar logo').upload(image)
+
+    await expect.element(page.getByRole('img', { name: 'Techo Perú' }).first()).toBeVisible()
+    expect(backend.currentProfile().logoUrl).toBeTruthy()
+    expect(backend.signedForms()).toHaveLength(1)
+    expect(backend.signedForms()[0].get('signature')).toBe('signed')
+  })
+
   it('Elegir una causa: guarda la categoría seleccionada', async () => {
     loginAsManager()
     await renderRoute(<MiOrganizacionPage />, { path: '/manager/organization' })
