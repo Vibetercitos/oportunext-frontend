@@ -1,12 +1,7 @@
-import { apiRequest } from '@/shared/api'
+import { apiRequest, type UploadTarget } from '@/shared/api'
 import type { OrganizationProfile, SaveOrganizationProfilePayload } from '../model/organization-profile'
 
-export interface UploadTarget {
-  uploadUrl: string
-  key: string
-  expiresInSeconds: number
-  requiredHeaders: Record<string, string>
-}
+export { uploadToTarget } from '@/shared/api'
 
 export type OrganizationImageType = 'logo' | 'gallery'
 
@@ -38,13 +33,4 @@ export const organizationProfileApi = {
       method: 'POST',
       body: { key },
     }),
-}
-
-export async function uploadToTarget(file: File, target: UploadTarget): Promise<void> {
-  const response = await fetch(target.uploadUrl, {
-    method: 'PUT',
-    headers: target.requiredHeaders,
-    body: file,
-  })
-  if (!response.ok) throw new Error('UPLOAD_FAILED')
 }

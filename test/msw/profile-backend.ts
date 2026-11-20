@@ -92,6 +92,28 @@ export function createProfileBackend() {
   let counter = 0
   const next = (prefix: string) => `${prefix}-${++counter}`
   const forced = new Map<string, () => Response>()
+  /** Cloudinary-style signed form (`POST` multipart) instead of a presigned `PUT`. */
+  let signedUploads = false
+  const uploadTarget = (key: string, contentType: string) =>
+    signedUploads
+      ? {
+          method: 'POST',
+          uploadUrl: url(`/__upload__/${key}`),
+          key,
+          expiresInSeconds: 3600,
+          requiredHeaders: {},
+          fields: { public_id: key, signature: 'signed' },
+        }
+      : {
+          method: 'PUT',
+          uploadUrl: url(`/__upload__/${key}`),
+          key,
+          expiresInSeconds: 300,
+          requiredHeaders: { 'Content-Type': contentType },
+          fields: {},
+        }
+  /** Every signed form the client posted, for assertions. */
+  const signedForms: FormData[] = []
   /** Every request received, for assertions (e.g. the client never sent it). */
   const requests: { method: string; path: string }[] = []
 
@@ -146,15 +168,9 @@ export function createProfileBackend() {
       return HttpResponse.json(view(profile))
     }),
 
-    http.post(url('/perfil/cv/upload-url'), () => {
-      const key = next('cv')
-      return HttpResponse.json({
-        uploadUrl: url(`/__upload__/${key}`),
-        key,
-        expiresInSeconds: 300,
-        requiredHeaders: { 'Content-Type': 'application/pdf' },
-      })
-    }),
+    http.post(url('/perfil/cv/upload-url'), () =>
+      HttpResponse.json(uploadTarget(next('cv'), 'application/pdf')),
+    ),
 
     http.post(url('/perfil/cv/confirmar'), () => {
       profile = { ...profile, hasCv: true }
@@ -163,13 +179,7 @@ export function createProfileBackend() {
 
     http.post(url('/perfil/imagenes/upload-url'), async ({ request }) => {
       const body = await bodyOf(request)
-      const key = next(String(body.type))
-      return HttpResponse.json({
-        uploadUrl: url(`/__upload__/${key}`),
-        key,
-        expiresInSeconds: 300,
-        requiredHeaders: { 'Content-Type': String(body.contentType) },
-      })
+      return HttpResponse.json(uploadTarget(next(String(body.type)), String(body.contentType)))
     }),
 
     http.post(url('/perfil/imagenes/confirmar'), async ({ request }) => {
@@ -186,6 +196,12 @@ export function createProfileBackend() {
     // Stands in for the presigned S3 PUT the client uploads the file to.
     http.put(url('/__upload__/:key'), () => new HttpResponse(null, { status: 200 })),
 
+    // Stands in for Cloudinary's signed upload form.
+    http.post(url('/__upload__/:key'), async ({ request, params }) => {
+      signedForms.push(await request.formData())
+      return HttpResponse.json({ public_id: params.key })
+    }),
+
     // Stands in for the CDN the client renders uploaded images from.
     http.get('https://cdn.test/*', () => new HttpResponse(null, { status: 200 })),
   ]
@@ -195,6 +211,14 @@ export function createProfileBackend() {
 
     requestsTo(path: string) {
       return requests.filter((r) => r.path === path)
+    },
+
+    useSignedUploads(): void {
+      signedUploads = true
+    },
+
+    signedForms() {
+      return signedForms
     },
 
     setProfile(partial: Partial<FakeProfile>): void {

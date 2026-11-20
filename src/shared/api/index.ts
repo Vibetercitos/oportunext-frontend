@@ -11,3 +11,5 @@ export type {
   TokenPair,
 } from './contract'
 export { ApiError, describeError, isApiError, NetworkError } from './errors'
+export { uploadToTarget } from './upload'
+export type { UploadTarget } from './upload'

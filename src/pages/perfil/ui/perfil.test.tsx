@@ -112,6 +112,20 @@ describe('Mi perfil: edición', () => {
     expect(backend.currentProfile().hasCv).toBe(true)
   })
 
+  it('Subir el CV con subida firmada (Cloudinary): lo sube por formulario y lo deja vigente', async () => {
+    backend.useSignedUploads()
+    backend.setProfile({ firstName: 'Ana', lastName: 'Torres', documentType: 'dni', documentNumber: '12345678' })
+    await openEditForm()
+    const pdf = new File(['%PDF-1.4'], 'cv.pdf', { type: 'application/pdf' })
+
+    await page.getByLabelText('Subir CV').upload(pdf)
+
+    await expect.element(page.getByRole('status')).toHaveTextContent('CV actualizado')
+    expect(backend.currentProfile().hasCv).toBe(true)
+    expect(backend.signedForms()).toHaveLength(1)
+    expect((backend.signedForms()[0].get('file') as File).name).toBe('cv.pdf')
+  })
+
   it('Archivo no soportado: lo rechaza antes de subirlo y explica por qué', async () => {
     await openEditForm()
     const notPdf = new File(['hola'], 'cv.txt', { type: 'text/plain' })
