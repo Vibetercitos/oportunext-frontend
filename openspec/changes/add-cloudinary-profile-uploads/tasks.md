@@ -14,9 +14,13 @@
 - [x] 2.2 `perfil.test.tsx`: subir el CV con una subida firmada `POST` lo deja como vigente
 - [x] 2.3 Test de organización: subir el logo con una subida firmada `POST` lo muestra
 
-## 3. Verificación
+## 3. Vista previa del CV
 
-- [x] 3.1 Correr `npm run lint`, `npx tsc -b --noEmit`, `npm run lint:fsd`, `npm test` y `npm run build` sin errores
+- [x] 3.0 Agregar `frame-src https://api.cloudinary.com` a la CSP de `vite.config.ts`, para que el `iframe` del CV del postulante no quede en blanco
+
+## 4. Verificación
+
+- [x] 4.1 Correr `npm run lint`, `npx tsc -b --noEmit`, `npm run lint:fsd`, `npm test` y `npm run build` sin errores
 
 ## Workflow follow-up
 
