@@ -33,6 +33,8 @@ function securityMetaTags(apiUrl: string, mapTileUrl: string): Plugin {
     "style-src 'self'",
     `connect-src 'self' ${new URL(apiUrl).origin} ${CLOUDINARY_UPLOAD_ORIGIN}`,
     `img-src 'self' data: ${tileOrigin(mapTileUrl)} ${CLOUDINARY_DELIVERY_ORIGIN}`,
+    // The manager previews an applicant's CV: a signed, expiring PDF link from Cloudinary.
+    `frame-src ${CLOUDINARY_UPLOAD_ORIGIN}`,
     "font-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
