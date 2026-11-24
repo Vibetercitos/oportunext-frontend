@@ -70,6 +70,20 @@ export function createSearchBackend(opportunities: FakeOpportunity[] = []) {
     /** District names written in the volunteer's profile; null = none. */
     profilePoint: null as { lat: number; lng: number; place: string } | null,
     requests: [] as URLSearchParams[],
+    /** Answer of `GET /recommendations`; 'error' answers 500. Empty by default. */
+    recommendations: {
+      modelVersion: 'content-v1',
+      profileComplete: true,
+      warnings: [] as string[],
+      items: [] as Array<{ opportunity: unknown; score: number; reasons: string[]; warnings: string[] }>,
+    } as
+      | 'error'
+      | {
+          modelVersion: string
+          profileComplete: boolean
+          warnings: string[]
+          items: Array<{ opportunity: unknown; score: number; reasons: string[]; warnings: string[] }>
+        },
   }
 
   function referenceOf(params: URLSearchParams): SearchReference | 'missing' | null {
@@ -97,6 +111,12 @@ export function createSearchBackend(opportunities: FakeOpportunity[] = []) {
 
   const handlers = [
     ...locationHandlers(),
+
+    http.get(url('/recommendations'), () =>
+      state.recommendations === 'error'
+        ? HttpResponse.json({ statusCode: 500, code: 'INTERNAL_ERROR', message: 'INTERNAL_ERROR' }, { status: 500 })
+        : HttpResponse.json(state.recommendations),
+    ),
 
     http.get(url('/opportunities'), ({ request }) => {
       const params = new URL(request.url).searchParams

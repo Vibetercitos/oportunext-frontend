@@ -16,6 +16,7 @@ import {
   type SearchFilters,
 } from '../model/search-filters'
 import { OpportunitiesMap } from './OpportunitiesMap'
+import { RecommendedOpportunities } from './RecommendedOpportunities'
 import { SearchFiltersPanel } from './SearchFiltersPanel'
 
 const PAGE_SIZE = 12
@@ -263,6 +264,8 @@ export function BuscarConvocatoriasPage() {
         </div>
         {viewToggle}
       </div>
+
+      {!hasFilters(filters) && filters.page === 1 && <RecommendedOpportunities />}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr]">
         <SearchFiltersPanel filters={filters} onChange={change} onClear={clear} nearStatus={nearStatus} />
