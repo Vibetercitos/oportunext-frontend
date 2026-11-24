@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { generatePath, Link } from 'react-router'
 import { CATEGORY_META, categoryOf } from '@/entities/categoria/@x/convocatoria'
 import { ROUTES } from '@/shared/config'
@@ -16,10 +17,14 @@ export interface OpportunityCardProps {
   number?: number
   /** Passed to the detail so it can show the same distance. */
   reference?: SearchReference | null
+  /** Shown over the image's bottom right corner, clear of its arch (e.g. a recommendation's affinity). */
+  badge?: ReactNode
+  /** Extra content inside the card, below the distance; the card then fills its cell's height. */
+  children?: ReactNode
 }
 
 /** Card of the "Descubrir" mock over an opportunity from the search API. */
-export function OpportunityCard({ opportunity, variant = 'compact', number, reference = null }: OpportunityCardProps) {
+export function OpportunityCard({ opportunity, variant = 'compact', number, reference = null, badge, children }: OpportunityCardProps) {
   const meta = opportunity.category ? CATEGORY_META[categoryOf(opportunity.category)] : null
   const href = generatePath(ROUTES.opportunityDetail, { id: opportunity.id })
   const when = [
@@ -34,7 +39,7 @@ export function OpportunityCard({ opportunity, variant = 'compact', number, refe
       aria-label={opportunity.title}
       className={`group overflow-hidden rounded-[24px] border border-line bg-surface transition hover:-translate-y-1 hover:shadow-card ${
         variant === 'featured' ? 'md:grid md:grid-cols-[0.95fr_1.05fr]' : 'p-3'
-      }`}
+      } ${children ? 'flex h-full flex-col' : ''}`}
     >
       <div className={`relative overflow-hidden ${variant === 'featured' ? 'min-h-56 rounded-r-[160px]' : 'h-44 rounded-t-[110px]'} ${meta?.gradient ?? 'bg-neutral-soft'}`}>
         {opportunity.coverImage && (
@@ -47,6 +52,7 @@ export function OpportunityCard({ opportunity, variant = 'compact', number, refe
             {number}
           </span>
         )}
+        {badge && <div className="absolute bottom-3 right-3">{badge}</div>}
       </div>
       <div className={`${variant === 'featured' ? 'flex flex-col justify-between p-6' : 'space-y-3 px-2 pb-1 pt-4'}`}>
         {meta && (
@@ -85,6 +91,7 @@ export function OpportunityCard({ opportunity, variant = 'compact', number, refe
           </Link>
         </div>
       </div>
+      {children && <div className="mt-3 flex-1 border-t border-line px-2 pb-1 pt-3">{children}</div>}
     </article>
   )
 }

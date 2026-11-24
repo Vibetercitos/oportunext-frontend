@@ -302,5 +302,10 @@ describe('Recomendadas para ti: carrusel', () => {
 
     await expect.poll(() => track.scrollLeft).toBeGreaterThan(start + 100)
     await expect.element(previous).toBeEnabled()
+    await expect.element(section.getByRole('button', { name: 'Ir al grupo 2 de 2' })).toHaveAttribute('aria-current', 'true')
+
+    await section.getByRole('button', { name: 'Ir al grupo 1 de 2' }).click()
+
+    await expect.element(previous).toBeDisabled()
   })
 })
