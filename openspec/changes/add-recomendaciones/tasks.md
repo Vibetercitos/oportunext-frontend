@@ -11,7 +11,8 @@
 
 - [x] 2.1 `RecommendedOpportunities`: tarjeta de la búsqueda más afinidad, razones y advertencias; aviso con enlace a "Mi perfil"; no se muestra si falla
 - [x] 2.2 La página monta la sección solo en la vista de lista y sin filtros
-- [x] 2.3 Tests: ver recomendaciones con razones y advertencias, perfil incompleto, se oculta con filtros, falla sin romper la búsqueda
+- [x] 2.2b Carrusel de una fila con flechas (sin avance automático) y ajuste por tarjeta
+- [x] 2.3 Tests: ver recomendaciones con razones y advertencias, perfil incompleto, se oculta con filtros, falla sin romper la búsqueda, el carrusel avanza con las flechas
 
 ## 3. Verificación
 

@@ -271,3 +271,36 @@ describe('Recomendadas para ti', () => {
     await expect.element(page.getByRole('region', { name: 'Recomendadas para ti' })).not.toBeInTheDocument()
   })
 })
+
+describe('Recomendadas para ti: carrusel', () => {
+  it('Muestra todas en una fila y avanza con las flechas, sin moverse solo', async () => {
+    await page.viewport(1280, 900)
+    backend.state.recommendations = {
+      modelVersion: 'content-v1',
+      profileComplete: true,
+      warnings: [],
+      items: ['Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco'].map((title, index) => ({
+        opportunity: recommended(`Recomendada ${title}`),
+        score: 90 - index,
+        reasons: [],
+        warnings: [],
+      })),
+    }
+
+    await render()
+
+    const section = page.getByRole('region', { name: 'Recomendadas para ti' })
+    await expect.element(section.getByRole('article', { name: 'Recomendada Cinco' })).toBeInTheDocument()
+    const previous = section.getByRole('button', { name: 'Recomendaciones anteriores' })
+    const next = section.getByRole('button', { name: 'Más recomendaciones' })
+    await expect.element(previous).toBeDisabled()
+    await expect.element(next).toBeEnabled()
+    const track = section.getByRole('list').first().element() as HTMLElement
+    const start = track.scrollLeft
+
+    await next.click()
+
+    await expect.poll(() => track.scrollLeft).toBeGreaterThan(start + 100)
+    await expect.element(previous).toBeEnabled()
+  })
+})
