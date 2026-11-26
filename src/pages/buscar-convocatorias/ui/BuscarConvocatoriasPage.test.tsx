@@ -188,3 +188,124 @@ describe('Buscar convocatorias', () => {
     expect(lastRequest().get('category')).toBe('education')
   })
 })
+
+/** A search result as the recommendations carry it. */
+function recommended(title: string) {
+  const { description: _d, requirements: _r, address: _a, gallery: _g, districtCode: _c, ...opportunity } = fakeOpportunity({
+    title,
+    category: 'education',
+  })
+  return opportunity
+}
+
+describe('Recomendadas para ti', () => {
+  it('Ver recomendaciones: cada una con su afinidad, razones y advertencias', async () => {
+    backend.state.recommendations = {
+      modelVersion: 'content-v1',
+      profileComplete: true,
+      warnings: [],
+      items: [
+        {
+          opportunity: recommended('Mentoría escolar'),
+          score: 81,
+          reasons: ['Coincide en Trabajo con niños.', 'Es de Educación, una causa que te interesa.'],
+          warnings: [],
+        },
+        {
+          opportunity: recommended('Refuerzo de matemática'),
+          score: 52,
+          reasons: ['Coincide en Matemática.'],
+          warnings: ['El horario no coincide con tu disponibilidad.'],
+        },
+      ],
+    }
+
+    await render()
+
+    const section = page.getByRole('region', { name: 'Recomendadas para ti' })
+    await expect.element(section.getByRole('article', { name: 'Mentoría escolar' })).toBeVisible()
+    await expect.element(section.getByText('81 % de afinidad')).toBeVisible()
+    await expect
+      .element(section.getByRole('list', { name: 'Por qué te recomendamos Mentoría escolar' }))
+      .toHaveTextContent('Coincide en Trabajo con niños.')
+    await expect
+      .element(section.getByRole('list', { name: 'Ten en cuenta sobre Refuerzo de matemática' }))
+      .toHaveTextContent('El horario no coincide con tu disponibilidad.')
+  })
+
+  it('Perfil incompleto: muestra el aviso con un enlace a Mi perfil', async () => {
+    backend.state.recommendations = {
+      modelVersion: 'content-v1',
+      profileComplete: false,
+      warnings: ['Completa tu perfil para recibir recomendaciones.'],
+      items: [],
+    }
+
+    await render()
+
+    const section = page.getByRole('region', { name: 'Recomendadas para ti' })
+    await expect.element(section.getByText('Completa tu perfil para recibir recomendaciones.')).toBeVisible()
+    await expect.element(section.getByRole('link', { name: 'Ir a mi perfil' })).toHaveAttribute('href', ROUTES.profile)
+  })
+
+  it('Búsqueda con filtros: la sección deja de mostrarse', async () => {
+    backend.state.recommendations = {
+      modelVersion: 'content-v1',
+      profileComplete: true,
+      warnings: [],
+      items: [{ opportunity: recommended('Mentoría escolar'), score: 81, reasons: [], warnings: [] }],
+    }
+
+    await render(`${ROUTES.search}?category=education`)
+
+    await expect.element(page.getByRole('article', { name: 'Apoyo escolar' })).toBeVisible()
+    await expect.element(page.getByRole('region', { name: 'Recomendadas para ti' })).not.toBeInTheDocument()
+  })
+
+  it('Recomendaciones no disponibles: no muestra la sección y la búsqueda funciona', async () => {
+    backend.state.recommendations = 'error'
+
+    await render()
+
+    await expect.element(page.getByRole('article', { name: 'Apoyo escolar' })).toBeVisible()
+    await expect.element(page.getByRole('region', { name: 'Recomendadas para ti' })).not.toBeInTheDocument()
+  })
+})
+
+describe('Recomendadas para ti: carrusel', () => {
+  it('Muestra todas en una fila y avanza con las flechas, sin moverse solo', async () => {
+    await page.viewport(1280, 900)
+    backend.state.recommendations = {
+      modelVersion: 'content-v1',
+      profileComplete: true,
+      warnings: [],
+      items: ['Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco'].map((title, index) => ({
+        opportunity: recommended(`Recomendada ${title}`),
+        score: 90 - index,
+        reasons: [],
+        warnings: [],
+      })),
+    }
+
+    await render()
+
+    const section = page.getByRole('region', { name: 'Recomendadas para ti' })
+    await expect.element(section.getByRole('article', { name: 'Recomendada Cinco' })).toBeInTheDocument()
+    const previous = section.getByRole('button', { name: 'Recomendaciones anteriores' })
+    const next = section.getByRole('button', { name: 'Más recomendaciones' })
+    await expect.element(previous).toBeDisabled()
+    await expect.element(next).toBeEnabled()
+    const track = section.getByRole('list').first().element() as HTMLElement
+    const start = track.scrollLeft
+
+    await next.click()
+
+    await expect.poll(() => track.scrollLeft).toBeGreaterThan(start + 100)
+    await expect.element(previous).toBeEnabled()
+    await expect.element(section.getByRole('button', { name: 'Ir al grupo 2 de 2' })).toHaveAttribute('aria-current', 'true')
+
+    await section.getByRole('button', { name: 'Ir al grupo 1 de 2' }).click()
+
+    await expect.element(previous).toBeDisabled()
+  })
+})
