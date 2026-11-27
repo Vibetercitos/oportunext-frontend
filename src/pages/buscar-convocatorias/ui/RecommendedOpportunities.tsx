@@ -104,6 +104,7 @@ export function RecommendedOpportunities() {
               >
                 <OpportunityCard
                   opportunity={item.opportunity}
+                  onOpen={() => reportClick(item.id)}
                   badge={
                     <span className="rounded-full bg-surface/95 px-3 py-1 text-xs font-bold text-success-text shadow-soft">
                       {item.score} % de afinidad
@@ -152,6 +153,14 @@ export function RecommendedOpportunities() {
       )}
     </section>
   )
+}
+
+/**
+ * Tells the backend the volunteer opened a recommendation. Fire and forget:
+ * the navigation does not wait for it, and a failure stays invisible.
+ */
+function reportClick(id: string | undefined) {
+  if (id) recommendationsApi.click(id).catch(() => {})
 }
 
 /** Soft fade on the side that still has cards, instead of a scrollbar. */

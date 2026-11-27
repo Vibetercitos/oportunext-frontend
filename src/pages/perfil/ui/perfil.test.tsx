@@ -1,3 +1,4 @@
+import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { createProfileBackend, type ProfileBackend } from '@test/msw/profile-backend'
@@ -5,6 +6,7 @@ import { worker } from '@test/msw/worker'
 import { renderRoute } from '@test/support/render-route'
 import { endSession, startSession } from '@/entities/session'
 import { configureApi } from '@/shared/api'
+import { API_URL } from '@/shared/config'
 import { PerfilPage } from './PerfilPage'
 
 let backend: ProfileBackend
@@ -212,5 +214,75 @@ describe('Mi perfil: edición', () => {
     await expect.element(page.getByText('¡Listo para postular!')).toBeVisible()
     await expect.element(page.getByText('100%')).toBeVisible()
     expect(backend.currentProfile().profilePhotoUrl).toBeNull()
+  })
+})
+
+describe('Mi perfil: ubicación elegida del catálogo', () => {
+  const save = async () => {
+    await page.getByRole('button', { name: 'Guardar cambios' }).click()
+    await expect.element(page.getByRole('status').filter({ hasText: 'Perfil guardado' })).toBeVisible()
+  }
+  const location = () => {
+    const { department, province, district } = backend.currentProfile()
+    return { department, province, district }
+  }
+  const required = { firstName: 'Ana', lastName: 'Torres', documentType: 'dni' as const, documentNumber: '12345678' }
+
+  it('Elegir la ubicación: guarda los nombres tal como vienen del catálogo', async () => {
+    backend.setProfile(required)
+    await openEditForm()
+
+    await page.getByLabelText('Departamento').selectOptions('Lima')
+    await page.getByLabelText('Provincia').selectOptions('Lima')
+    await page.getByLabelText('Distrito').selectOptions('Miraflores')
+    await save()
+
+    expect(location()).toEqual({ department: 'Lima', province: 'Lima', district: 'Miraflores' })
+  })
+
+  it('Cambiar el departamento: vacía la provincia y el distrito', async () => {
+    backend.setProfile({ ...required, department: 'Cusco', province: 'Cusco', district: 'Wanchaq' })
+    await openEditForm()
+    await expect.element(page.getByLabelText('Distrito')).toHaveDisplayValue('Wanchaq')
+
+    await page.getByLabelText('Departamento').selectOptions('Lima')
+
+    await expect.element(page.getByLabelText('Provincia')).toHaveValue('')
+    await expect.element(page.getByLabelText('Distrito')).toBeDisabled()
+  })
+
+  it('Ubicación guardada que coincide: se preselecciona sin importar mayúsculas ni tildes', async () => {
+    backend.setProfile({ ...required, department: 'CUSCO', province: 'cusco', district: 'Wánchaq' })
+    await openEditForm()
+
+    await expect.element(page.getByLabelText('Departamento')).toHaveDisplayValue('Cusco')
+    await expect.element(page.getByLabelText('Distrito')).toHaveDisplayValue('Wanchaq')
+    await save()
+
+    expect(location()).toEqual({ department: 'Cusco', province: 'Cusco', district: 'Wanchaq' })
+  })
+
+  it('Ubicación guardada que no coincide: avisa, muestra lo guardado y no lo borra al guardar', async () => {
+    backend.setProfile({ ...required, department: 'Lima', province: 'Lima', district: 'SJL' })
+    await openEditForm()
+
+    await expect.element(page.getByText('Tenías escrito «SJL, Lima, Lima»')).toBeVisible()
+    await expect.element(page.getByLabelText('Distrito')).toHaveValue('')
+    await save()
+
+    expect(location()).toEqual({ department: 'Lima', province: 'Lima', district: 'SJL' })
+  })
+
+  it('El catálogo no carga: avisa y guarda el resto sin cambiar la ubicación', async () => {
+    worker.use(http.get(`${API_URL}/locations/departments`, () => HttpResponse.json({}, { status: 500 })))
+    backend.setProfile({ ...required, department: 'Cusco', province: 'Cusco', district: 'Wanchaq' })
+    await openEditForm()
+
+    await expect.element(page.getByText('No pudimos cargar las ubicaciones')).toBeVisible()
+    await page.getByLabelText('Apellidos').fill('Quispe')
+    await save()
+
+    expect(backend.currentProfile().lastName).toBe('Quispe')
+    expect(location()).toEqual({ department: 'Cusco', province: 'Cusco', district: 'Wanchaq' })
   })
 })

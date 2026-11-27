@@ -272,6 +272,52 @@ describe('Recomendadas para ti', () => {
   })
 })
 
+describe('Recomendadas para ti: clic', () => {
+  const renderWithDetail = () =>
+    renderRoute(<BuscarConvocatoriasPage />, {
+      path: ROUTES.search,
+      routes: [{ path: ROUTES.opportunityDetail, element: <h1>Detalle</h1> }],
+    })
+
+  beforeEach(() => {
+    backend.state.recommendations = {
+      modelVersion: 'content-v1',
+      profileComplete: true,
+      warnings: [],
+      items: [{ id: 'rec-1', opportunity: recommended('Mentoría escolar'), score: 81, reasons: [], warnings: [] }],
+    }
+  })
+
+  it('Abrir una recomendación: avisa el clic con su id y abre el detalle', async () => {
+    await renderWithDetail()
+
+    await page.getByRole('region', { name: 'Recomendadas para ti' }).getByRole('link', { name: 'Ver Mentoría escolar' }).click()
+
+    await expect.element(page.getByRole('heading', { name: 'Detalle' })).toBeVisible()
+    await expect.poll(() => backend.state.clicks).toEqual(['rec-1'])
+  })
+
+  it('El aviso falla: abre el detalle igual y no muestra ningún error', async () => {
+    backend.state.clickFails = true
+    await renderWithDetail()
+
+    await page.getByRole('region', { name: 'Recomendadas para ti' }).getByRole('link', { name: 'Ver Mentoría escolar' }).click()
+
+    await expect.element(page.getByRole('heading', { name: 'Detalle' })).toBeVisible()
+    await expect.poll(() => backend.state.clicks).toEqual(['rec-1'])
+    await expect.element(page.getByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('Abrir desde la búsqueda: no avisa ningún clic de recomendación', async () => {
+    await renderWithDetail()
+
+    await page.getByRole('region', { name: 'Resultados' }).getByRole('link', { name: 'Ver Apoyo escolar' }).click()
+
+    await expect.element(page.getByRole('heading', { name: 'Detalle' })).toBeVisible()
+    expect(backend.state.clicks).toEqual([])
+  })
+})
+
 describe('Recomendadas para ti: carrusel', () => {
   it('Muestra todas en una fila y avanza con las flechas, sin moverse solo', async () => {
     await page.viewport(1280, 900)

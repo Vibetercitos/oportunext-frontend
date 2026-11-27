@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import type { ApiErrorBody } from '@/shared/api'
 import { API_URL } from '@/shared/config'
+import { locationHandlers } from './opportunity-backend'
 
 /**
  * In-memory fake of oportunext-backend's `perfiles` API, following the
@@ -133,6 +134,7 @@ export function createProfileBackend() {
   }
 
   const handlers = [
+    ...locationHandlers(),
     http.get(url('/perfil'), () => {
       const forcedResponse = intercept('GET', '/perfil')
       if (forcedResponse) return forcedResponse
