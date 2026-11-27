@@ -75,15 +75,19 @@ export function createSearchBackend(opportunities: FakeOpportunity[] = []) {
       modelVersion: 'content-v1',
       profileComplete: true,
       warnings: [] as string[],
-      items: [] as Array<{ opportunity: unknown; score: number; reasons: string[]; warnings: string[] }>,
+      items: [] as Array<{ id?: string; opportunity: unknown; score: number; reasons: string[]; warnings: string[] }>,
     } as
       | 'error'
       | {
           modelVersion: string
           profileComplete: boolean
           warnings: string[]
-          items: Array<{ opportunity: unknown; score: number; reasons: string[]; warnings: string[] }>
+          items: Array<{ id?: string; opportunity: unknown; score: number; reasons: string[]; warnings: string[] }>
         },
+    /** Ids received by `POST /recommendations/:id/click`, in order. */
+    clicks: [] as string[],
+    /** Whether that endpoint answers 500. */
+    clickFails: false,
   }
 
   function referenceOf(params: URLSearchParams): SearchReference | 'missing' | null {
@@ -117,6 +121,13 @@ export function createSearchBackend(opportunities: FakeOpportunity[] = []) {
         ? HttpResponse.json({ statusCode: 500, code: 'INTERNAL_ERROR', message: 'INTERNAL_ERROR' }, { status: 500 })
         : HttpResponse.json(state.recommendations),
     ),
+
+    http.post(url('/recommendations/:id/click'), ({ params }) => {
+      state.clicks.push(String(params.id))
+      return state.clickFails
+        ? HttpResponse.json({ statusCode: 500, code: 'INTERNAL_ERROR', message: 'INTERNAL_ERROR' }, { status: 500 })
+        : new HttpResponse(null, { status: 204 })
+    }),
 
     http.get(url('/opportunities'), ({ request }) => {
       const params = new URL(request.url).searchParams

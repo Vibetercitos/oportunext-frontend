@@ -21,10 +21,12 @@ export interface OpportunityCardProps {
   badge?: ReactNode
   /** Extra content inside the card, below the distance; the card then fills its cell's height. */
   children?: ReactNode
+  /** Called when its link to the detail is followed (e.g. to report a recommendation's click). */
+  onOpen?: () => void
 }
 
 /** Card of the "Descubrir" mock over an opportunity from the search API. */
-export function OpportunityCard({ opportunity, variant = 'compact', number, reference = null, badge, children }: OpportunityCardProps) {
+export function OpportunityCard({ opportunity, variant = 'compact', number, reference = null, badge, children, onOpen }: OpportunityCardProps) {
   const meta = opportunity.category ? CATEGORY_META[categoryOf(opportunity.category)] : null
   const href = generatePath(ROUTES.opportunityDetail, { id: opportunity.id })
   const when = [
@@ -80,6 +82,7 @@ export function OpportunityCard({ opportunity, variant = 'compact', number, refe
           <Link
             to={href}
             state={{ reference }}
+            onClick={onOpen}
             aria-label={`Ver ${opportunity.title}`}
             className={
               variant === 'featured'

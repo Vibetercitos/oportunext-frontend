@@ -9,6 +9,7 @@ import {
   type SaveProfilePayload,
   type VolunteerProfile,
 } from '../model/profile'
+import { ProfileLocationFields } from './ProfileLocationFields'
 import { SkillTagInput } from './SkillTagInput'
 
 const empty = (value: string | null | undefined) => value ?? ''
@@ -110,10 +111,10 @@ export function EditProfileForm({
       <section className="rounded-xl border border-line bg-surface p-7">
         <h2 className="font-display text-xl font-bold">¿Dónde y cuándo puedes ayudar?</h2>
         <p className="mt-1 text-sm text-muted">Esto define qué convocatorias te quedan cerca.</p>
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
-          <TextField label="Departamento" name="department" defaultValue={empty(profile.department)} />
-          <TextField label="Provincia" name="province" defaultValue={empty(profile.province)} />
-          <TextField label="Distrito" name="district" defaultValue={empty(profile.district)} />
+        <div className="mt-5">
+          <ProfileLocationFields
+            saved={{ department: profile.department, province: profile.province, district: profile.district }}
+          />
         </div>
         <label className="mt-4 block space-y-1 text-sm font-semibold text-ink">
           Disponibilidad

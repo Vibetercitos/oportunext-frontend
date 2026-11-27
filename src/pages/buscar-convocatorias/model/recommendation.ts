@@ -1,6 +1,8 @@
 import type { OpportunitySummary } from '@/entities/convocatoria'
 
 export interface Recommendation {
+  /** Id of its log entry in the backend, to report the click; missing in backends older than the feedback. */
+  id?: string
   opportunity: OpportunitySummary
   /** Affinity from 0 to 100. */
   score: number
