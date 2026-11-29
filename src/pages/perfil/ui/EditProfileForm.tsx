@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { CATEGORY_META, type CategoryValue, categoryOf } from '@/entities/categoria'
 import { TextField } from '@/shared/ui'
 import { profileApi } from '../api/profile-api'
 import {
@@ -14,14 +15,6 @@ import { SkillTagInput } from './SkillTagInput'
 
 const empty = (value: string | null | undefined) => value ?? ''
 
-const INTEREST_CLASSES: Record<string, string> = {
-  educacion: 'bg-cat-educacion-soft text-cat-educacion-text',
-  medio_ambiente: 'bg-cat-ambiente-soft text-cat-ambiente-text',
-  salud: 'bg-cat-salud-soft text-cat-salud-text',
-  cultura: 'bg-cat-cultura-soft text-cat-cultura-text',
-  alimentacion: 'bg-cat-alimentacion-soft text-cat-alimentacion-text',
-}
-
 export const PROFILE_FORM_ID = 'perfil-form'
 
 export function EditProfileForm({
@@ -36,7 +29,7 @@ export function EditProfileForm({
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [error, setError] = useState<string | null>(null)
   const [selectedSkills, setSelectedSkills] = useState<ProfileSkill[]>(profile.skills)
-  const [selectedInterests, setSelectedInterests] = useState<string[]>(profile.interests)
+  const [selectedInterests, setSelectedInterests] = useState<CategoryValue[]>(profile.interests)
 
   function setStatusAndNotify(next: typeof status) {
     setStatus(next)
@@ -73,7 +66,7 @@ export function EditProfileForm({
     }
   }
 
-  function toggleInterest(value: string) {
+  function toggleInterest(value: CategoryValue) {
     setSelectedInterests((current) =>
       current.includes(value)
         ? current.filter((interest) => interest !== value)
@@ -148,7 +141,7 @@ export function EditProfileForm({
                 onClick={() => toggleInterest(interest.value)}
                 className={`focus-ring inline-flex min-h-9 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition ${
                   selectedInterests.includes(interest.value)
-                    ? `border-transparent ${INTEREST_CLASSES[interest.value]}`
+                    ? `border-transparent ${CATEGORY_META[categoryOf(interest.value)].classes}`
                     : 'border-dashed border-line text-muted hover:bg-paper'
                 }`}
               >

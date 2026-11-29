@@ -1,8 +1,6 @@
 import { Avatar } from '@/shared/ui'
-import { categoryOptions, type OrganizationProfile } from '../model/organization-profile'
-
-const categoryLabel = (value: string | null) =>
-  categoryOptions.find((option) => option.value === value)?.label ?? value
+import { CATEGORY_META, categoryOf } from '@/entities/categoria'
+import type { OrganizationProfile } from '../model/organization-profile'
 
 /** Mirrors the "Página pública" preview from the UI design: a mini version of what /organizations/:id shows. */
 export function OrganizationPreviewCard({ profile }: { profile: OrganizationProfile }) {
@@ -28,11 +26,13 @@ export function OrganizationPreviewCard({ profile }: { profile: OrganizationProf
           )}
           <h3 className="mt-3 font-display text-lg font-extrabold">{profile.name}</h3>
           {location && <p className="text-sm text-muted">{location}</p>}
-          {profile.category && (
+          {profile.causes.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
-              <span className="rounded-full bg-cat-educacion-soft px-3 py-1 text-xs font-semibold text-cat-educacion-text">
-                {categoryLabel(profile.category)}
-              </span>
+              {profile.causes.map((cause) => (
+                <span key={cause} className={`rounded-full px-3 py-1 text-xs font-semibold ${CATEGORY_META[categoryOf(cause)].classes}`}>
+                  {CATEGORY_META[categoryOf(cause)].label}
+                </span>
+              ))}
             </div>
           )}
           {profile.description && <p className="mt-3 text-sm text-muted">{profile.description}</p>}

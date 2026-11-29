@@ -15,6 +15,8 @@ interface FakeOrganizationProfile {
   id: string
   name: string
   description: string | null
+  causes: string[]
+  /** Compatibility field of the backend: the first cause. */
   category: string | null
   department: string | null
   province: string | null
@@ -36,6 +38,7 @@ export function createOrganizationProfileBackend(organizationId = 'org-1') {
     id: organizationId,
     name: 'Techo Perú',
     description: null,
+    causes: [],
     category: null,
     department: null,
     province: null,
@@ -70,7 +73,8 @@ export function createOrganizationProfileBackend(organizationId = 'org-1') {
       profile = {
         ...profile,
         description: (body.description as string | null) ?? null,
-        category: (body.category as string | null) ?? null,
+        causes: (body.causes as string[] | undefined) ?? (body.category ? [String(body.category)] : []),
+        category: (body.causes as string[] | undefined)?.[0] ?? (body.category as string | null) ?? null,
         department: (body.department as string | null) ?? null,
         province: (body.province as string | null) ?? null,
         district: (body.district as string | null) ?? null,

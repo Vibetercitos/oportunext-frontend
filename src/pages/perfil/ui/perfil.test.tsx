@@ -217,6 +217,26 @@ describe('Mi perfil: edición', () => {
   })
 })
 
+describe('Mi perfil: causas del catálogo único', () => {
+  it('muestra animales y guarda los intereses anteriores con los códigos nuevos', async () => {
+    backend.setProfile({
+      firstName: 'Ana',
+      lastName: 'Torres',
+      documentType: 'dni',
+      documentNumber: '12345678',
+      interests: ['educacion'],
+    })
+    await openEditForm()
+
+    await expect.element(page.getByRole('button', { name: 'Educación' })).toBeVisible()
+    await page.getByRole('button', { name: 'Animales' }).click()
+    await page.getByRole('button', { name: 'Guardar cambios' }).click()
+
+    await expect.element(page.getByRole('status').filter({ hasText: 'Perfil guardado' })).toBeVisible()
+    expect(backend.currentProfile().interests).toEqual(['education', 'animals'])
+  })
+})
+
 describe('Mi perfil: ubicación elegida del catálogo', () => {
   const save = async () => {
     await page.getByRole('button', { name: 'Guardar cambios' }).click()
