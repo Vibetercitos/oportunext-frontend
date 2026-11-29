@@ -18,7 +18,9 @@ beforeEach(async () => {
   await renderRoute(<RegisterPage />, { path: '/register' })
 })
 
-async function fillForm(email: string, password: string, accept = true) {
+async function fillForm(email: string, password: string, accept = true, names = { firstName: 'Ana', lastName: 'Torres' }) {
+  await page.getByLabelText('Nombres').fill(names.firstName)
+  await page.getByLabelText('Apellidos').fill(names.lastName)
   await page.getByLabelText('Correo').fill(email)
   await page.getByLabelText('Contraseña').fill(password)
   if (accept) await page.getByLabelText('Acepto el tratamiento de mis datos personales.').click()
@@ -47,6 +49,8 @@ describe('Registro de voluntario', () => {
     await expect.element(page.getByTestId('location')).toHaveTextContent('/login')
     await expect.element(page.getByTestId('notice')).toHaveTextContent('Tu cuenta fue creada')
     expect(backend.requestsTo('/auth/register')[0].body).toEqual({
+      firstName: 'Ana',
+      lastName: 'Torres',
       email: 'ana@correo.com',
       password: PASSWORD,
       consentAccepted: true,
@@ -80,6 +84,21 @@ describe('Registro de voluntario', () => {
 
     await expect.element(page.getByText(/La contraseña es demasiado larga/)).toBeVisible()
     expect(backend.requestsTo('/auth/register')).toHaveLength(0)
+  })
+
+  it('Nombres incompletos: indica el requisito en cada campo y no envía', async () => {
+    await fillForm('ana@correo.com', PASSWORD, true, { firstName: ' A ', lastName: '' })
+
+    await expect.element(page.getByText('Escribe tus nombres (al menos 2 letras).')).toBeVisible()
+    await expect.element(page.getByText('Escribe tus apellidos (al menos 2 letras).')).toBeVisible()
+    expect(backend.requestsTo('/auth/register')).toHaveLength(0)
+  })
+
+  it('envía los nombres sin espacios sobrantes', async () => {
+    await fillForm('ana@correo.com', PASSWORD, true, { firstName: '  Ana   Lucía ', lastName: ' Torres ' })
+
+    await expect.element(page.getByTestId('location')).toHaveTextContent('/login')
+    expect(backend.requestsTo('/auth/register')[0].body).toMatchObject({ firstName: 'Ana Lucía', lastName: 'Torres' })
   })
 
   it('no envía el formulario sin aceptar el consentimiento', async () => {

@@ -14,6 +14,18 @@ export function characterCount(value: string): number {
   return count
 }
 
+/** Same rule as the backend: 2 to 80 characters after collapsing spaces. */
+export const personNameSchema = (label: string) =>
+  z
+    .string()
+    .transform((value) => value.trim().replace(/\s+/g, ' '))
+    .pipe(
+      z
+        .string()
+        .min(2, `Escribe tus ${label} (al menos 2 letras).`)
+        .max(80, `Tus ${label} pueden tener hasta 80 caracteres.`),
+    )
+
 export const emailSchema = z
   .string()
   .trim()

@@ -63,6 +63,12 @@ export function startSession(login: LoginResponse): void {
   setState({ status: 'authenticated', user: login.user })
 }
 
+/** Replaces the signed-in user, e.g. after renaming the account. */
+export function updateSessionUser(user: SessionUser): void {
+  if (state.status !== 'authenticated') return
+  setState({ status: 'authenticated', user })
+}
+
 /**
  * Clears the session in this tab. Removing the refresh token also closes the
  * session in the other tabs (storage event).

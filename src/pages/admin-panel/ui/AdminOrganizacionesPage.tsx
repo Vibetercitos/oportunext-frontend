@@ -19,10 +19,13 @@ function CreateOrganizationForm({ onCreated, onCancel }: { onCreated: (id: strin
     setSaving(true)
     setError(null)
     try {
-      const created = await adminApi.createOrganization(
-        String(form.get('name') ?? '').trim(),
-        String(form.get('managerEmail') ?? '').trim(),
-      )
+      const text = (field: string) => String(form.get(field) ?? '').trim()
+      const created = await adminApi.createOrganization({
+        name: text('name'),
+        managerEmail: text('managerEmail'),
+        managerFirstName: text('managerFirstName'),
+        managerLastName: text('managerLastName'),
+      })
       onCreated(created.id)
     } catch (caught) {
       setError(describeError(caught))
@@ -38,6 +41,16 @@ function CreateOrganizationForm({ onCreated, onCancel }: { onCreated: (id: strin
         Nombre de la organización
         <input name="name" required maxLength={150} className="focus-ring min-h-11 rounded-md border border-line px-3 font-normal" />
       </label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="grid gap-1 text-sm font-semibold">
+          Nombres del gestor
+          <input name="managerFirstName" required minLength={2} maxLength={80} autoComplete="off" className="focus-ring min-h-11 rounded-md border border-line px-3 font-normal" />
+        </label>
+        <label className="grid gap-1 text-sm font-semibold">
+          Apellidos del gestor
+          <input name="managerLastName" required minLength={2} maxLength={80} autoComplete="off" className="focus-ring min-h-11 rounded-md border border-line px-3 font-normal" />
+        </label>
+      </div>
       <label className="grid gap-1 text-sm font-semibold">
         Correo del gestor
         <input name="managerEmail" type="email" required className="focus-ring min-h-11 rounded-md border border-line px-3 font-normal" />

@@ -49,6 +49,30 @@ async function signIn(email: string) {
 }
 
 describe('Rutas protegidas', () => {
+  it('Cuenta sin nombre: pide completarlo y luego muestra la ruta pedida', async () => {
+    const user = backend.addUser({ email: 'ana@correo.com', firstName: null, lastName: null })
+    startSession(backend.sessionFor(user))
+    await openApp('/profile')
+
+    await expect.element(page.getByRole('heading', { name: '¿Cómo te llamas?' })).toBeVisible()
+    await page.getByLabelText('Nombres').fill('Ana')
+    await page.getByLabelText('Apellidos').fill('Torres')
+    await page.getByRole('button', { name: 'Guardar y continuar' }).click()
+
+    await expect.element(page.getByRole('heading', { name: '¿Cómo te llamas?' })).not.toBeInTheDocument()
+    expect(backend.requestsTo('/auth/me').at(-1)?.body).toEqual({ firstName: 'Ana', lastName: 'Torres' })
+  })
+
+  it('Sesión sin la indicación del nombre (backend anterior): muestra la ruta como siempre', async () => {
+    const user = backend.addUser({ email: 'ana@correo.com' })
+    const session = backend.sessionFor(user)
+    const { firstName: _f, lastName: _l, needsName: _n, ...legacyUser } = session.user
+    startSession({ ...session, user: legacyUser })
+    await openApp('/profile')
+
+    await expect.element(page.getByRole('heading', { name: '¿Cómo te llamas?' })).not.toBeInTheDocument()
+  })
+
   it('Ruta protegida sin sesión: va al login y, tras iniciar sesión, a la ruta pedida', async () => {
     volunteer()
     const router = await openApp('/profile')

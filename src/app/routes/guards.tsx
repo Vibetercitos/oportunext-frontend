@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation, useSearchParams } from 'react-router'
 import { restoreSession, useSession } from '@/entities/session'
+import { CompleteNameForm } from '@/features/complete-name'
 import type { Role } from '@/shared/api'
 import { HOME_BY_ROLE, ROUTES } from '@/shared/config'
 import { postLoginPath } from '@/shared/lib/navigation'
@@ -40,6 +41,8 @@ export function RequireSession({ roles, children }: { roles: Role[]; children: R
   if (status === 'authenticated' && user && !roles.includes(user.role)) {
     return <Navigate to={HOME_BY_ROLE[user.role]} replace />
   }
+  // Only `true` asks: a backend that does not send it leaves everything as before.
+  if (status === 'authenticated' && user?.needsName === true) return <CompleteNameForm />
   return <SessionPending>{children}</SessionPending>
 }
 
