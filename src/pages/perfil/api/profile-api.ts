@@ -1,14 +1,25 @@
+import { toCategoryValues } from '@/entities/categoria'
 import { apiRequest, type UploadTarget } from '@/shared/api'
 import type { SaveProfilePayload, VolunteerProfile } from '../model/profile'
+
+type ProfileResponse = Omit<VolunteerProfile, 'interests'> & { interests: string[] }
+
+/** The current backend may still return the legacy Spanish codes of the interests. */
+function toProfile(response: ProfileResponse): VolunteerProfile {
+  return { ...response, interests: toCategoryValues(response.interests) }
+}
+
+const profileRequest = (path: string, init?: Parameters<typeof apiRequest>[1]) =>
+  apiRequest<ProfileResponse>(path, init).then(toProfile)
 
 export { uploadToTarget } from '@/shared/api'
 
 export type ProfileImageType = 'profile_photo' | 'banner' | 'gallery'
 
 export const profileApi = {
-  get: () => apiRequest<VolunteerProfile>('/perfil'),
+  get: () => profileRequest('/perfil'),
   save: (payload: SaveProfilePayload) =>
-    apiRequest<VolunteerProfile>('/perfil', { method: 'PUT', body: payload }),
+    profileRequest('/perfil', { method: 'PUT', body: payload }),
   requestCvUpload: (file: File) =>
     apiRequest<UploadTarget>('/perfil/cv/upload-url', {
       method: 'POST',
@@ -19,7 +30,7 @@ export const profileApi = {
       },
     }),
   confirmCv: (key: string) =>
-    apiRequest<VolunteerProfile>('/perfil/cv/confirmar', {
+    profileRequest('/perfil/cv/confirmar', {
       method: 'POST',
       body: { key },
     }),
@@ -34,7 +45,7 @@ export const profileApi = {
       },
     }),
   confirmImage: (type: ProfileImageType, key: string) =>
-    apiRequest<VolunteerProfile>('/perfil/imagenes/confirmar', {
+    profileRequest('/perfil/imagenes/confirmar', {
       method: 'POST',
       body: { type, key },
     }),

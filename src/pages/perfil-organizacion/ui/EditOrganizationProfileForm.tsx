@@ -1,17 +1,10 @@
 import { useState, type FormEvent } from 'react'
+import { CATEGORY_META, CATEGORY_OPTIONS, type CategoryValue, categoryOf } from '@/entities/categoria'
 import { Avatar, ImageUploadButton, TextField } from '@/shared/ui'
 import { organizationProfileApi } from '../api/organization-profile-api'
-import { categoryOptions, type OrganizationProfile } from '../model/organization-profile'
+import { MAX_ORGANIZATION_CAUSES, type OrganizationProfile } from '../model/organization-profile'
 
 const empty = (value: string | null | undefined) => value ?? ''
-
-const CATEGORY_CLASSES: Record<string, string> = {
-  educacion: 'bg-cat-educacion-soft text-cat-educacion-text',
-  medio_ambiente: 'bg-cat-ambiente-soft text-cat-ambiente-text',
-  salud: 'bg-cat-salud-soft text-cat-salud-text',
-  cultura: 'bg-cat-cultura-soft text-cat-cultura-text',
-  alimentacion: 'bg-cat-alimentacion-soft text-cat-alimentacion-text',
-}
 
 export const ORGANIZATION_FORM_ID = 'organizacion-form'
 
@@ -30,7 +23,7 @@ export function EditOrganizationProfileForm({
 }) {
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [error, setError] = useState<string | null>(null)
-  const [category, setCategory] = useState(profile.category)
+  const [causes, setCauses] = useState<CategoryValue[]>(profile.causes)
   const [socialLinks, setSocialLinks] = useState(profile.socialLinks.length > 0 ? profile.socialLinks : [''])
 
   function setStatusAndNotify(next: typeof status) {
@@ -47,7 +40,7 @@ export function EditOrganizationProfileForm({
     try {
       const saved = await organizationProfileApi.save(profile.id, {
         description: String(form.get('description') ?? '') || null,
-        category,
+        causes,
         department: String(form.get('department') ?? '') || null,
         province: String(form.get('province') ?? '') || null,
         district: String(form.get('district') ?? '') || null,
@@ -101,24 +94,39 @@ export function EditOrganizationProfileForm({
 
       <section className="rounded-xl border border-line bg-surface p-7">
         <h2 className="font-display text-xl font-bold">En qué trabajan</h2>
-        <p className="mt-1 text-sm text-muted">La causa que más publican — ayuda a que te encuentren.</p>
+        <p className="mt-1 text-sm text-muted">
+          Hasta {MAX_ORGANIZATION_CAUSES} causas en las que trabajan — ayudan a que los encuentren.
+        </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          {categoryOptions.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() => setCategory((current) => (current === option.value ? null : option.value))}
-              className={`focus-ring inline-flex min-h-9 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition ${
-                category === option.value
-                  ? `border-transparent ${CATEGORY_CLASSES[option.value]}`
-                  : 'border-dashed border-line text-muted hover:bg-paper'
-              }`}
-            >
-              {category === option.value && <span className="size-2 rounded-full bg-current" />}
-              {option.label}
-            </button>
-          ))}
+          {CATEGORY_OPTIONS.map((option) => {
+            const selected = causes.includes(option.value)
+            const full = !selected && causes.length >= MAX_ORGANIZATION_CAUSES
+            return (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={selected}
+                disabled={full}
+                onClick={() =>
+                  setCauses((current) =>
+                    selected ? current.filter((cause) => cause !== option.value) : [...current, option.value],
+                  )
+                }
+                className={`focus-ring inline-flex min-h-9 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                  selected
+                    ? `border-transparent ${CATEGORY_META[categoryOf(option.value)].classes}`
+                    : 'border-dashed border-line text-muted hover:bg-paper'
+                }`}
+              >
+                {selected && <span className="size-2 rounded-full bg-current" />}
+                {option.label}
+              </button>
+            )
+          })}
         </div>
+        {causes.length >= MAX_ORGANIZATION_CAUSES && (
+          <p className="mt-2 text-xs text-muted">Ya elegiste {MAX_ORGANIZATION_CAUSES}. Quita una para elegir otra.</p>
+        )}
       </section>
 
       <section className="rounded-xl border border-line bg-surface p-7">

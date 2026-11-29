@@ -1,3 +1,5 @@
+import { CATEGORY_OPTIONS, type CategoryValue } from '@/entities/categoria'
+
 export const documentTypes = [
   { value: 'dni', label: 'DNI' },
   { value: 'carnet_extranjeria', label: 'Carné de extranjería' },
@@ -12,13 +14,8 @@ export const availabilityOptions = [
   { value: 'flexible', label: 'Horario flexible' },
 ] as const
 
-export const interestOptions = [
-  { value: 'educacion', label: 'Educación' },
-  { value: 'medio_ambiente', label: 'Medio ambiente' },
-  { value: 'salud', label: 'Salud' },
-  { value: 'cultura', label: 'Cultura' },
-  { value: 'alimentacion', label: 'Alimentación' },
-] as const
+/** Interests are causes of the single catalog (the same as opportunity categories). */
+export const interestOptions = CATEGORY_OPTIONS
 
 export const skillSuggestions = [
   'Enseñanza',
@@ -98,7 +95,7 @@ export interface VolunteerProfile {
   bannerPhotoUrl: string | null
   galleryPhotoUrls: string[]
   skills: ProfileSkill[]
-  interests: string[]
+  interests: CategoryValue[]
   experience: string | null
   bio: string | null
   availability: AvailabilityOption | null

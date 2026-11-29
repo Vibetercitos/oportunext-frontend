@@ -76,16 +76,22 @@ describe('Mi organización (gestor)', () => {
     expect(backend.signedForms()[0].get('signature')).toBe('signed')
   })
 
-  it('Elegir una causa: guarda la categoría seleccionada', async () => {
+  it('Elegir causas: guarda hasta 3 del catálogo único, con animales', async () => {
     loginAsManager()
     await renderRoute(<MiOrganizacionPage />, { path: '/manager/organization' })
     await expect.element(page.getByLabelText('Descripción')).toBeInTheDocument()
 
     await page.getByRole('button', { name: 'Educación' }).click()
+    await page.getByRole('button', { name: 'Animales' }).click()
+    await page.getByRole('button', { name: 'Salud' }).click()
+    // A fourth cause cannot be chosen until one is removed.
+    await expect.element(page.getByRole('button', { name: 'Cultura' })).toBeDisabled()
     await page.getByRole('button', { name: 'Guardar cambios' }).click()
 
     await expect.element(page.getByRole('status')).toHaveTextContent('Perfil guardado')
-    expect(backend.currentProfile().category).toBe('educacion')
+    expect(backend.currentProfile().causes).toEqual(['education', 'animals', 'health'])
+    // The current backend still reads one value: the first cause goes as `category`.
+    expect(backend.currentProfile().category).toBe('education')
   })
 
   it('Agregar foto a la galería: la sube y la agrega', async () => {
@@ -116,6 +122,7 @@ describe('Perfil público de la organización', () => {
   it('cualquier rol autenticado ve el perfil publicado', async () => {
     backend.setProfile({
       description: 'Brindamos apoyo comunitario',
+      // Response of the current backend: one value, with the legacy Spanish code.
       category: 'educacion',
       district: 'Miraflores',
       department: 'Lima',
@@ -134,6 +141,7 @@ describe('Perfil público de la organización', () => {
     await expect.element(page.getByRole('heading', { name: 'Techo Perú' })).toBeVisible()
     await expect.element(page.getByText('Brindamos apoyo comunitario')).toBeVisible()
     await expect.element(page.getByText('Miraflores, Lima')).toBeVisible()
+    await expect.element(page.getByText('Educación', { exact: true })).toBeVisible()
   })
 
   it('muestra sus convocatorias publicadas con el nombre de la categoría', async () => {

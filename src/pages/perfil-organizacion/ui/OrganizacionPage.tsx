@@ -5,10 +5,7 @@ import { describeError } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
 import { Alert, Avatar, Badge, PageSpinner } from '@/shared/ui'
 import { organizationProfileApi } from '../api/organization-profile-api'
-import { categoryOptions, type OrganizationProfile } from '../model/organization-profile'
-
-const categoryLabel = (value: string | null) =>
-  categoryOptions.find((option) => option.value === value)?.label ?? value
+import type { OrganizationProfile } from '../model/organization-profile'
 
 /** `area` of an opportunity is its category value (`education`…). */
 const opportunityArea = (area: string) =>
@@ -62,7 +59,13 @@ export function OrganizacionPage() {
                 <Avatar name={profile.name} size="lg" />
               )}
               <h1 className="mt-4 font-display text-3xl font-extrabold">{profile.name}</h1>
-              {profile.category && <Badge tone="info">{categoryLabel(profile.category)}</Badge>}
+              {profile.causes.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {profile.causes.map((cause) => (
+                    <Badge key={cause} tone="info">{CATEGORY_META[categoryOf(cause)].label}</Badge>
+                  ))}
+                </div>
+              )}
               {location && <p className="mt-2 text-muted">{location}</p>}
             </div>
             {profile.socialLinks.length > 0 && (
