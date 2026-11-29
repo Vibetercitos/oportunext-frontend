@@ -15,7 +15,7 @@ interface FakeOrganization {
   id: string
   name: string
   isActive: boolean
-  managers: { id: string; email: string }[]
+  managers: { id: string; email: string; displayName?: string | null }[]
   createdAt: string
 }
 
@@ -122,7 +122,11 @@ export function createAdminBackend() {
     http.get(url('/admin/organizations'), ({ request }) => HttpResponse.json(page(organizations.map((organization) => ({ ...organization, department: 'Lima', district: null, opportunityCount: opportunities.filter((item) => item.organization.id === organization.id).length })), request))),
     http.post(url('/admin/organizations'), async ({ request }) => {
       const body = await bodyOf(request)
-      const manager = { id: next('manager'), email: String(body.managerEmail) }
+      const manager = {
+        id: next('manager'),
+        email: String(body.managerEmail),
+        displayName: `${String(body.managerFirstName)} ${String(body.managerLastName)}`,
+      }
       const organization: FakeOrganization = { id: next('org'), name: String(body.name), isActive: true, managers: [manager], createdAt: NOW }
       organizations.push(organization)
       const { createdAt: _createdAt, ...created } = organization

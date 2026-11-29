@@ -51,6 +51,8 @@ describe('Panel de administración: organizaciones', () => {
     await renderRoute(<AdminOrganizacionesPage />, { path: '/admin/organizations' })
     await page.getByRole('button', { name: '+ Alta' }).click()
     await page.getByLabelText('Nombre de la organización').fill('Manos Unidas')
+    await page.getByLabelText('Nombres del gestor').fill('Luis')
+    await page.getByLabelText('Apellidos del gestor').fill('Quispe')
     await page.getByLabelText('Correo del gestor').fill('gestor@manos.org')
     await page.getByRole('button', { name: 'Crear organización' }).click()
     await expect.element(page.getByRole('heading', { level: 2, name: 'Manos Unidas' })).toBeVisible()
@@ -63,12 +65,14 @@ describe('Panel de administración: organizaciones', () => {
     await renderRoute(<AdminOrganizacionesPage />, { path: '/admin/organizations' })
     await page.getByRole('button', { name: '+ Alta' }).click()
     await page.getByLabelText('Nombre de la organización').fill('Manos Unidas')
+    await page.getByLabelText('Nombres del gestor').fill('Luis')
+    await page.getByLabelText('Apellidos del gestor').fill('Quispe')
     await page.getByLabelText('Correo del gestor').fill('gestor@manos.org')
     await page.getByRole('button', { name: 'Crear organización' }).click()
 
     await expect.element(page.getByRole('status')).toHaveTextContent('Organización creada')
     await expect.element(page.getByRole('heading', { level: 2, name: 'Manos Unidas' })).toBeVisible()
-    expect(backend.organization('Manos Unidas')?.managers[0]?.email).toBe('gestor@manos.org')
+    expect(backend.organization('Manos Unidas')?.managers[0]).toMatchObject({ email: 'gestor@manos.org', displayName: 'Luis Quispe' })
   })
 
   it('Desactivar una organización: queda desactivada y se avisa el efecto', async () => {

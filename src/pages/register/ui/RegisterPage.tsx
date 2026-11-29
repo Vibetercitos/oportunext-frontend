@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { describeError, isApiError } from '@/shared/api'
 import { CONSENT_TEXT, CONSENT_VERSION, ROUTES } from '@/shared/config'
 import { applyFieldErrors } from '@/shared/lib/forms'
-import { emailSchema, newPasswordSchema } from '@/shared/lib/validation'
+import { emailSchema, newPasswordSchema, personNameSchema } from '@/shared/lib/validation'
 import {
   Alert,
   AuthLayout,
@@ -20,6 +20,8 @@ import {
 import { registerVolunteer } from '../api/register-volunteer'
 
 const schema = z.object({
+  firstName: personNameSchema('nombres'),
+  lastName: personNameSchema('apellidos'),
   email: emailSchema,
   password: newPasswordSchema,
   consentAccepted: z.boolean().refine(Boolean, {
@@ -27,7 +29,8 @@ const schema = z.object({
   }),
 })
 
-type FormValues = z.infer<typeof schema>
+type FormInput = z.input<typeof schema>
+type FormValues = z.output<typeof schema>
 
 const MESSAGES: Record<string, string> = {
   // Generic on purpose: it does not confirm that the email has an account.
@@ -45,9 +48,9 @@ export function RegisterPage() {
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({
+  } = useForm<FormInput, unknown, FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { email: '', password: '', consentAccepted: false },
+    defaultValues: { firstName: '', lastName: '', email: '', password: '', consentAccepted: false },
   })
 
   const onSubmit = handleSubmit(async (values) => {
@@ -59,7 +62,7 @@ export function RegisterPage() {
       })
     } catch (error) {
       if (isApiError(error, 'VALIDATION_ERROR')) {
-        if (applyFieldErrors(error, setError, ['email', 'password', 'consentAccepted'])) return
+        if (applyFieldErrors(error, setError, ['firstName', 'lastName', 'email', 'password', 'consentAccepted'])) return
       }
       setFormError((isApiError(error) && MESSAGES[error.code]) || describeError(error))
     }
@@ -81,6 +84,20 @@ export function RegisterPage() {
     >
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         {formError && <Alert tone="error">{formError}</Alert>}
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextField
+            label="Nombres"
+            autoComplete="given-name"
+            error={errors.firstName?.message}
+            {...register('firstName')}
+          />
+          <TextField
+            label="Apellidos"
+            autoComplete="family-name"
+            error={errors.lastName?.message}
+            {...register('lastName')}
+          />
+        </div>
         <TextField
           label="Correo"
           type="email"

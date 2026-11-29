@@ -10,6 +10,11 @@ export type Role = 'volunteer' | 'manager' | 'admin'
 export interface SessionUser {
   id: string
   email: string
+  /** Optional while the backend that returns them is not deployed. */
+  firstName?: string | null
+  lastName?: string | null
+  /** True for accounts created before the names were asked for. */
+  needsName?: boolean
   role: Role
   organization: { id: string; name: string } | null
 }

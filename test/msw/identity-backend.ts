@@ -18,6 +18,8 @@ export const CONSENT_VERSION = '2026-10'
 export const PASSWORD = 'contrasena-segura'
 
 interface FakeUser extends SessionUser {
+  firstName: string | null
+  lastName: string | null
   password: string | null
   isActive: boolean
 }
@@ -66,7 +68,15 @@ export function createIdentityBackend() {
   }
 
   function sessionUser(user: FakeUser): SessionUser {
-    return { id: user.id, email: user.email, role: user.role, organization: user.organization }
+    return {
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      needsName: !user.firstName || !user.lastName,
+      role: user.role,
+      organization: user.organization,
+    }
   }
 
   function authenticate(request: Request): FakeUser | Response {
@@ -95,6 +105,16 @@ export function createIdentityBackend() {
   const passwordTooShort = (password: unknown) =>
     typeof password !== 'string' || [...password].length < 10
 
+  /** Same rule as the backend's PersonName. */
+  const invalidNames = (body: Record<string, unknown>) =>
+    (['firstName', 'lastName'] as const)
+      .filter((field) => {
+        const value = typeof body[field] === 'string' ? (body[field] as string).trim().replace(/\s+/g, ' ') : ''
+        return value.length < 2 || value.length > 80
+      })
+      .map((field) => ({ field, message: 'Must be between 2 and 80 characters' }))
+  const cleanName = (value: unknown) => String(value).trim().replace(/\s+/g, ' ')
+
   const handlers = [
     http.post(url('/auth/register'), async ({ request }) => {
       const body = await bodyOf(request)
@@ -105,12 +125,16 @@ export function createIdentityBackend() {
           fields: [{ field: 'password', message: 'too short' }],
         })
       }
+      const nameErrors = invalidNames(body)
+      if (nameErrors.length > 0) return error(400, 'VALIDATION_ERROR', { fields: nameErrors })
       if (body.consentVersion !== CONSENT_VERSION) return error(400, 'CONSENT_VERSION_MISMATCH')
       if (findByEmail(String(body.email))) return error(409, 'EMAIL_ALREADY_REGISTERED')
       const id = next('user')
       users.set(id, {
         id,
         email: String(body.email).trim().toLowerCase(),
+        firstName: cleanName(body.firstName),
+        lastName: cleanName(body.lastName),
         role: 'volunteer',
         organization: null,
         password: String(body.password),
@@ -166,6 +190,19 @@ export function createIdentityBackend() {
       return HttpResponse.json(sessionUser(user))
     }),
 
+    http.patch(url('/auth/me'), async ({ request }) => {
+      const body = await bodyOf(request)
+      const forcedResponse = intercept('PATCH', '/auth/me', body)
+      if (forcedResponse) return forcedResponse
+      const user = authenticate(request)
+      if (user instanceof Response) return user
+      const nameErrors = invalidNames(body)
+      if (nameErrors.length > 0) return error(400, 'VALIDATION_ERROR', { fields: nameErrors })
+      user.firstName = cleanName(body.firstName)
+      user.lastName = cleanName(body.lastName)
+      return HttpResponse.json(sessionUser(user))
+    }),
+
     http.post(url('/auth/verify-link'), async ({ request }) => {
       const body = await bodyOf(request)
       const forcedResponse = intercept('POST', '/auth/verify-link', body)
@@ -215,11 +252,16 @@ export function createIdentityBackend() {
       role?: Role
       password?: string | null
       organization?: SessionUser['organization']
+      /** Pass null to simulate an account created before names were asked for. */
+      firstName?: string | null
+      lastName?: string | null
     }): FakeUser {
       const id = next('user')
       const user: FakeUser = {
         id,
         email: params.email,
+        firstName: params.firstName === undefined ? 'Ana' : params.firstName,
+        lastName: params.lastName === undefined ? 'Torres' : params.lastName,
         role: params.role ?? 'volunteer',
         organization: params.organization ?? null,
         password: params.password === undefined ? PASSWORD : params.password,
@@ -258,7 +300,7 @@ export function createIdentityBackend() {
     },
 
     /** Forces the next response of an endpoint, e.g. 429 or a network error. */
-    failNext(method: 'GET' | 'POST', path: string, response: () => Response): void {
+    failNext(method: 'GET' | 'POST' | 'PATCH', path: string, response: () => Response): void {
       forced.set(`${method} ${path}`, response)
     },
 

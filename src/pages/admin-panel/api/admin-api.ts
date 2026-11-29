@@ -15,10 +15,10 @@ export const adminApi = {
   listOrganizations: (page = 1, pageSize = 50) =>
     apiRequest<Page<AdminOrganization>>(`/admin/organizations?${query({ page, pageSize })}`),
   getOrganizationOverview: (id: string) => apiRequest<AdminOrganizationOverview>(`/admin/organizations/${id}/overview`),
-  createOrganization: (name: string, managerEmail: string) =>
+  createOrganization: (input: { name: string; managerEmail: string; managerFirstName: string; managerLastName: string }) =>
     apiRequest<Omit<AdminOrganization, 'createdAt'>>('/admin/organizations', {
       method: 'POST',
-      body: { name, managerEmail },
+      body: input,
     }),
   setOrganizationStatus: (id: string, isActive: boolean) =>
     apiRequest<StatusChange>(`/admin/organizations/${id}/status`, { method: 'PATCH', body: { isActive } }),

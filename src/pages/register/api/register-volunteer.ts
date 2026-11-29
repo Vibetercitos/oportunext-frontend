@@ -1,6 +1,8 @@
 import { apiRequest } from '@/shared/api'
 
 export interface RegisterVolunteerRequest {
+  firstName: string
+  lastName: string
   email: string
   password: string
   consentAccepted: boolean

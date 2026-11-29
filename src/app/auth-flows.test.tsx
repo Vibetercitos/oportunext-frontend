@@ -38,6 +38,8 @@ describe('Flujos de autenticación', () => {
   it('5.1 registro → login → navegación según el rol → logout', async () => {
     const router = await openApp('/register')
 
+    await page.getByLabelText('Nombres').fill('Ana')
+    await page.getByLabelText('Apellidos').fill('Torres')
     await page.getByLabelText('Correo').fill('Ana@Correo.com')
     await page.getByLabelText('Contraseña').fill(PASSWORD)
     await page.getByLabelText('Acepto el tratamiento de mis datos personales.').click()
