@@ -1,9 +1,9 @@
-import { apiRequest, type SessionUser, type TokenPair } from '@/shared/api'
+import { apiRequest, type SessionUser } from '@/shared/api'
 
-export function requestTokenRefresh(refreshToken: string): Promise<TokenPair> {
-  return apiRequest<TokenPair>('/auth/refresh', {
+export function requestTokenRefresh(legacyToken?: string): Promise<{ accessToken: string }> {
+  return apiRequest<{ accessToken: string }>('/auth/refresh', {
     method: 'POST',
-    body: { refreshToken },
+    ...(legacyToken && { body: { refreshToken: legacyToken } }),
     auth: false,
   })
 }

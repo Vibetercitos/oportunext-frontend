@@ -12,7 +12,7 @@ import { emptyApplicationHandlers } from '@test/msw/application-backend'
 import {
   endSession,
   getAccessToken,
-  getRefreshToken,
+  hasSession,
   refreshSession,
 } from '@/entities/session'
 import { apiRequest, configureApi, type SessionUser } from '@/shared/api'
@@ -63,7 +63,7 @@ describe('Flujos de autenticación', () => {
     await page.getByRole('button', { name: 'Cerrar sesión' }).click()
 
     await expect.element(page.getByRole('heading', { name: 'Inicia sesión' })).toBeVisible()
-    expect(getRefreshToken()).toBeNull()
+    expect(hasSession()).toBe(false)
     await router.navigate('/applications')
     await expect.element(page.getByRole('heading', { name: 'Inicia sesión' })).toBeVisible()
   })
@@ -75,7 +75,7 @@ describe('Flujos de autenticación', () => {
     await page.getByLabelText('Contraseña').fill(PASSWORD)
     await page.getByRole('button', { name: 'Ingresar' }).click()
     await expect.element(page.getByRole('heading', { name: /Hola, Ana/ })).toBeVisible()
-    const firstRefreshToken = getRefreshToken()
+    const firstRefreshToken = backend.serverRefreshToken()
 
     backend.expireAccessTokens()
     const me = await apiRequest<SessionUser>('/auth/me')
@@ -83,8 +83,8 @@ describe('Flujos de autenticación', () => {
     expect(me.email).toBe('ana@correo.com')
     expect(backend.requestsTo('/auth/me')).toHaveLength(2)
     expect(backend.requestsTo('/auth/refresh')).toHaveLength(1)
-    expect(getRefreshToken()).not.toBe(firstRefreshToken)
-    expect(backend.isRefreshTokenActive(getRefreshToken()!)).toBe(true)
+    expect(backend.serverRefreshToken()).not.toBe(firstRefreshToken)
+    expect(backend.isRefreshTokenActive(backend.serverRefreshToken()!)).toBe(true)
     // The session is still open in the UI.
     await expect.element(page.getByLabelText('Menú de cuenta')).toBeVisible()
   })

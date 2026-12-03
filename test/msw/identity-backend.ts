@@ -51,10 +51,11 @@ export function createIdentityBackend() {
   const users = new Map<string, FakeUser>()
   const accessTokens = new Map<string, { userId: string; expired: boolean }>()
   const refreshTokens = new Map<string, RefreshRecord>()
+  let cookieToken: string | null = null
   const links = new Map<string, { userId: string; type: AccountLinkType; used: boolean }>()
   const forced = new Map<string, () => Response>()
   /** Every request received, for assertions. */
-  const requests: { method: string; path: string; body: unknown }[] = []
+  const requests: { method: string; path: string; body: unknown; cookieMode?: boolean; credentials?: RequestCredentials }[] = []
 
   const findByEmail = (email: string) =>
     [...users.values()].find((u) => u.email === email.trim().toLowerCase())
@@ -64,6 +65,7 @@ export function createIdentityBackend() {
     const refreshToken = next('refresh')
     accessTokens.set(accessToken, { userId: user.id, expired: false })
     refreshTokens.set(refreshToken, { userId: user.id, replaced: false, revoked: false })
+    cookieToken = refreshToken
     return { accessToken, refreshToken }
   }
 
@@ -92,8 +94,8 @@ export function createIdentityBackend() {
   }
 
   /** Records the request and returns a forced response if one was set. */
-  function intercept(method: string, path: string, body: unknown) {
-    requests.push({ method, path, body })
+  function intercept(method: string, path: string, body: unknown, request?: Request) {
+    requests.push({ method, path, body, cookieMode: request?.headers.get('X-Session-Mode') === 'cookie', credentials: request?.credentials })
     const response = forced.get(`${method} ${path}`)
     if (response) {
       forced.delete(`${method} ${path}`)
@@ -145,20 +147,25 @@ export function createIdentityBackend() {
 
     http.post(url('/auth/login'), async ({ request }) => {
       const body = await bodyOf(request)
-      const forcedResponse = intercept('POST', '/auth/login', body)
+      const forcedResponse = intercept('POST', '/auth/login', body, request)
       if (forcedResponse) return forcedResponse
       const user = findByEmail(String(body.email))
       if (!user || !user.isActive || user.password === null || user.password !== body.password) {
         return error(401, 'INVALID_CREDENTIALS')
       }
-      return HttpResponse.json({ ...issueSession(user), user: sessionUser(user) })
+      const tokens = issueSession(user)
+      return HttpResponse.json(request.headers.get('X-Session-Mode') === 'cookie'
+        ? { accessToken: tokens.accessToken, user: sessionUser(user) }
+        : { ...tokens, user: sessionUser(user) })
     }),
 
     http.post(url('/auth/refresh'), async ({ request }) => {
       const body = await bodyOf(request)
-      const forcedResponse = intercept('POST', '/auth/refresh', body)
+      const forcedResponse = intercept('POST', '/auth/refresh', body, request)
       if (forcedResponse) return forcedResponse
-      const record = refreshTokens.get(String(body.refreshToken))
+      const cookieMode = request.headers.get('X-Session-Mode') === 'cookie'
+      const token = cookieMode ? (cookieToken ?? String(body.refreshToken)) : String(body.refreshToken)
+      const record = token ? refreshTokens.get(token) : undefined
       if (!record || record.revoked) return error(401, 'INVALID_REFRESH_TOKEN')
       if (record.replaced) {
         // Reuse: revoke every session of the account.
@@ -170,15 +177,18 @@ export function createIdentityBackend() {
       const user = users.get(record.userId)!
       if (!user.isActive) return error(401, 'INVALID_REFRESH_TOKEN')
       record.replaced = true
-      return HttpResponse.json(issueSession(user))
+      const tokens = issueSession(user)
+      return HttpResponse.json(cookieMode ? { accessToken: tokens.accessToken } : tokens)
     }),
 
     http.post(url('/auth/logout'), async ({ request }) => {
       const body = await bodyOf(request)
-      const forcedResponse = intercept('POST', '/auth/logout', body)
+      const forcedResponse = intercept('POST', '/auth/logout', body, request)
       if (forcedResponse) return forcedResponse
-      const record = refreshTokens.get(String(body.refreshToken))
+      const token = request.headers.get('X-Session-Mode') === 'cookie' ? cookieToken : String(body.refreshToken)
+      const record = token ? refreshTokens.get(token) : undefined
       if (record) record.revoked = true
+      if (request.headers.get('X-Session-Mode') === 'cookie') cookieToken = null
       return new HttpResponse(null, { status: 204 })
     }),
 
@@ -293,6 +303,14 @@ export function createIdentityBackend() {
     isRefreshTokenActive(token: string): boolean {
       const record = refreshTokens.get(token)
       return !!record && !record.revoked && !record.replaced
+    },
+
+    serverRefreshToken(): string | null {
+      return cookieToken
+    },
+
+    clearServerCookie(): void {
+      cookieToken = null
     },
 
     passwordOf(email: string): string | null | undefined {

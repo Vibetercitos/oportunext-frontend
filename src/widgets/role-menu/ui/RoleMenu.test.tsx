@@ -7,7 +7,7 @@ import {
 } from '@test/msw/identity-backend'
 import { worker } from '@test/msw/worker'
 import { renderRoute } from '@test/support/render-route'
-import { endSession, getRefreshToken, getSessionState, startSession } from '@/entities/session'
+import { endSession, hasSession, getSessionState, startSession } from '@/entities/session'
 import type { Role } from '@/shared/api'
 import { RoleMenu } from './RoleMenu'
 
@@ -73,11 +73,11 @@ describe('Logout', () => {
     await page.getByRole('button', { name: 'Cerrar sesión' }).click()
 
     await expect.element(page.getByTestId('location')).toHaveTextContent('/login')
-    expect(getRefreshToken()).toBeNull()
+    expect(hasSession()).toBe(false)
     expect(getSessionState().status).toBe('anonymous')
     await expect
       .poll(() => backend.requestsTo('/auth/logout').map((r) => r.body))
-      .toEqual([{ refreshToken: session.refreshToken }])
+      .toEqual([{}])
     expect(backend.isRefreshTokenActive(session.refreshToken)).toBe(false)
   })
 
@@ -89,7 +89,7 @@ describe('Logout', () => {
     await page.getByRole('button', { name: 'Cerrar sesión' }).click()
 
     await expect.element(page.getByTestId('location')).toHaveTextContent('/login')
-    expect(getRefreshToken()).toBeNull()
+    expect(hasSession()).toBe(false)
     expect(getSessionState().status).toBe('anonymous')
   })
 })

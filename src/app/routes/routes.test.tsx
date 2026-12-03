@@ -144,8 +144,8 @@ describe('Rutas protegidas', () => {
 
 describe('Restaurar la sesión al recargar', () => {
   it('Recarga con sesión vigente: restaura la sesión y el rol sin mostrar el login', async () => {
-    const session = backend.sessionFor(volunteer())
-    localStorage.setItem('oportunext.refreshToken', session.refreshToken)
+    backend.sessionFor(volunteer())
+    localStorage.setItem('oportunext.session', '1')
 
     const restoring = restoreSession()
     const router = await openApp('/applications')
@@ -158,7 +158,9 @@ describe('Restaurar la sesión al recargar', () => {
   })
 
   it('Recarga con sesión vencida: lleva al login', async () => {
-    localStorage.setItem('oportunext.refreshToken', 'vencido')
+    backend.sessionFor(volunteer())
+    backend.revokeRefreshTokens()
+    localStorage.setItem('oportunext.session', '1')
 
     const restoring = restoreSession()
     const router = await openApp('/applications')

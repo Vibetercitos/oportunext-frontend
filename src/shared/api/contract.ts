@@ -24,7 +24,10 @@ export interface TokenPair {
   refreshToken: string
 }
 
-export interface LoginResponse extends TokenPair {
+export interface LoginResponse {
+  accessToken: string
+  /** Present only in the temporary legacy API mode; the browser never stores it. */
+  refreshToken?: string
   user: SessionUser
 }
 

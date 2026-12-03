@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router'
-import { endSession, getRefreshToken } from '@/entities/session'
+import { endSession, hasSession } from '@/entities/session'
 import { ROUTES } from '@/shared/config'
 import { requestLogout } from '../api/logout'
 
@@ -12,9 +12,9 @@ export function useLogout(): () => void {
   const navigate = useNavigate()
 
   return () => {
-    const refreshToken = getRefreshToken()
+    const wasSignedIn = hasSession()
     endSession()
     navigate(ROUTES.login, { replace: true })
-    if (refreshToken) void requestLogout(refreshToken).catch(() => undefined)
+    if (wasSignedIn) void requestLogout().catch(() => undefined)
   }
 }

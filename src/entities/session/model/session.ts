@@ -21,7 +21,9 @@ export interface SessionState {
   user: SessionUser | null
 }
 
-export const REFRESH_TOKEN_KEY = 'oportunext.refreshToken'
+/** A UI hint only. The refresh credential lives in an HttpOnly cookie. */
+export const SESSION_MARKER_KEY = 'oportunext.session'
+const LEGACY_REFRESH_TOKEN_KEY = 'oportunext.refreshToken'
 const REFRESH_LOCK = 'oportunext-session-refresh'
 
 let state: SessionState = { status: 'restoring', user: null }
@@ -53,13 +55,14 @@ export function getAccessToken(): string | null {
   return accessToken
 }
 
-export function getRefreshToken(): string | null {
-  return localStorage.getItem(REFRESH_TOKEN_KEY)
+export function hasSession(): boolean {
+  return localStorage.getItem(SESSION_MARKER_KEY) === '1'
 }
 
 export function startSession(login: LoginResponse): void {
   accessToken = login.accessToken
-  localStorage.setItem(REFRESH_TOKEN_KEY, login.refreshToken)
+  localStorage.removeItem(LEGACY_REFRESH_TOKEN_KEY)
+  localStorage.setItem(SESSION_MARKER_KEY, '1')
   setState({ status: 'authenticated', user: login.user })
 }
 
@@ -70,19 +73,20 @@ export function updateSessionUser(user: SessionUser): void {
 }
 
 /**
- * Clears the session in this tab. Removing the refresh token also closes the
+ * Clears the session in this tab. Removing the marker also closes the
  * session in the other tabs (storage event).
  */
 export function endSession(): void {
   accessToken = null
-  localStorage.removeItem(REFRESH_TOKEN_KEY)
+  localStorage.removeItem(LEGACY_REFRESH_TOKEN_KEY)
+  localStorage.removeItem(SESSION_MARKER_KEY)
   setState({ status: 'anonymous', user: null })
 }
 
 /**
  * Renews the access token. Requests of this tab share one renewal in flight,
  * and tabs take turns through a lock: each one renews with the newest refresh
- * token, so a replaced token is never reused (the backend would revoke every
+ * cookie, so a replaced token is never reused (the backend would revoke every
  * session). Returns false if the session can no longer be renewed; network
  * errors are thrown, so a down API does not log the user out.
  */
@@ -94,17 +98,15 @@ export function refreshSession(): Promise<boolean> {
 }
 
 async function renewWithNewestToken(): Promise<boolean> {
-  // Read inside the lock: another tab may have rotated it meanwhile.
-  const refreshToken = getRefreshToken()
-  if (!refreshToken) {
+  // The browser reads the newest cookie after acquiring the cross-tab lock.
+  if (!hasSession()) {
     endSession()
     return false
   }
 
   try {
-    const tokens = await requestTokenRefresh(refreshToken)
+    const tokens = await requestTokenRefresh()
     accessToken = tokens.accessToken
-    localStorage.setItem(REFRESH_TOKEN_KEY, tokens.refreshToken)
     return true
   } catch (error) {
     if (isApiError(error) && error.status === 401) {
@@ -116,11 +118,31 @@ async function renewWithNewestToken(): Promise<boolean> {
 }
 
 /**
- * On start-up: with a refresh token, renews the session and asks the backend
+ * On start-up: with a session marker, renews the session and asks the backend
  * for the user (the client never decodes the JWT).
  */
 export async function restoreSession(): Promise<void> {
-  if (!getRefreshToken()) {
+  const legacyToken = localStorage.getItem(LEGACY_REFRESH_TOKEN_KEY)
+  if (!hasSession() && legacyToken) {
+    setState({ status: 'restoring', user: null })
+    try {
+      const tokens = await requestTokenRefresh(legacyToken)
+      accessToken = tokens.accessToken
+      localStorage.setItem(SESSION_MARKER_KEY, '1')
+      localStorage.removeItem(LEGACY_REFRESH_TOKEN_KEY)
+      setState({ status: 'authenticated', user: await fetchCurrentUser() })
+      return
+    } catch (error) {
+      if (error instanceof NetworkError || (isApiError(error) && error.status >= 500)) {
+        setState({ status: 'unavailable', user: null })
+        return
+      }
+      endSession()
+      return
+    }
+  }
+  if (legacyToken) localStorage.removeItem(LEGACY_REFRESH_TOKEN_KEY)
+  if (!hasSession()) {
     setState({ status: 'anonymous', user: null })
     return
   }
@@ -140,7 +162,7 @@ export async function restoreSession(): Promise<void> {
 
 /** Closes this tab's session when another tab logs out. */
 export function syncSessionAcrossTabs(): () => void {
-  return onStorageKeyChange(REFRESH_TOKEN_KEY, (newValue) => {
+  return onStorageKeyChange(SESSION_MARKER_KEY, (newValue) => {
     if (newValue === null && state.status !== 'anonymous') {
       accessToken = null
       setState({ status: 'anonymous', user: null })

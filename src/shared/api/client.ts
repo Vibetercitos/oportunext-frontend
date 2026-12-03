@@ -64,6 +64,8 @@ async function send(
   auth: boolean,
 ): Promise<Response> {
   const headers: Record<string, string> = { Accept: 'application/json' }
+  const cookieSession = path === '/auth/login' || path === '/auth/refresh' || path === '/auth/logout'
+  if (cookieSession) headers['X-Session-Mode'] = 'cookie'
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   const token = auth ? hooks.getAccessToken() : null
   if (token) headers.Authorization = `Bearer ${token}`
@@ -73,6 +75,7 @@ async function send(
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
+      credentials: cookieSession ? 'include' : 'omit',
       signal,
     })
   } catch (error) {
