@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { startTransition, useActionState, useEffect, useState, type FormEvent } from 'react'
 import { CATEGORY_META, type CategoryValue, categoryOf } from '@/entities/categoria'
 import { TextField } from '@/shared/ui'
 import { profileApi } from '../api/profile-api'
@@ -17,6 +17,14 @@ const empty = (value: string | null | undefined) => value ?? ''
 
 export const PROFILE_FORM_ID = 'perfil-form'
 
+/** Result of the last save; while a save is running, `isPending` is true instead. */
+interface SaveState {
+  status: 'idle' | 'saved' | 'error'
+  error: string | null
+}
+
+const SAVE_ERROR = 'No pudimos guardar el perfil. Revisa los campos e inténtalo otra vez.'
+
 export function EditProfileForm({
   profile,
   onSaved,
@@ -26,17 +34,27 @@ export function EditProfileForm({
   onSaved: (profile: VolunteerProfile) => void
   onStatusChange?: (status: 'idle' | 'saving' | 'saved' | 'error') => void
 }) {
-  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
-  const [error, setError] = useState<string | null>(null)
+  // React 19 action: the save's result and its pending flag, without manual status state.
+  const [saveState, saveProfile, isPending] = useActionState(
+    async (_previous: SaveState, payload: SaveProfilePayload): Promise<SaveState> => {
+      try {
+        onSaved(await profileApi.save(payload))
+        return { status: 'saved', error: null }
+      } catch {
+        return { status: 'error', error: SAVE_ERROR }
+      }
+    },
+    { status: 'idle', error: null },
+  )
+  const status = isPending ? 'saving' : saveState.status
   const [selectedSkills, setSelectedSkills] = useState<ProfileSkill[]>(profile.skills)
   const [selectedInterests, setSelectedInterests] = useState<CategoryValue[]>(profile.interests)
 
-  function setStatusAndNotify(next: typeof status) {
-    setStatus(next)
-    onStatusChange?.(next)
-  }
+  useEffect(() => {
+    onStatusChange?.(status)
+  }, [status, onStatusChange])
 
-  async function save(event: FormEvent<HTMLFormElement>) {
+  function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const payload: SaveProfilePayload = {
@@ -55,15 +73,7 @@ export function EditProfileForm({
       availability: (String(form.get('availability') ?? '') || null) as SaveProfilePayload['availability'],
     }
 
-    setStatusAndNotify('saving')
-    setError(null)
-    try {
-      onSaved(await profileApi.save(payload))
-      setStatusAndNotify('saved')
-    } catch {
-      setStatusAndNotify('error')
-      setError('No pudimos guardar el perfil. Revisa los campos e inténtalo otra vez.')
-    }
+    startTransition(() => saveProfile(payload))
   }
 
   function toggleInterest(value: CategoryValue) {
@@ -177,7 +187,7 @@ export function EditProfileForm({
         </label>
       </section>
 
-      {error && <p role="alert" className="text-sm text-danger-text">{error}</p>}
+      {status === 'error' && <p role="alert" className="text-sm text-danger-text">{saveState.error}</p>}
       {status === 'saved' && <p role="status" className="text-sm text-success-text">Perfil guardado</p>}
     </form>
   )

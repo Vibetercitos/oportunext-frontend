@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
-import react from '@vitejs/plugin-react'
+import babel from '@rolldown/plugin-babel'
+import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 const DEFAULT_API_URL = 'http://localhost:3000'
@@ -66,6 +67,9 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
+      // React Compiler (React 19): memoizes components at build time, so manual
+      // useMemo/useCallback are not needed. Babel preset is the stable path.
+      babel({ presets: [reactCompilerPreset()] }),
       tailwindcss(),
       securityMetaTags(
         env.VITE_API_URL || DEFAULT_API_URL,
