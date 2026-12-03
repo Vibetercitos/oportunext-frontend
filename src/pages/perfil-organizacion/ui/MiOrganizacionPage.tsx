@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router'
 import { useSession } from '@/entities/session'
+import { onboardingDestination } from '@/features/onboarding'
 import { describeError } from '@/shared/api'
+import { ROUTES } from '@/shared/config'
 import { Alert, Button, PageSpinner } from '@/shared/ui'
 import { organizationProfileApi, uploadToTarget } from '../api/organization-profile-api'
 import type { OrganizationProfile } from '../model/organization-profile'
@@ -9,6 +12,7 @@ import { OrganizationGalleryCard } from './OrganizationGalleryCard'
 import { OrganizationPreviewCard } from './OrganizationPreviewCard'
 
 export function MiOrganizacionPage() {
+  const { state } = useLocation()
   const { user } = useSession()
   const organizationId = user?.organization?.id ?? null
   const [profile, setProfile] = useState<OrganizationProfile | null>(null)
@@ -65,6 +69,9 @@ export function MiOrganizacionPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-10">
+      {onboardingDestination(state) === 'organization' && (
+        <Link to={ROUTES.myOpportunities} state={{ onboarding: 'organization' }} className="focus-ring mb-4 inline-block text-sm font-semibold text-brand-deep underline">Volver a primeros pasos</Link>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-4xl font-extrabold tracking-tight">Perfil de la organización</h1>

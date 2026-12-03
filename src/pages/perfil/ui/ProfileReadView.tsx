@@ -45,11 +45,20 @@ export function ProfileReadView({ profile, onEdit }: { profile: VolunteerProfile
               <p className="text-muted">{location || 'Completa tu ubicación'}</p>
             </div>
           </div>
-          <Button fullWidth={false} onClick={onEdit}>
-            Editar perfil
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            {!profile.isComplete && <span className="rounded-full bg-warning-soft px-3 py-1 text-sm font-semibold text-warning-text">Perfil incompleto</span>}
+            <Button fullWidth={false} onClick={onEdit}>
+              Editar perfil
+            </Button>
+          </div>
         </div>
       </div>
+
+      {!profile.isComplete && (
+        <p className="mx-5 mt-3 text-sm text-muted">
+          En <strong className="text-ink">Editar perfil</strong> puedes ver qué datos faltan, completarlos y guardar los cambios.
+        </p>
+      )}
 
       <div className="mt-8 grid gap-5 lg:grid-cols-[1fr_320px]">
         <div className="grid gap-5">

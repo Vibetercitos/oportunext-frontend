@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { generatePath, Link, useLocation } from 'react-router'
 import { CATEGORY_META, categoryOf } from '@/entities/categoria'
 import { type Opportunity, OpportunityStatusBadge } from '@/entities/convocatoria'
+import { OnboardingPanel } from '@/features/onboarding'
 import { opportunityApi } from '@/features/publicar-convocatoria'
 import { describeError } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
@@ -120,6 +121,8 @@ type Load = { status: 'loading' } | { status: 'ready'; items: Opportunity[] } | 
 
 /** "Tus convocatorias": every opportunity of the manager's organization, by status. */
 export function GestorConvocatoriasPage() {
+  const home = useRef<HTMLHeadingElement>(null)
+  const [guideOpen, setGuideOpen] = useState(false)
   const location = useLocation()
   const notice = (location.state as { notice?: string } | null)?.notice
   const [load, setLoad] = useState<Load>({ status: 'loading' })
@@ -143,12 +146,13 @@ export function GestorConvocatoriasPage() {
   return (
     <main className="mx-auto max-w-7xl px-5 py-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-5xl font-extrabold tracking-tight">Tus convocatorias</h1>
-        <Link to={ROUTES.newOpportunity} className={buttonClassName({ fullWidth: false })}>
+        <h1 ref={home} tabIndex={-1} className="font-display text-5xl font-extrabold tracking-tight">Tus convocatorias</h1>
+        <Link data-onboarding-target="new-opportunity" to={ROUTES.newOpportunity} state={guideOpen ? { onboarding: 'opportunity' } : undefined} className={buttonClassName({ fullWidth: false })}>
           + Nueva
         </Link>
       </div>
 
+      <OnboardingPanel role="manager" focusHome={() => home.current?.focus()} onGuideOpenChange={setGuideOpen} />
       {notice && (
         <div className="mb-5">
           <Alert tone="success">{notice}</Alert>

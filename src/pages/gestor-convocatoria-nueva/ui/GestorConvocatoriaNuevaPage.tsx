@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { generatePath, Link, useLocation, useNavigate, useParams } from 'react-router'
 import { isEditable, type Opportunity } from '@/entities/convocatoria'
 import { useSession } from '@/entities/session'
+import { onboardingDestination } from '@/features/onboarding'
 import { OpportunityForm, opportunityApi } from '@/features/publicar-convocatoria'
 import { describeError, isApiError } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
@@ -20,6 +21,8 @@ export function GestorConvocatoriaNuevaPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const location = useLocation()
+  const fromGuide = onboardingDestination(location.state) === 'opportunity'
+  const guideState = fromGuide ? { onboarding: 'opportunity' } : undefined
   const { user } = useSession()
   // Just created on /new: the page already has it and does not load it again.
   const passed = (location.state as { opportunity?: Opportunity } | null)?.opportunity
@@ -49,20 +52,20 @@ export function GestorConvocatoriaNuevaPage() {
 
   function onSaved(opportunity: Opportunity, action: 'draft' | 'published') {
     if (action === 'published') {
-      navigate(ROUTES.myOpportunities, { state: { notice: `"${opportunity.title}" está publicada.` } })
+      navigate(ROUTES.myOpportunities, { state: { ...guideState, notice: `"${opportunity.title}" está publicada.` } })
     } else if (!id) {
       // The draft exists now: its URL lets the manager come back to it.
       navigate(generatePath(ROUTES.editOpportunity, { id: opportunity.id }), {
         replace: true,
-        state: { opportunity },
+        state: { ...guideState, opportunity },
       })
     }
   }
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-8">
-      <Link to={ROUTES.myOpportunities} className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink">
-        ← Volver
+      <Link to={ROUTES.myOpportunities} state={guideState} className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink">
+        {fromGuide ? 'Volver a primeros pasos' : '← Volver'}
       </Link>
       <h1 className="mt-2 font-display text-5xl font-extrabold tracking-tight">
         {id ? 'Edita tu convocatoria' : 'Crea tu convocatoria'}
