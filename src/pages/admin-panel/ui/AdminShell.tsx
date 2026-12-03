@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { endSession, getRefreshToken, useSession } from '@/entities/session'
+import { endSession, hasSession, useSession } from '@/entities/session'
 import { apiRequest } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
 import { adminApi } from '../api/admin-api'
@@ -73,7 +73,7 @@ export function AdminShell({ children, wide = false }: { children: ReactNode; wi
           <span className="flex size-9 items-center justify-center rounded-full bg-cat-animales font-display text-sm font-extrabold text-ink">{(user?.email?.[0] ?? 'A').toUpperCase()}</span>
           <div className="min-w-0"><p className="truncate text-sm font-semibold">{user?.email ?? 'Administración'}</p><p className="text-xs text-white/40">Administración</p></div>
         </div>
-        <button type="button" onClick={() => { const refreshToken = getRefreshToken(); endSession(); navigate(ROUTES.login, { replace: true }); if (refreshToken) void apiRequest('/auth/logout', { method: 'POST', body: { refreshToken }, auth: false }).catch(() => undefined) }} className="focus-ring mt-3 self-start rounded-lg px-3 py-2 text-xs font-semibold text-white/55 hover:bg-white/10 hover:text-white">Cerrar sesión</button>
+        <button type="button" onClick={() => { const wasSignedIn = hasSession(); endSession(); navigate(ROUTES.login, { replace: true }); if (wasSignedIn) void apiRequest('/auth/logout', { method: 'POST', auth: false }).catch(() => undefined) }} className="focus-ring mt-3 self-start rounded-lg px-3 py-2 text-xs font-semibold text-white/55 hover:bg-white/10 hover:text-white">Cerrar sesión</button>
       </aside>
       <main className={wide ? 'min-w-0 overflow-hidden' : 'min-w-0 overflow-hidden p-5 lg:p-8'}>{children}</main>
     </div>

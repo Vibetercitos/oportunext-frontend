@@ -1,7 +1,7 @@
 export {
   endSession,
   getAccessToken,
-  getRefreshToken,
+  hasSession,
   getSessionState,
   refreshSession,
   restoreSession,
