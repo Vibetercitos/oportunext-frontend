@@ -2,6 +2,7 @@ import { type FormEvent, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router'
 import { useSession } from '@/entities/session'
 import { ROUTES } from '@/shared/config'
+import { Logo } from '@/shared/ui'
 import { MENU_BY_ROLE } from '../model/menu-items'
 import { LogoutButton } from './LogoutButton'
 
@@ -29,8 +30,7 @@ export function RoleMenu() {
     <header className="sticky top-0 z-20 border-b border-line bg-surface">
       <div className="mx-auto flex min-h-16 max-w-[1440px] items-center gap-5 px-6 sm:px-10">
         <NavLink to={user.role === 'volunteer' ? ROUTES.search : MENU_BY_ROLE[user.role][0]!.to} className="flex shrink-0 items-center gap-2 text-ink">
-          <span aria-hidden="true" className="relative flex h-7 w-6 items-end justify-center rounded-t-full bg-brand pb-1.5"><span className="absolute top-1.5 size-2 rounded-full bg-cat-animales" /></span>
-          <span className="font-display text-lg font-extrabold tracking-tight">OportuNext</span>
+          <Logo size="md" />
         </NavLink>
 
         {user.role === 'volunteer' && (

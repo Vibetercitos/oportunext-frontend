@@ -135,7 +135,7 @@ describe('Primeros pasos', () => {
     worker.use(...backend.handlers)
     startSession(identity.sessionFor(identity.addUser({ email: 'ana@correo.com' })))
     const router = await open('/opportunities')
-    await expect.element(heading('Empieza en OportuNext')).toBeVisible()
+    await expect.element(heading('Empieza en oXtunity')).toBeVisible()
     await button('Ahora no').click()
     await expect.element(button('Primeros pasos')).toHaveFocus()
     await router.navigate('/profile')
@@ -157,7 +157,7 @@ describe('Primeros pasos', () => {
     await expect.element(button('Editar perfil')).toBeVisible()
     expect(backend.controls.reads).toBe(0)
     await router.navigate('/opportunities')
-    await expect.element(heading('Empieza en OportuNext')).toBeVisible()
+    await expect.element(heading('Empieza en oXtunity')).toBeVisible()
   })
 
   it('no consulta la guía para visitantes ni administradores', async () => {
@@ -257,7 +257,7 @@ describe('Primeros pasos', () => {
     worker.use(...backend.handlers)
     startSession(identity.sessionFor(identity.addUser({ email: 'gestor@correo.com', role: 'manager', organization: { id: 'org', name: 'Empresa' } })))
     await open('/manager/opportunities')
-    await expect.element(heading('Empieza en OportuNext')).toBeVisible()
+    await expect.element(heading('Empieza en oXtunity')).toBeVisible()
     await button('Empezar').click()
     await expect.element(button('Ver mis convocatorias')).toBeVisible()
     await button('Omitir revisión').click()
