@@ -10,7 +10,7 @@ export function SetPasswordPage() {
   return (
     <AuthLayout
       title="Define tu contraseña"
-      description="Con esta contraseña entrarás a OportuNext como gestor de tu organización."
+      description="Con esta contraseña entrarás a oXtunity como gestor de tu organización."
     >
       <PasswordLinkForm
         type="set_password"

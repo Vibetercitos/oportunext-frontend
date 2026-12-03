@@ -1,4 +1,4 @@
-# OportuNext · Guía de Design System (handoff para desarrollo)
+# oXtunity · Guía de Design System (handoff para desarrollo)
 
 Esta carpeta es el **contrato visual** del MVP 1. Un agente (o persona) que vaya a implementar la SPA debe leerla antes de escribir UI. No es código de producción: es la especificación para construirlo en **React + TypeScript + Tailwind**, respetando **Feature-Sliced Design v2.1** (ADR-006) y el flujo **OpenSpec** del repo.
 

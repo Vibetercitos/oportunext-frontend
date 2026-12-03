@@ -1,4 +1,4 @@
-# OportuNext · Catálogo de componentes
+# oXtunity · Catálogo de componentes
 
 Especificación de cada componente del design system para implementarlo en **React + TypeScript + Tailwind**, respetando **Feature-Sliced Design v2.1** (ADR-006). Cada componente indica: capa FSD donde vive, variantes, props, estados, clases Tailwind de referencia, accesibilidad y en qué artboard del mock se ve.
 

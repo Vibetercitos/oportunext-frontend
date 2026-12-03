@@ -163,7 +163,7 @@ function Guide({ role, focusHome, focusDiscovery, onGuideOpenChange }: Props) {
           }}>Primeros pasos</button>
       ) : <>
         <h2 id={id} ref={heading} tabIndex={-1} className="font-display text-2xl font-extrabold text-ink">
-          {view === 'welcome' ? 'Empieza en OportuNext' : view === 'complete' ? '¡Completaste tus primeros pasos!' : 'Tus primeros pasos'}
+          {view === 'welcome' ? 'Empieza en oXtunity' : view === 'complete' ? '¡Completaste tus primeros pasos!' : 'Tus primeros pasos'}
         </h2>
         {view === 'welcome' && <p className="mt-2 text-sm text-muted">{role === 'volunteer'
           ? 'Completa tu perfil y descubre en qué convocatorias puedes ayudar.'

@@ -1,5 +1,5 @@
 /**
- * OportuNext · Preset de Tailwind con los design tokens.
+ * oXtunity · Preset de Tailwind con los design tokens.
  *
  * Uso (tailwind.config.ts del frontend):
  *   import onPreset from './docs/design-system/tailwind.preset'
