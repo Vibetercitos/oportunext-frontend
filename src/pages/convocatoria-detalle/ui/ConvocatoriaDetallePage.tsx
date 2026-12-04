@@ -41,6 +41,11 @@ function Stat({ label, value, className }: { label: string; value: string; class
 }
 
 /** Public detail of a visible opportunity, from the search API. */
+
+/** Outside the component: React Compiler does not support conditional values inside try/catch. */
+function reportErrorMessage(error: unknown) {
+  return isApiError(error, 'REPORT_ALREADY_EXISTS') ? 'Ya denunciaste esta convocatoria.' : describeError(error)
+}
 export function ConvocatoriaDetallePage() {
   const { id = '' } = useParams()
   const location = useLocation()
@@ -59,19 +64,19 @@ export function ConvocatoriaDetallePage() {
 
   async function submitReport() {
     if (!id || (reportReason === 'other' && !reportComment.trim())) return
+    const comment = reportComment.trim() || undefined
     setReporting(true)
     setReportError(null)
     try {
       await apiRequest(`/opportunities/${id}/reports`, {
-        method: 'POST', body: { reason: reportReason, comment: reportComment.trim() || undefined },
+        method: 'POST', body: { reason: reportReason, comment },
       })
       setReportOpen(false)
       setReportNotice('Denuncia enviada. La convocatoria seguirá publicada hasta que el administrador la revise.')
     } catch (error) {
-      setReportError(isApiError(error, 'REPORT_ALREADY_EXISTS') ? 'Ya denunciaste esta convocatoria.' : describeError(error))
-    } finally {
-      setReporting(false)
+      setReportError(reportErrorMessage(error))
     }
+    setReporting(false)
   }
 
   const isVisitor = session.status === 'anonymous'

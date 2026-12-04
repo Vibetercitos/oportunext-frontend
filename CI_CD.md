@@ -14,6 +14,7 @@ Se ejecuta en cada push y pull request hacia `main` o `develop`.
 4. `npm run lint` — oxlint
 5. `tsc -b --noEmit` — verificación de tipos
 6. `npm run lint:fsd` — reglas de Feature-Sliced Design con Steiger
+   - `npm run check:compiler` — React Compiler optimiza todos los componentes y hooks; falla si alguno queda sin optimizar, salvo las excepciones documentadas en `scripts/react-compiler-check.mjs`
 7. `npx playwright install --with-deps chromium` y `npm test` — pruebas de componentes en Chromium real (Vitest Browser Mode + MSW)
 8. `npm run build` — build de producción con Vite (agrega la política de seguridad de contenido y `Referrer-Policy`)
 

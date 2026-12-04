@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { generatePath, Link } from 'react-router'
 import { CATEGORY_META, categoryOf } from '@/entities/categoria'
 import { distanceOrPlace, type OpportunitySummary, type SearchReference } from '@/entities/convocatoria'
@@ -17,23 +17,19 @@ export interface OpportunitiesMapProps {
 
 /** The same results as the list, as pins of their category color. */
 export function OpportunitiesMap({ items, total, reference, radiusKm }: OpportunitiesMapProps) {
-  const located = useMemo(() => items.filter((item) => item.point), [items])
+  const located = items.filter((item) => item.point)
   const [selectedId, setSelectedId] = useState<string | null>(located[0]?.id ?? null)
   const selected = located.find((item) => item.id === selectedId) ?? null
   const remote = items.length - located.length
 
-  const points = useMemo<MapPoint[]>(
-    () =>
-      located.map((item, index) => ({
-        id: item.id,
-        position: item.point!,
-        number: index + 1,
-        label: `${index + 1}. ${item.title}`,
-        className: item.category ? CATEGORY_META[categoryOf(item.category)].dot : 'bg-brand',
-      })),
-    [located],
-  )
-  const referencePoint = useMemo(() => (reference ? { lat: reference.lat, lng: reference.lng } : null), [reference])
+  const points: MapPoint[] = located.map((item, index) => ({
+    id: item.id,
+    position: item.point!,
+    number: index + 1,
+    label: `${index + 1}. ${item.title}`,
+    className: item.category ? CATEGORY_META[categoryOf(item.category)].dot : 'bg-brand',
+  }))
+  const referencePoint = reference ? { lat: reference.lat, lng: reference.lng } : null
 
   return (
     <div className="grid min-h-[calc(100vh-154px)] overflow-hidden border-t border-line lg:grid-cols-[320px_1fr]">

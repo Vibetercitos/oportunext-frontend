@@ -17,9 +17,8 @@ export function ApplicantProfile({ applicationId, profile }: { applicationId: st
       setCv(await applicationApi.cvUrl(applicationId))
     } catch (cause) {
       setError(describeError(cause))
-    } finally {
-      setLoading(false)
     }
+    setLoading(false)
   }
 
   return <div className="grid gap-5">

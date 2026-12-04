@@ -17,6 +17,10 @@ Consume la API de [`oportunext-backend`](https://github.com/Vibetercitos/oportun
 - Oxlint para lint y Steiger para las reglas de Feature-Sliced Design.
 - React Router, React Hook Form y Zod (decididos en el change archivado `2026-10-12-add-autenticacion`; el comportamiento vigente está en la spec `openspec/specs/autenticacion`).
 - Pruebas de componentes en navegador real: Vitest Browser Mode + Playwright + MSW (ADR-013).
+- **React Compiler** (React 19) memoiza en el build: no escribas `useMemo`, `useCallback` ni `memo` a mano.
+  - React Compiler 1.0 deja sin optimizar, sin avisar, los componentes con `try/finally`, con ternarios, `?.`, `??` o `&&` dentro de un `try/catch`, o con `import()` dinámico. Lleva esa lógica fuera del componente o después del `try/catch`.
+  - `npm run check:compiler` lo verifica en el CI y dice cómo corregir cada caso.
+  - Usa Babel 7: con Babel 8, el compilador 1.0 falla en las props con valor por defecto.
 
 ## Roles y pantallas (MVP 1)
 

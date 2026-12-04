@@ -48,6 +48,9 @@ jobs:
       - name: Feature-Sliced Design rules
         run: npm run lint:fsd
 
+      - name: React Compiler coverage
+        run: npm run check:compiler
+
       - name: Install Chromium for browser tests
         run: npx playwright install --with-deps chromium
 

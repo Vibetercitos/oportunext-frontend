@@ -35,17 +35,19 @@ export function EditOrganizationProfileForm({
     event.preventDefault()
     const form = new FormData(event.currentTarget)
 
+    // Built before the try: React Compiler does not support conditional values inside try/catch.
+    const changes = {
+      description: String(form.get('description') ?? '') || null,
+      causes,
+      department: String(form.get('department') ?? '') || null,
+      province: String(form.get('province') ?? '') || null,
+      district: String(form.get('district') ?? '') || null,
+      socialLinks: socialLinks.map((link) => link.trim()).filter(Boolean),
+    }
     setStatusAndNotify('saving')
     setError(null)
     try {
-      const saved = await organizationProfileApi.save(profile.id, {
-        description: String(form.get('description') ?? '') || null,
-        causes,
-        department: String(form.get('department') ?? '') || null,
-        province: String(form.get('province') ?? '') || null,
-        district: String(form.get('district') ?? '') || null,
-        socialLinks: socialLinks.map((link) => link.trim()).filter(Boolean),
-      })
+      const saved = await organizationProfileApi.save(profile.id, changes)
       onSaved(saved)
       setStatusAndNotify('saved')
     } catch {

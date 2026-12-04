@@ -22,6 +22,11 @@ import {
 } from '../model/opportunity-form'
 import { OpportunityPreview } from './OpportunityPreview'
 
+/** Outside the component: React Compiler does not support conditional values inside try/catch. */
+function savedMessage(status: string) {
+  return status === 'draft' ? 'Borrador guardado.' : 'Cambios guardados.'
+}
+
 const SUGGESTED_SKILLS = ['Trabajo con niños', 'Lectura en voz alta', 'Paciencia', 'Comunicación', 'Enseñanza']
 
 export interface ImagesSlot {
@@ -159,12 +164,11 @@ export function OpportunityForm({
     try {
       const result = await save(formValues)
       onSaved(result, 'draft')
-      setNotice({ tone: 'success', text: result.status === 'draft' ? 'Borrador guardado.' : 'Cambios guardados.' })
+      setNotice({ tone: 'success', text: savedMessage(result.status) })
     } catch (error) {
       showError(error)
-    } finally {
-      setBusy(null)
     }
+    setBusy(null)
   })
 
   const publish = handleSubmit(async (formValues) => {
@@ -177,9 +181,8 @@ export function OpportunityForm({
       onSaved(published, 'published')
     } catch (error) {
       showError(error)
-    } finally {
-      setBusy(null)
     }
+    setBusy(null)
   })
 
   async function ensureDraft(): Promise<Opportunity | null> {

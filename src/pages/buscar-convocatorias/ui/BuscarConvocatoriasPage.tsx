@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CATEGORY_META, CATEGORY_VALUES, categoryOf } from '@/entities/categoria'
 import { OpportunityCard, type SearchResult } from '@/entities/convocatoria'
@@ -73,7 +73,7 @@ export function BuscarConvocatoriasPage() {
   const mapResults = useRef<HTMLElement>(null)
   const { user } = useSession()
   const [params, setParams] = useSearchParams()
-  const filters = useMemo(() => filtersFrom(params), [params])
+  const filters = filtersFrom(params)
   const [draftText, setDraftText] = useState<string | null>(null)
   const text = draftText ?? filters.q
   const position = useBrowserPosition(filters.near)

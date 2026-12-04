@@ -32,7 +32,7 @@ export function ApplyButton({ opportunityId, profileComplete, alreadyApplied, on
       await applicationApi.apply(opportunityId)
       setSubmitted(true)
       setConfirming(false)
-      onApplied?.()
+      if (onApplied) onApplied()
     } catch (cause) {
       if (isApiError(cause, 'APPLICATION_DUPLICATE')) {
         setSubmitted(true)
@@ -43,9 +43,8 @@ export function ApplyButton({ opportunityId, profileComplete, alreadyApplied, on
       } else {
         setError(describeError(cause))
       }
-    } finally {
-      setSubmitting(false)
     }
+    setSubmitting(false)
   }
 
   return <div className="space-y-3">

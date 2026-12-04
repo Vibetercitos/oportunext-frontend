@@ -35,9 +35,8 @@ export function MyApplicationsPage() {
       reload()
     } catch (error) {
       setActionError(describeError(error))
-    } finally {
-      setWithdrawingId(null)
     }
+    setWithdrawingId(null)
   }
 
   if (loadError) return <main className="mx-auto max-w-5xl px-5 py-10"><Alert tone="error">{loadError}</Alert><button type="button" onClick={reload} className="focus-ring mt-4 rounded-md border border-line px-4 py-2 font-semibold">Reintentar</button></main>
