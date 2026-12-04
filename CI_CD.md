@@ -29,6 +29,8 @@ Se ejecuta en cada push a `main`. Despliega a **Railway** (mismo proyecto que el
 
 **Secreto de GitHub** (*Settings → Environments → development* del repo): solo **`RAILWAY_TOKEN`** — un token de proyecto generado desde el dashboard de Railway (*Project Settings → Tokens*), con acceso al proyecto `oportunext-backend`.
 
+`VITE_SITE_URL` (opcional) es la URL pública del sitio para la vista previa de enlaces (`og:url`, `og:image`); por defecto `https://oxtunity.com`. Se define igual que `VITE_API_URL`, como variable del servicio `frontend`, solo si el dominio cambia.
+
 `VITE_API_URL` **no** es un secreto de GitHub — es una variable del servicio `frontend` en Railway (ver arriba), administrada con `railway variable set VITE_API_URL=... --service frontend` o desde el dashboard.
 
 ## Ambientes
