@@ -11,6 +11,13 @@ export type OpportunityStatus = 'draft' | 'published' | 'closed' | 'removed'
 export type Modality = 'in_person' | 'hybrid' | 'remote'
 export type ImageKind = 'cover' | 'gallery'
 export type RemovalOrigin = 'report' | 'admin'
+export const OPPORTUNITY_TYPES = ['volunteering', 'scholarship', 'fellowship', 'internship', 'summer_school', 'exchange', 'research', 'event', 'competition', 'leadership'] as const
+export type OpportunityType = (typeof OPPORTUNITY_TYPES)[number]
+export const OPPORTUNITY_TYPE_LABEL: Record<OpportunityType, string> = {
+  volunteering: 'Voluntariado', scholarship: 'Beca', fellowship: 'Fellowship', internship: 'Práctica',
+  summer_school: 'Escuela de verano', exchange: 'Intercambio', research: 'Investigación',
+  event: 'Evento', competition: 'Concurso', leadership: 'Liderazgo',
+}
 
 /** "Cuándo": same vocabulary as the volunteer's availability. */
 export const TIME_SLOTS = ['weekday_mornings', 'weekday_afternoons', 'weekday_evenings', 'weekends'] as const
@@ -143,7 +150,15 @@ export interface OpportunitySummary {
   endDate: string | null
   slots: number | null
   skills: string[]
-  organization: { id: string; name: string }
+  organization: { id: string; name: string } | null
+  origin: 'native' | 'external'
+  type: OpportunityType
+  institutionName: string | null
+  officialUrl: string | null
+  funding: 'full' | 'partial' | 'none' | null
+  destinationCountry: string | null
+  studyLevels: string[]
+  eligibility: string | null
   place: { district: string; province: string; department: string } | null
   point: { lat: number; lng: number } | null
   coverImage: { url: string } | null
@@ -180,5 +195,6 @@ export interface SearchResult {
 export function distanceOrPlace(opportunity: OpportunitySummary): string {
   if (opportunity.distanceKm !== null) return `a ${opportunity.distanceKm} km de ti`
   if (opportunity.modality === 'remote') return 'Virtual'
+  if (opportunity.origin === 'external') return opportunity.destinationCountry ?? 'Ver ubicación en el sitio oficial'
   return opportunity.place ? `${opportunity.place.district}, ${opportunity.place.department}` : 'Sin ubicación'
 }
