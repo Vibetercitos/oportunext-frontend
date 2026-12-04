@@ -142,6 +142,44 @@ describe('Rutas protegidas', () => {
   })
 })
 
+describe('Visitante sin sesión', () => {
+  it('"/" muestra la landing con convocatorias abiertas', async () => {
+    worker.use(...createSearchBackend([fakeOpportunity({ title: 'Huerto comunitario' })]).handlers)
+    const router = await openApp('/')
+
+    await expect.element(page.getByRole('heading', { level: 1, name: /Multiplica lo que puedes lograr/ })).toBeVisible()
+    await expect.element(page.getByText('Huerto comunitario')).toBeVisible()
+    expect(router.state.location.pathname).toBe('/')
+  })
+
+  it('un enlace compartido abre el detalle y, tras crear la cuenta, vuelve a la convocatoria', async () => {
+    const opportunity = fakeOpportunity({ title: 'Mentoría escolar para niñas y niños' })
+    worker.use(...createSearchBackend([opportunity]).handlers)
+    volunteer()
+    const router = await openApp(`/opportunities/${opportunity.id}`)
+
+    await expect
+      .element(page.getByRole('heading', { level: 1, name: 'Mentoría escolar para niñas y niños' }))
+      .toBeVisible()
+    await expect.element(page.getByRole('button', { name: /Denunciar/ })).not.toBeInTheDocument()
+
+    await page.getByRole('link', { name: 'Ya tengo cuenta' }).click()
+    expect(router.state.location.search).toBe(`?from=${encodeURIComponent(`/opportunities/${opportunity.id}`)}`)
+    await signIn('ana@correo.com')
+
+    await expect.element(page.getByRole('button', { name: /Denunciar/ })).toBeVisible()
+    expect(router.state.location.pathname).toBe(`/opportunities/${opportunity.id}`)
+  })
+
+  it('la búsqueda es pública y ofrece crear cuenta', async () => {
+    worker.use(...createSearchBackend([fakeOpportunity()]).handlers)
+    await openApp('/opportunities')
+
+    await expect.element(page.getByRole('heading', { level: 1, name: /forma de ayudar/ })).toBeVisible()
+    await expect.element(page.getByRole('link', { name: 'Crear cuenta' })).toBeVisible()
+  })
+})
+
 describe('Restaurar la sesión al recargar', () => {
   it('Recarga con sesión vigente: restaura la sesión y el rol sin mostrar el login', async () => {
     backend.sessionFor(volunteer())
