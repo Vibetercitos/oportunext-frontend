@@ -1,8 +1,8 @@
 import { Link } from 'react-router'
-import { LEGAL_OWNER, ROUTES } from '@/shared/config'
+import { LEGAL_CONTACT, ROUTES } from '@/shared/config'
 import { LegalLayout } from './LegalLayout'
 
-const MAIL = LEGAL_OWNER.email
+const MAIL = LEGAL_CONTACT.email
 
 /** Terms of use of oXtunity for volunteers, organizations and visitors. */
 export function TermsPage() {

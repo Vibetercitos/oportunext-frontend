@@ -1,8 +1,8 @@
 import { Link } from 'react-router'
-import { LEGAL_OWNER, ROUTES } from '@/shared/config'
+import { LEGAL_CONTACT, LEGAL_OWNERS, ROUTES } from '@/shared/config'
 import { LegalLayout } from './LegalLayout'
 
-const MAIL = LEGAL_OWNER.email
+const MAIL = LEGAL_CONTACT.email
 
 /**
  * Privacy policy: the information Ley N.º 29733 (art. 18) and its regulation
@@ -23,9 +23,18 @@ export function PrivacyPage() {
       <section>
         <h2>1. Quién es responsable de tus datos</h2>
         <p>
-          El titular del banco de datos personales de usuarios de oXtunity es {LEGAL_OWNER.name}, identificado con{' '}
-          {LEGAL_OWNER.documentId}, con domicilio en {LEGAL_OWNER.address}. Para cualquier consulta sobre tus datos
-          escríbenos a <a href={`mailto:${MAIL}`} className="font-semibold text-brand-deep underline">{MAIL}</a>.
+          oXtunity es un proyecto desarrollado por estudiantes de la Universidad Nacional Mayor de San Marcos. Los
+          responsables del banco de datos personales de usuarios, como personas naturales, son quienes lo desarrollan:
+        </p>
+        <ul>
+          {LEGAL_OWNERS.map((owner) => (
+            <li key={owner}>{owner}</li>
+          ))}
+        </ul>
+        <p>
+          Domicilio para notificaciones: {LEGAL_CONTACT.address}. La universidad es el lugar donde nace el proyecto, pero
+          no es responsable del tratamiento de tus datos. Para cualquier consulta escríbenos a{' '}
+          <a href={`mailto:${MAIL}`} className="font-semibold text-brand-deep underline">{MAIL}</a>.
         </p>
       </section>
 
