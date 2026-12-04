@@ -138,11 +138,17 @@ export function BuscarConvocatoriasPage() {
       <PageSpinner fullScreen={false} label="Buscando convocatorias…" />
     ) : load.status === 'profile-missing' ? (
       <Alert tone="info">
-        Para usar "cerca de mí" comparte tu ubicación con el navegador o completa el distrito en{' '}
-        <Link to={ROUTES.profile} className="font-semibold underline">
-          tu perfil
-        </Link>
-        .
+        {user ? (
+          <>
+            Para usar "cerca de mí" comparte tu ubicación con el navegador o completa el distrito en{' '}
+            <Link to={ROUTES.profile} className="font-semibold underline">
+              tu perfil
+            </Link>
+            .
+          </>
+        ) : (
+          'Para usar "cerca de mí" comparte tu ubicación con el navegador.'
+        )}
       </Alert>
     ) : load.status === 'error' ? (
       <Alert tone="error">{load.message}</Alert>
@@ -194,7 +200,7 @@ export function BuscarConvocatoriasPage() {
   return (
     <main className="mx-auto max-w-[1440px] px-5 py-8">
       <h1 ref={home} tabIndex={-1} className="font-display text-5xl font-extrabold leading-tight tracking-tight">
-        Hola, {firstNameFrom(user?.email)}.{' '}
+        {user && <>Hola, {firstNameFrom(user.email)}.{' '}</>}
         {result ? (
           <>
             Hay{' '}
@@ -274,7 +280,7 @@ export function BuscarConvocatoriasPage() {
         {viewToggle}
       </div>
 
-      {!hasFilters(filters) && filters.page === 1 && <RecommendedOpportunities />}
+      {user && !hasFilters(filters) && filters.page === 1 && <RecommendedOpportunities />}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr]">
         <SearchFiltersPanel filters={filters} onChange={change} onClear={clear} nearStatus={nearStatus} />

@@ -31,7 +31,7 @@ describe('Registro de voluntario', () => {
   it('permite leer el texto del consentimiento con su versión', async () => {
     await page.getByText('Leer la política de tratamiento de datos (versión 2026-10)').click()
 
-    await expect.element(page.getByText(/OportuNext trata tu correo/)).toBeVisible()
+    await expect.element(page.getByText(/oXtunity trata tu correo/)).toBeVisible()
   })
 
   it('cambiar entre crear cuenta e iniciar sesión', async () => {

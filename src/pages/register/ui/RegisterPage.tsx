@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { z } from 'zod'
 import { describeError, isApiError } from '@/shared/api'
 import { CONSENT_TEXT, CONSENT_VERSION, ROUTES } from '@/shared/config'
@@ -42,6 +42,9 @@ const MESSAGES: Record<string, string> = {
 
 export function RegisterPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const from = searchParams.get('from')
+  const loginPath = from ? `${ROUTES.login}?from=${encodeURIComponent(from)}` : ROUTES.login
   const [formError, setFormError] = useState<string | null>(null)
   const {
     register,
@@ -57,7 +60,7 @@ export function RegisterPage() {
     setFormError(null)
     try {
       await registerVolunteer({ ...values, consentVersion: CONSENT_VERSION })
-      navigate(ROUTES.login, {
+      navigate(loginPath, {
         state: { notice: 'Tu cuenta fue creada. Ya puedes iniciar sesión.' },
       })
     } catch (error) {
@@ -75,7 +78,7 @@ export function RegisterPage() {
           label="Acceso"
           items={[
             { label: 'Crear cuenta', to: ROUTES.register },
-            { label: 'Iniciar sesión', to: ROUTES.login },
+            { label: 'Iniciar sesión', to: loginPath },
           ]}
         />
       }
@@ -136,7 +139,7 @@ export function RegisterPage() {
         </Button>
       </form>
       <Divider label="¿ya tienes cuenta?" />
-      <Link to={ROUTES.login} className={buttonClassName({ variant: 'outline', size: 'lg' })}>
+      <Link to={loginPath} className={buttonClassName({ variant: 'outline', size: 'lg' })}>
         Iniciar sesión
       </Link>
     </AuthLayout>

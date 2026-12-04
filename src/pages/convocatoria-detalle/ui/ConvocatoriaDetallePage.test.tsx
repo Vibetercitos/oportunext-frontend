@@ -66,6 +66,7 @@ describe('Detalle de una convocatoria', () => {
     await expect.element(page.getByRole('alert')).toHaveTextContent('Ya denunciaste esta convocatoria')
   })
   it('Ver el detalle: datos, organización, ubicación y distancia desde el perfil', async () => {
+    startSession({ accessToken: 'access-token', refreshToken: 'refresh-token', user: { id: 'vol-1', email: 'vol@correo.com', role: 'volunteer', organization: null } })
     backend.state.profilePoint = { lat: -13.516667, lng: -71.978333, place: 'Cusco, Cusco' }
     await render(opportunity.id)
 

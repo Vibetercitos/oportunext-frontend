@@ -5,6 +5,7 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 const DEFAULT_API_URL = 'http://localhost:3000'
+const DEFAULT_SITE_URL = 'https://oxtunity.com'
 const DEFAULT_MAP_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 const CLOUDINARY_UPLOAD_ORIGIN = 'https://api.cloudinary.com'
 const CLOUDINARY_DELIVERY_ORIGIN = 'https://res.cloudinary.com'
@@ -60,6 +61,28 @@ function securityMetaTags(apiUrl: string, mapTileUrl: string): Plugin {
   }
 }
 
+/**
+ * Absolute URL tags for link previews (LinkedIn, WhatsApp, X). Their crawlers
+ * do not run JavaScript and need an absolute image URL, so they go into the
+ * static index.html at build time from VITE_SITE_URL.
+ */
+function socialMetaTags(siteUrl: string): Plugin {
+  const origin = new URL(siteUrl).origin
+  const meta = (attrs: Record<string, string>) => ({ tag: 'meta', attrs, injectTo: 'head' as const })
+  return {
+    name: 'oxtunity-social-meta-tags',
+    transformIndexHtml: () => [
+      meta({ property: 'og:url', content: `${origin}/` }),
+      meta({ property: 'og:image', content: `${origin}/og-image.png` }),
+      meta({ property: 'og:image:width', content: '1200' }),
+      meta({ property: 'og:image:height', content: '630' }),
+      meta({ property: 'og:image:alt', content: 'oXtunity: Talento × Oportunidades. Multiplica lo que puedes lograr.' }),
+      meta({ name: 'twitter:image', content: `${origin}/og-image.png` }),
+      { tag: 'link', attrs: { rel: 'canonical', href: `${origin}/` }, injectTo: 'head' as const },
+    ],
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
@@ -75,6 +98,7 @@ export default defineConfig(({ mode }) => {
         env.VITE_API_URL || DEFAULT_API_URL,
         env.VITE_MAP_TILE_URL || DEFAULT_MAP_TILE_URL,
       ),
+      socialMetaTags(env.VITE_SITE_URL || DEFAULT_SITE_URL),
     ],
     resolve: {
       alias: {

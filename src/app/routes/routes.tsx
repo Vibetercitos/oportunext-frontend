@@ -22,7 +22,7 @@ import { ForgotPasswordPage, ResetPasswordPage } from '@/pages/reset-password'
 import { SetPasswordPage } from '@/pages/set-password'
 import { ROUTES } from '@/shared/config'
 import { AuthenticatedLayout } from './AuthenticatedLayout'
-import { PublicOnly, RequireSession, RoleHome } from './guards'
+import { AllowVisitor, PublicOnly, RequireSession, RoleHome } from './guards'
 
 /** App routes. MVP screens are mock-first until each capability connects to the API. */
 export const routes: RouteObject[] = [
@@ -39,17 +39,17 @@ export const routes: RouteObject[] = [
       {
         path: ROUTES.search,
         element: (
-          <RequireSession roles={['volunteer']}>
+          <AllowVisitor roles={['volunteer']}>
             <BuscarConvocatoriasPage />
-          </RequireSession>
+          </AllowVisitor>
         ),
       },
       {
         path: ROUTES.opportunityDetail,
         element: (
-          <RequireSession roles={['volunteer']}>
+          <AllowVisitor roles={['volunteer']}>
             <ConvocatoriaDetallePage />
-          </RequireSession>
+          </AllowVisitor>
         ),
       },
       {

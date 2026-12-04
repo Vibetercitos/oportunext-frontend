@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Logo } from '../logo/Logo'
+import { BRAND_TAGLINE, Logo } from '../logo/Logo'
 
 export interface AuthLayoutProps {
   title: string
@@ -24,6 +24,7 @@ export function AuthLayout({ title, description, tabs, children, footer }: AuthL
         className="relative hidden overflow-hidden bg-admin-panel px-14 py-12 text-white lg:flex lg:flex-col"
       >
         <Logo tone="light" />
+        <p className="mt-2 text-sm font-semibold text-white/60">{BRAND_TAGLINE}</p>
         <span className="absolute top-10 right-0 h-[190px] w-[100px] rounded-t-full bg-cat-educacion" />
         <span className="absolute top-[130px] right-[120px] h-[150px] w-[110px] rounded-t-full bg-cat-animales" />
         <span className="absolute top-[250px] right-[30px] h-[120px] w-[90px] rounded-t-full bg-cat-alimentacion" />
@@ -53,8 +54,9 @@ export function AuthLayout({ title, description, tabs, children, footer }: AuthL
 
       <main className="flex items-center justify-center bg-paper px-5 py-10 sm:px-10">
         <div className="w-full max-w-[420px] space-y-7">
-          <div className="lg:hidden">
+          <div className="space-y-1 lg:hidden">
             <Logo />
+            <p className="text-sm font-semibold text-muted">{BRAND_TAGLINE}</p>
           </div>
           {tabs}
           <header className="space-y-1.5">

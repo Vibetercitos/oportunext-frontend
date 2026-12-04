@@ -31,6 +31,8 @@ export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams] = useSearchParams()
+  const from = searchParams.get('from')
+  const registerPath = from ? `${ROUTES.register}?from=${encodeURIComponent(from)}` : ROUTES.register
   const notice = (location.state as { notice?: string } | null)?.notice
   const [formError, setFormError] = useState<string | null>(null)
   const {
@@ -64,7 +66,7 @@ export function LoginPage() {
         <TabNav
           label="Acceso"
           items={[
-            { label: 'Crear cuenta', to: ROUTES.register },
+            { label: 'Crear cuenta', to: registerPath },
             { label: 'Iniciar sesión', to: ROUTES.login },
           ]}
         />
@@ -102,7 +104,7 @@ export function LoginPage() {
         </Button>
       </form>
       <Divider label="¿aún no tienes cuenta?" />
-      <Link to={ROUTES.register} className={buttonClassName({ variant: 'outline', size: 'lg' })}>
+      <Link to={registerPath} className={buttonClassName({ variant: 'outline', size: 'lg' })}>
         Crear cuenta de voluntario
       </Link>
     </AuthLayout>

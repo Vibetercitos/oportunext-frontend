@@ -8,7 +8,7 @@ export { CheckboxField, type CheckboxFieldProps } from './checkbox-field/Checkbo
 export { Divider } from './divider/Divider'
 export { Chip, type ChipProps } from './chip/Chip'
 export { ImageUploadButton } from './image-upload-button/ImageUploadButton'
-export { Logo, type LogoProps } from './logo/Logo'
+export { BRAND_NAME, BRAND_TAGLINE, BrandMark, BrandName, Logo, type LogoProps } from './logo/Logo'
 export { type LatLng, type MapPoint, MapView, type MapViewProps } from './map/MapView'
 export { PageSpinner, type PageSpinnerProps } from './spinner/PageSpinner'
 export { SectionHeader } from './section-header/SectionHeader'
