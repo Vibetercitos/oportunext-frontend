@@ -23,15 +23,15 @@ async function fillForm(email: string, password: string, accept = true, names = 
   await page.getByLabelText('Apellidos').fill(names.lastName)
   await page.getByLabelText('Correo').fill(email)
   await page.getByLabelText('Contraseña').fill(password)
-  if (accept) await page.getByLabelText('Acepto el tratamiento de mis datos personales.').click()
+  if (accept) await page.getByLabelText('Acepto el tratamiento de mis datos personales y los términos de uso.').click()
   await page.getByRole('button', { name: 'Crear mi cuenta' }).click()
 }
 
 describe('Registro de voluntario', () => {
   it('permite leer el texto del consentimiento con su versión', async () => {
-    await page.getByText('Leer la política de tratamiento de datos (versión 2026-10)').click()
+    await page.getByText('Resumen del tratamiento de datos (versión 2026-12)').click()
 
-    await expect.element(page.getByText(/oXtunity trata tu correo/)).toBeVisible()
+    await expect.element(page.getByText(/oXtunity trata tus datos de cuenta/)).toBeVisible()
   })
 
   it('cambiar entre crear cuenta e iniciar sesión', async () => {
@@ -54,7 +54,7 @@ describe('Registro de voluntario', () => {
       email: 'ana@correo.com',
       password: PASSWORD,
       consentAccepted: true,
-      consentVersion: '2026-10',
+      consentVersion: '2026-12',
     })
     expect(localStorage.length).toBe(0)
   })
