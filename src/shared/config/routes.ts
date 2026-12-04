@@ -7,6 +7,9 @@ export const ROUTES = {
   /** Paths of the email links sent by the backend (#token=...). */
   setPassword: '/set-password',
   resetPassword: '/reset-password',
+  // Legal (public)
+  privacy: '/privacidad',
+  terms: '/terminos',
   // Volunteer
   search: '/opportunities',
   opportunityDetail: '/opportunities/:id',

@@ -12,6 +12,7 @@ import { ConvocatoriaDetallePage } from '@/pages/convocatoria-detalle'
 import { GestorConvocatoriaNuevaPage } from '@/pages/gestor-convocatoria-nueva'
 import { GestorConvocatoriasPage } from '@/pages/gestor-convocatorias'
 import { GestorPostulantesPage, PostulantePerfilPage } from '@/pages/gestor-postulantes'
+import { PrivacyPage, TermsPage } from '@/pages/legal'
 import { LoginPage } from '@/pages/login'
 import { MyApplicationsPage } from '@/pages/my-applications'
 import { NotFoundPage } from '@/pages/not-found'
@@ -33,6 +34,9 @@ export const routes: RouteObject[] = [
   // Email links: they work with or without a session open.
   { path: ROUTES.setPassword, element: <SetPasswordPage /> },
   { path: ROUTES.resetPassword, element: <ResetPasswordPage /> },
+  // Legal documents: public, with or without a session.
+  { path: ROUTES.privacy, element: <PrivacyPage /> },
+  { path: ROUTES.terms, element: <TermsPage /> },
   {
     element: <AuthenticatedLayout />,
     children: [

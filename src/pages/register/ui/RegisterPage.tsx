@@ -119,13 +119,24 @@ export function RegisterPage() {
         />
         <div className="space-y-3">
           <CheckboxField
-            label="Acepto el tratamiento de mis datos personales."
+            label="Acepto el tratamiento de mis datos personales y los términos de uso."
             error={errors.consentAccepted?.message}
             {...register('consentAccepted')}
           />
+          <p className="text-xs text-muted">
+            Lee la{' '}
+            <Link to={ROUTES.privacy} target="_blank" className="font-semibold text-brand-deep underline">
+              Política de privacidad
+            </Link>{' '}
+            y los{' '}
+            <Link to={ROUTES.terms} target="_blank" className="font-semibold text-brand-deep underline">
+              Términos y condiciones
+            </Link>
+            .
+          </p>
           <details className="group rounded-sm border border-line bg-surface px-4 py-3 text-sm">
             <summary className="cursor-pointer font-medium text-brand-deep marker:text-brand">
-              Leer la política de tratamiento de datos (versión {CONSENT_VERSION})
+              Resumen del tratamiento de datos (versión {CONSENT_VERSION})
             </summary>
             <div className="mt-3 space-y-2 text-xs leading-relaxed text-muted">
               {CONSENT_TEXT.map((paragraph) => (

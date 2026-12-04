@@ -160,9 +160,13 @@ export function LandingPage() {
           <span>
             o<Times />tunity · {BRAND_TAGLINE}
           </span>
-          <a href="mailto:soporte@oxtunity.com" className="hover:text-ink">
-            soporte@oxtunity.com
-          </a>
+          <nav aria-label="Legal" className="flex flex-wrap gap-4">
+            <Link to={ROUTES.privacy} className="hover:text-ink">Privacidad</Link>
+            <Link to={ROUTES.terms} className="hover:text-ink">Términos</Link>
+            <a href="mailto:soporte@oxtunity.com" className="hover:text-ink">
+              soporte@oxtunity.com
+            </a>
+          </nav>
         </div>
       </footer>
     </div>
