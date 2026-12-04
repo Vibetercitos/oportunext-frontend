@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react'
-import { type Modality, MODALITY_LABEL, TIME_SLOT_LABEL, TIME_SLOTS, type TimeSlot } from '@/entities/convocatoria'
+import { type Modality, MODALITY_LABEL, OPPORTUNITY_TYPES, OPPORTUNITY_TYPE_LABEL, TIME_SLOT_LABEL, TIME_SLOTS, type TimeSlot } from '@/entities/convocatoria'
 import { type Area, type District, locationApi } from '@/entities/ubicacion'
 import { Chip, Toggle } from '@/shared/ui'
 import { RADII_KM, type SearchFilters } from '../model/search-filters'
@@ -142,6 +142,12 @@ export function SearchFiltersPanel({ filters, onChange, onClear, nearStatus }: S
           >
             Limpiar
           </button>
+        </div>
+        <div className="mt-4">
+          <p className="mb-2 text-sm font-semibold text-muted">Tipo de oportunidad</p>
+          <div role="group" aria-label="Tipo de oportunidad" className="flex flex-wrap gap-2">
+            {OPPORTUNITY_TYPES.map((type) => <Chip key={type} selected={filters.types.includes(type)} aria-pressed={filters.types.includes(type)} onClick={() => onChange({ types: toggle(filters.types, type) })}>{OPPORTUNITY_TYPE_LABEL[type]}</Chip>)}
+          </div>
         </div>
         <div className="mt-4">
           <p className="mb-2 text-sm font-semibold text-muted">Modalidad</p>

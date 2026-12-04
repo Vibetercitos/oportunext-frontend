@@ -20,7 +20,7 @@ export function OpportunitiesMap({ items, total, reference, radiusKm }: Opportun
   const located = useMemo(() => items.filter((item) => item.point), [items])
   const [selectedId, setSelectedId] = useState<string | null>(located[0]?.id ?? null)
   const selected = located.find((item) => item.id === selectedId) ?? null
-  const remote = items.length - located.length
+  const unlocated = items.length - located.length
 
   const points = useMemo<MapPoint[]>(
     () =>
@@ -41,9 +41,9 @@ export function OpportunitiesMap({ items, total, reference, radiusKm }: Opportun
         <p className="mb-3 text-sm">
           <span className="font-bold">{located.length} por aquí</span><span className="text-muted"> en el área visible</span>
           {total > items.length && <span className="text-muted"> de {total}</span>}
-          {remote > 0 && (
+          {unlocated > 0 && (
             <span className="block text-muted">
-              {remote} {remote === 1 ? 'virtual' : 'virtuales'}, sin ubicación en el mapa
+              {unlocated} sin ubicación en el mapa
             </span>
           )}
         </p>
@@ -69,7 +69,7 @@ export function OpportunitiesMap({ items, total, reference, radiusKm }: Opportun
                     <span className="font-display text-base font-bold">{item.title}</span>
                   </span>
                   <span className="mt-1 block text-sm text-muted">
-                    {item.organization.name}
+                    {item.organization?.name ?? item.institutionName ?? 'Institución externa'}
                     {meta ? ` · ${meta.label}` : ''}
                   </span>
                   <span className="mt-1.5 block text-sm font-semibold text-success-text">{distanceOrPlace(item)}</span>
@@ -103,7 +103,7 @@ export function OpportunitiesMap({ items, total, reference, radiusKm }: Opportun
           >
             <p className="font-display text-base font-bold">{selected.title}</p>
             <p className="mt-1 text-sm text-muted">
-              {selected.organization.name} · {distanceOrPlace(selected)}
+              {selected.organization?.name ?? selected.institutionName ?? 'Institución externa'} · {distanceOrPlace(selected)}
             </p>
             <Link
               to={generatePath(ROUTES.opportunityDetail, { id: selected.id })}

@@ -3,6 +3,7 @@ import { generatePath, Link, useLocation, useParams } from 'react-router'
 import { CATEGORY_META, categoryOf } from '@/entities/categoria'
 import {
   MODALITY_LABEL,
+  OPPORTUNITY_TYPE_LABEL,
   type OpportunityDetail,
   type SearchReference,
   TIME_SLOT_LABEL,
@@ -79,7 +80,7 @@ export function ConvocatoriaDetallePage() {
 
   useEffect(() => {
     // A visitor without a session has no profile or applications to check.
-    if (!id || isVisitor) return
+    if (!id || isVisitor || load.status !== 'ready' || load.opportunity.origin === 'external') return
     let cancelled = false
     Promise.all([
       apiRequest<{ isComplete: boolean }>('/perfil'),
@@ -92,7 +93,7 @@ export function ConvocatoriaDetallePage() {
       if (!cancelled) setApplyReadinessError(describeError(error))
     })
     return () => { cancelled = true }
-  }, [id, isVisitor])
+  }, [id, isVisitor, load])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -138,6 +139,8 @@ export function ConvocatoriaDetallePage() {
   }
 
   const o = load.opportunity
+  const isExternal = o.origin === 'external'
+  const officialUrl = o.officialUrl && /^https?:\/\//i.test(o.officialUrl) ? o.officialUrl : null
   const meta = o.category ? CATEGORY_META[categoryOf(o.category)] : null
   const images = [...(o.coverImage ? [o.coverImage] : []), ...o.gallery]
   const place = o.place ? `${o.place.district}, ${o.place.province}` : o.modality === 'remote' ? 'Virtual' : ''
@@ -184,14 +187,16 @@ export function ConvocatoriaDetallePage() {
           <div>
             <h1 className="font-display text-4xl font-extrabold leading-tight">{o.title}</h1>
             <p className="mt-2 text-muted">
-              {isVisitor ? (
-                <span className="font-semibold text-ink">{o.organization.name}</span>
+              {isExternal ? (
+                <span className="font-semibold text-ink">{o.institutionName ?? 'Institución externa'} · {OPPORTUNITY_TYPE_LABEL[o.type]}</span>
+              ) : isVisitor ? (
+                <span className="font-semibold text-ink">{o.organization?.name ?? 'Organización'}</span>
               ) : (
                 <Link
-                  to={generatePath(ROUTES.organizationDetail, { id: o.organization.id })}
+                  to={generatePath(ROUTES.organizationDetail, { id: o.organization!.id })}
                   className="font-semibold text-ink hover:underline"
                 >
-                  {o.organization.name}
+                  {o.organization!.name}
                 </Link>
               )}
               {place ? ` · ${place}` : ''}
@@ -202,7 +207,12 @@ export function ConvocatoriaDetallePage() {
 
       <div className="mt-7 grid gap-6 lg:grid-cols-[minmax(0,1fr)_348px]">
         <div className="grid gap-5">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {isExternal ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <Stat label="Tipo" value={OPPORTUNITY_TYPE_LABEL[o.type]} className="bg-brand text-white" />
+            <Stat label="Financiamiento" value={o.funding === 'full' ? 'Completo' : o.funding === 'partial' ? 'Parcial' : o.funding === 'none' ? 'Sin financiamiento' : 'Consultar bases'} className="bg-cat-animales-soft text-cat-animales-text" />
+            <Stat label="Destino" value={o.destinationCountry ?? 'Consultar bases'} className="bg-cat-ambiente-soft text-cat-ambiente-text" />
+            <Stat label="Cierre" value={o.endDate ? formatDate(o.endDate) : 'Consultar bases'} className="bg-cat-cultura-soft text-cat-cultura-text" />
+          </div> : <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Stat
               label="A qué distancia"
               value={o.distanceKm !== null ? `${o.distanceKm} km` : o.modality === 'remote' ? 'Remoto' : '—'}
@@ -211,27 +221,27 @@ export function ConvocatoriaDetallePage() {
             <Stat label="Horario" value={o.schedule ?? slots ?? '—'} className="bg-cat-animales-soft text-cat-animales-text" />
             <Stat label="Cupos" value={o.slots ? String(o.slots) : '—'} className="bg-cat-ambiente-soft text-cat-ambiente-text" />
             <Stat label="Cuándo" value={dates} className="bg-cat-cultura-soft text-cat-cultura-text" />
-          </div>
+          </div>}
 
           <section className="rounded-xl border border-line bg-surface p-6">
-            <h2 className="font-display text-2xl font-extrabold">Lo que harás</h2>
+            <h2 className="font-display text-2xl font-extrabold">{isExternal ? 'Sobre esta oportunidad' : 'Lo que harás'}</h2>
             <p className="mt-3 whitespace-pre-line leading-7 text-muted">{o.description}</p>
-            <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand-soft px-4 py-2 text-sm font-semibold text-brand-deep">
+            {!isExternal && <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand-soft px-4 py-2 text-sm font-semibold text-brand-deep">
               📍 {o.modality ? MODALITY_LABEL[o.modality] : ''}
               {slots ? ` · ${slots}` : ''}
-            </span>
+            </span>}
           </section>
 
           <section className="rounded-xl border border-line bg-surface p-6">
             <h2 className="font-display text-2xl font-extrabold">A quién buscan</h2>
-            <p className="mt-1 text-sm text-muted">Si tienes algo de esto, encajas. No hace falta todo.</p>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <p className="mt-1 text-sm text-muted">{isExternal ? o.eligibility ?? 'Consulta las bases oficiales para conocer los requisitos.' : 'Si tienes algo de esto, encajas. No hace falta todo.'}</p>
+            {!isExternal && <div className="mt-4 flex flex-wrap gap-2">
               {o.skills.map((skill) => (
                 <span key={skill} className="rounded-full border-[1.5px] border-line px-4 py-1.5 text-sm font-semibold">
                   {skill}
                 </span>
               ))}
-            </div>
+            </div>}
             {o.requirements && (
               <p className="mt-4 border-t border-line pt-4 text-sm text-muted">
                 <span className="font-bold text-ink">Requisitos:</span> {o.requirements}
@@ -274,7 +284,12 @@ export function ConvocatoriaDetallePage() {
               <span className="rounded-full bg-success-soft px-3 py-1 font-bold text-success-text">● Publicada</span>
               <span className="text-white/70">{o.slots ? `${o.slots} cupos` : 'Cupos por confirmar'}</span>
             </div>
-            {isVisitor ? (
+            {isExternal ? (
+              <div className="mt-5">
+                {officialUrl ? <a href={officialUrl} target="_blank" rel="noopener noreferrer" className={buttonClassName({ variant: 'accent', size: 'lg', fullWidth: true })}>Postular en el sitio oficial</a> : <p role="alert">El enlace oficial no está disponible.</p>}
+                <p className="mt-3 text-sm text-white/70">La postulación y sus requisitos se gestionan en el sitio de la institución.</p>
+              </div>
+            ) : isVisitor ? (
               <>
                 <div className="mt-5 grid gap-2">
                   <Link to={`${ROUTES.register}?from=${returnTo}`} className={buttonClassName({ variant: 'accent', size: 'lg', fullWidth: true })}>

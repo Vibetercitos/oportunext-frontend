@@ -1,5 +1,5 @@
 import { CATEGORY_VALUES, type CategoryValue } from '@/entities/categoria'
-import { type Modality, TIME_SLOTS, type TimeSlot } from '@/entities/convocatoria'
+import { type Modality, OPPORTUNITY_TYPES, type OpportunityType, TIME_SLOTS, type TimeSlot } from '@/entities/convocatoria'
 
 export const RADII_KM = [5, 10, 25, 50] as const
 export type RadiusKm = (typeof RADII_KM)[number]
@@ -11,6 +11,7 @@ export interface SearchFilters {
   q: string
   categories: CategoryValue[]
   modalities: Modality[]
+  types: OpportunityType[]
   timeSlots: TimeSlot[]
   department: string
   province: string
@@ -33,6 +34,7 @@ export function filtersFrom(params: URLSearchParams): SearchFilters {
     q: params.get('q') ?? '',
     categories: listOf(params, 'category', CATEGORY_VALUES),
     modalities: listOf(params, 'modality', MODALITIES),
+    types: listOf(params, 'type', OPPORTUNITY_TYPES),
     timeSlots: listOf(params, 'timeSlot', TIME_SLOTS),
     department: params.get('department') ?? '',
     province: params.get('province') ?? '',
@@ -51,6 +53,7 @@ export function paramsFrom(filters: SearchFilters): URLSearchParams {
   if (filters.q.trim()) params.set('q', filters.q.trim())
   if (filters.categories.length) params.set('category', filters.categories.join(','))
   if (filters.modalities.length) params.set('modality', filters.modalities.join(','))
+  if (filters.types.length) params.set('type', filters.types.join(','))
   if (filters.timeSlots.length) params.set('timeSlot', filters.timeSlots.join(','))
   if (filters.department) params.set('department', filters.department)
   if (filters.province) params.set('province', filters.province)
@@ -96,6 +99,7 @@ export function hasFilters(filters: SearchFilters): boolean {
     filters.q.trim() !== '' ||
     filters.categories.length > 0 ||
     filters.modalities.length > 0 ||
+    filters.types.length > 0 ||
     filters.timeSlots.length > 0 ||
     filters.department !== '' ||
     filters.includeRemote ||
