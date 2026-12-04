@@ -45,4 +45,4 @@ export function Logo({ tone = 'dark', size = 'lg' }: LogoProps) {
 }
 
 export const BRAND_NAME = 'oXtunity'
-export const BRAND_TAGLINE = 'Multiplica tus oportunidades'
+export const BRAND_TAGLINE = 'Multiplica lo que puedes lograr'

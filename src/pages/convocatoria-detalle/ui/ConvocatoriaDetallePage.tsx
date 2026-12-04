@@ -11,7 +11,7 @@ import { applicationApi, ApplyButton } from '@/entities/application'
 import { useSession } from '@/entities/session'
 import { apiRequest, describeError, isApiError } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
-import { Alert, MapView, PageSpinner } from '@/shared/ui'
+import { Alert, buttonClassName, MapView, PageSpinner } from '@/shared/ui'
 import { detailApi } from '../api/detail-api'
 
 const DAY = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'UTC' })
@@ -74,8 +74,12 @@ export function ConvocatoriaDetallePage() {
     }
   }
 
+  const isVisitor = session.status === 'anonymous'
+  const returnTo = encodeURIComponent(location.pathname)
+
   useEffect(() => {
-    if (!id) return
+    // A visitor without a session has no profile or applications to check.
+    if (!id || isVisitor) return
     let cancelled = false
     Promise.all([
       apiRequest<{ isComplete: boolean }>('/perfil'),
@@ -88,7 +92,7 @@ export function ConvocatoriaDetallePage() {
       if (!cancelled) setApplyReadinessError(describeError(error))
     })
     return () => { cancelled = true }
-  }, [id])
+  }, [id, isVisitor])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -180,12 +184,16 @@ export function ConvocatoriaDetallePage() {
           <div>
             <h1 className="font-display text-4xl font-extrabold leading-tight">{o.title}</h1>
             <p className="mt-2 text-muted">
-              <Link
-                to={generatePath(ROUTES.organizationDetail, { id: o.organization.id })}
-                className="font-semibold text-ink hover:underline"
-              >
-                {o.organization.name}
-              </Link>
+              {isVisitor ? (
+                <span className="font-semibold text-ink">{o.organization.name}</span>
+              ) : (
+                <Link
+                  to={generatePath(ROUTES.organizationDetail, { id: o.organization.id })}
+                  className="font-semibold text-ink hover:underline"
+                >
+                  {o.organization.name}
+                </Link>
+              )}
               {place ? ` · ${place}` : ''}
             </p>
           </div>
@@ -266,16 +274,34 @@ export function ConvocatoriaDetallePage() {
               <span className="rounded-full bg-success-soft px-3 py-1 font-bold text-success-text">● Publicada</span>
               <span className="text-white/70">{o.slots ? `${o.slots} cupos` : 'Cupos por confirmar'}</span>
             </div>
-            <div className={`mt-5 ${profileComplete === false || applyReadinessError ? 'rounded-[18px] bg-surface p-4 text-ink' : ''}`}>
-              {applyReadinessError ? <p role="alert" className="text-sm text-danger-text">{applyReadinessError}</p> : id && <ApplyButton opportunityId={id} profileComplete={profileComplete} alreadyApplied={alreadyApplied} onApplied={() => setAlreadyApplied(true)} label="Postular ahora" />}
-            </div>
-            <p className="mt-3 text-sm leading-5 text-white/70">
-              Postulas con los datos de tu perfil. La organización verá tu perfil y tu CV.
-            </p>
+            {isVisitor ? (
+              <>
+                <div className="mt-5 grid gap-2">
+                  <Link to={`${ROUTES.register}?from=${returnTo}`} className={buttonClassName({ variant: 'accent', size: 'lg', fullWidth: true })}>
+                    Crea tu cuenta para postular
+                  </Link>
+                  <Link to={`${ROUTES.login}?from=${returnTo}`} className="text-center text-sm font-semibold text-white/80 hover:text-white hover:underline">
+                    Ya tengo cuenta
+                  </Link>
+                </div>
+                <p className="mt-3 text-sm leading-5 text-white/70">
+                  Crear tu cuenta es gratis. Después vuelves aquí para postular.
+                </p>
+              </>
+            ) : (
+              <>
+                <div className={`mt-5 ${profileComplete === false || applyReadinessError ? 'rounded-[18px] bg-surface p-4 text-ink' : ''}`}>
+                  {applyReadinessError ? <p role="alert" className="text-sm text-danger-text">{applyReadinessError}</p> : id && <ApplyButton opportunityId={id} profileComplete={profileComplete} alreadyApplied={alreadyApplied} onApplied={() => setAlreadyApplied(true)} label="Postular ahora" />}
+                </div>
+                <p className="mt-3 text-sm leading-5 text-white/70">
+                  Postulas con los datos de tu perfil. La organización verá tu perfil y tu CV.
+                </p>
+              </>
+            )}
           </div>
-          <button type="button" disabled={session.user?.role !== 'volunteer'} title={session.user?.role === 'volunteer' ? undefined : 'Inicia sesión como voluntario para denunciar'} onClick={() => setReportOpen(true)} className="min-h-12 rounded-xl border border-danger/40 bg-surface text-sm font-semibold text-danger-text disabled:opacity-60">
+          {!isVisitor && <button type="button" disabled={session.user?.role !== 'volunteer'} title={session.user?.role === 'volunteer' ? undefined : 'Inicia sesión como voluntario para denunciar'} onClick={() => setReportOpen(true)} className="min-h-12 rounded-xl border border-danger/40 bg-surface text-sm font-semibold text-danger-text disabled:opacity-60">
             🚩 Denunciar
-          </button>
+          </button>}
           {reportNotice && <p role="status" className="rounded-md bg-surface p-3 text-sm text-ink">{reportNotice}</p>}
         </aside>
       </div>

@@ -3,6 +3,7 @@ import { Navigate, useLocation, useSearchParams } from 'react-router'
 import { restoreSession, useSession } from '@/entities/session'
 import { CompleteNameForm } from '@/features/complete-name'
 import type { Role } from '@/shared/api'
+import { LandingPage } from '@/pages/landing'
 import { HOME_BY_ROLE, ROUTES } from '@/shared/config'
 import { postLoginPath } from '@/shared/lib/navigation'
 import { Alert, Button, PageSpinner } from '@/shared/ui'
@@ -47,6 +48,21 @@ export function RequireSession({ roles, children }: { roles: Role[]; children: R
 }
 
 /**
+ * Open to visitors without a session (a link shared on LinkedIn shows the
+ * opportunity before asking for an account). Signed-in users of another role
+ * still go to their home, like in RequireSession.
+ */
+export function AllowVisitor({ roles, children }: { roles: Role[]; children: ReactNode }) {
+  const { status, user } = useSession()
+
+  if (status === 'authenticated' && user && !roles.includes(user.role)) {
+    return <Navigate to={HOME_BY_ROLE[user.role]} replace />
+  }
+  if (status === 'authenticated' && user?.needsName === true) return <CompleteNameForm />
+  return <SessionPending>{children}</SessionPending>
+}
+
+/**
  * Login and registration: a person with a session goes where the login would
  * send them (the requested internal route or their home).
  */
@@ -60,11 +76,11 @@ export function PublicOnly({ children }: { children: ReactNode }) {
   return <SessionPending>{children}</SessionPending>
 }
 
-/** "/" sends each role to its home and a visitor to the login. */
+/** "/" sends each role to its home and shows the landing page to a visitor. */
 export function RoleHome() {
   const { status, user } = useSession()
 
   if (status === 'authenticated' && user) return <Navigate to={HOME_BY_ROLE[user.role]} replace />
-  if (status === 'anonymous') return <Navigate to={ROUTES.login} replace />
+  if (status === 'anonymous') return <LandingPage />
   return <SessionPending>{null}</SessionPending>
 }
