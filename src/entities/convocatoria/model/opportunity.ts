@@ -134,6 +134,9 @@ export const OPPORTUNITY_LIMITS = {
  */
 export interface OpportunitySummary {
   id: string
+  /** `native`: published in oXtunity; `external`: from an official source, applied to on its site (ADR-023). */
+  origin: OpportunityOrigin
+  type: OpportunityType
   title: string
   category: CategoryValue | null
   modality: Modality | null
@@ -143,7 +146,14 @@ export interface OpportunitySummary {
   endDate: string | null
   slots: number | null
   skills: string[]
-  organization: { id: string; name: string }
+  /** Null for external opportunities. */
+  organization: { id: string; name: string } | null
+  institutionName: string | null
+  officialUrl: string | null
+  funding: Funding | null
+  destinationCountry: string | null
+  studyLevels: StudyLevel[]
+  eligibility: string | null
   place: { district: string; province: string; department: string } | null
   point: { lat: number; lng: number } | null
   coverImage: { url: string } | null
@@ -176,8 +186,60 @@ export interface SearchResult {
   reference: SearchReference | null
 }
 
+export type OpportunityOrigin = 'native' | 'external'
+
+export const OPPORTUNITY_TYPES = [
+  'volunteering',
+  'scholarship',
+  'fellowship',
+  'internship',
+  'summer_school',
+  'exchange',
+  'research',
+  'event',
+  'competition',
+  'leadership',
+] as const
+export type OpportunityType = (typeof OPPORTUNITY_TYPES)[number]
+
+export const OPPORTUNITY_TYPE_LABEL: Record<OpportunityType, string> = {
+  volunteering: 'Voluntariado',
+  scholarship: 'Beca',
+  fellowship: 'Fellowship',
+  internship: 'Prácticas',
+  summer_school: 'Curso de verano',
+  exchange: 'Intercambio',
+  research: 'Investigación',
+  event: 'Evento',
+  competition: 'Concurso',
+  leadership: 'Liderazgo',
+}
+
+export type Funding = 'full' | 'partial' | 'none'
+export const FUNDING_LABEL: Record<Funding, string> = {
+  full: 'Financiamiento completo',
+  partial: 'Financiamiento parcial',
+  none: 'Sin financiamiento',
+}
+
+export type StudyLevel = 'undergraduate' | 'graduate' | 'masters' | 'doctorate' | 'postdoc' | 'professional'
+export const STUDY_LEVEL_LABEL: Record<StudyLevel, string> = {
+  undergraduate: 'Pregrado',
+  graduate: 'Egresados',
+  masters: 'Maestría',
+  doctorate: 'Doctorado',
+  postdoc: 'Posdoctorado',
+  professional: 'Profesionales',
+}
+
+/** Who offers it: the organization in oXtunity or the external institution. */
+export function publisherName(opportunity: Pick<OpportunitySummary, 'organization' | 'institutionName'>): string {
+  return opportunity.organization?.name ?? opportunity.institutionName ?? ''
+}
+
 /** Where it happens and how far: "a 3.2 km de ti", "Wanchaq, Cusco" or "Virtual". */
 export function distanceOrPlace(opportunity: OpportunitySummary): string {
+  if (opportunity.origin === 'external') return opportunity.destinationCountry ?? 'Varios destinos'
   if (opportunity.distanceKm !== null) return `a ${opportunity.distanceKm} km de ti`
   if (opportunity.modality === 'remote') return 'Virtual'
   return opportunity.place ? `${opportunity.place.district}, ${opportunity.place.department}` : 'Sin ubicación'

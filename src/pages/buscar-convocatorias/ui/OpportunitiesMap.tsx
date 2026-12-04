@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { generatePath, Link } from 'react-router'
 import { CATEGORY_META, categoryOf } from '@/entities/categoria'
-import { distanceOrPlace, type OpportunitySummary, type SearchReference } from '@/entities/convocatoria'
+import { distanceOrPlace, type OpportunitySummary, publisherName, type SearchReference } from '@/entities/convocatoria'
 import { ROUTES } from '@/shared/config'
 import { type MapPoint, MapView } from '@/shared/ui'
 
@@ -69,7 +69,7 @@ export function OpportunitiesMap({ items, total, reference, radiusKm }: Opportun
                     <span className="font-display text-base font-bold">{item.title}</span>
                   </span>
                   <span className="mt-1 block text-sm text-muted">
-                    {item.organization.name}
+                    {publisherName(item)}
                     {meta ? ` · ${meta.label}` : ''}
                   </span>
                   <span className="mt-1.5 block text-sm font-semibold text-success-text">{distanceOrPlace(item)}</span>
@@ -103,7 +103,7 @@ export function OpportunitiesMap({ items, total, reference, radiusKm }: Opportun
           >
             <p className="font-display text-base font-bold">{selected.title}</p>
             <p className="mt-1 text-sm text-muted">
-              {selected.organization.name} · {distanceOrPlace(selected)}
+              {publisherName(selected)} · {distanceOrPlace(selected)}
             </p>
             <Link
               to={generatePath(ROUTES.opportunityDetail, { id: selected.id })}

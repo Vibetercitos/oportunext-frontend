@@ -40,6 +40,8 @@ export function fakeOpportunity(overrides: Partial<FakeOpportunity> = {}): FakeO
   counter += 1
   return {
     id: `00000000-0000-4000-8000-${String(counter).padStart(12, '0')}`,
+    origin: 'native',
+    type: 'volunteering',
     title: `Convocatoria ${counter}`,
     category: 'education',
     modality: 'in_person',
@@ -50,6 +52,12 @@ export function fakeOpportunity(overrides: Partial<FakeOpportunity> = {}): FakeO
     slots: 10,
     skills: ['Paciencia'],
     organization: { id: 'org-1', name: 'Techo Perú' },
+    institutionName: null,
+    officialUrl: null,
+    funding: null,
+    destinationCountry: null,
+    studyLevels: [],
+    eligibility: null,
     place: { district: 'Wanchaq', province: 'Cusco', department: 'Cusco' },
     point: WANCHAQ,
     coverImage: null,
@@ -141,6 +149,7 @@ export function createSearchBackend(opportunities: FakeOpportunity[] = []) {
       }
       const q = params.get('q')
       const categories = list(params, 'category')
+      const types = list(params, 'type')
       const modalities = list(params, 'modality')
       const slots = list(params, 'timeSlot')
       const area = params.get('district') ?? params.get('province') ?? params.get('department')
@@ -150,6 +159,7 @@ export function createSearchBackend(opportunities: FakeOpportunity[] = []) {
       let items = state.opportunities
         .filter((o) => !q || plain(`${o.title} ${o.description} ${o.skills.join(' ')}`).includes(plain(q)))
         .filter((o) => !categories.length || (o.category && categories.includes(o.category)))
+        .filter((o) => !types.length || types.includes(o.type))
         .filter((o) => !modalities.length || (o.modality && modalities.includes(o.modality)))
         .filter((o) => !slots.length || o.timeSlots.some((slot) => slots.includes(slot)))
         .filter(

@@ -13,6 +13,7 @@ import { apiRequest, describeError, isApiError } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
 import { Alert, buttonClassName, MapView, PageSpinner } from '@/shared/ui'
 import { detailApi } from '../api/detail-api'
+import { ExternalOpportunityDetail } from './ExternalOpportunityDetail'
 
 const DAY = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 const formatDate = (date: string) => DAY.format(new Date(`${date}T00:00:00Z`))
@@ -138,6 +139,9 @@ export function ConvocatoriaDetallePage() {
   }
 
   const o = load.opportunity
+  const organization = o.organization
+  if (o.origin === 'external' || !organization) return <ExternalOpportunityDetail opportunity={o} back={back} />
+
   const meta = o.category ? CATEGORY_META[categoryOf(o.category)] : null
   const images = [...(o.coverImage ? [o.coverImage] : []), ...o.gallery]
   const place = o.place ? `${o.place.district}, ${o.place.province}` : o.modality === 'remote' ? 'Virtual' : ''
@@ -185,13 +189,13 @@ export function ConvocatoriaDetallePage() {
             <h1 className="font-display text-4xl font-extrabold leading-tight">{o.title}</h1>
             <p className="mt-2 text-muted">
               {isVisitor ? (
-                <span className="font-semibold text-ink">{o.organization.name}</span>
+                <span className="font-semibold text-ink">{organization.name}</span>
               ) : (
                 <Link
-                  to={generatePath(ROUTES.organizationDetail, { id: o.organization.id })}
+                  to={generatePath(ROUTES.organizationDetail, { id: organization.id })}
                   className="font-semibold text-ink hover:underline"
                 >
-                  {o.organization.name}
+                  {organization.name}
                 </Link>
               )}
               {place ? ` · ${place}` : ''}

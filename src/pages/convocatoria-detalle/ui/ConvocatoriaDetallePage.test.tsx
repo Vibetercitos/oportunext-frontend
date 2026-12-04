@@ -94,4 +94,35 @@ describe('Detalle de una convocatoria', () => {
     await expect.element(page.getByRole('status')).toHaveTextContent('Esta convocatoria ya no está disponible')
     await expect.element(page.getByRole('link', { name: 'Busca otras convocatorias' })).toHaveAttribute('href', ROUTES.search)
   })
+
+  it('Oportunidad externa: resume la beca y enlaza a la convocatoria oficial, sin postular en oXtunity', async () => {
+    const beca = fakeOpportunity({
+      origin: 'external',
+      type: 'scholarship',
+      title: 'Becas de maestría en Alemania',
+      organization: null,
+      institutionName: 'DAAD (Servicio Alemán de Intercambio Académico)',
+      officialUrl: 'https://www2.daad.de/detail=1',
+      funding: 'full',
+      destinationCountry: 'Alemania',
+      studyLevels: ['masters'],
+      eligibility: 'Postulantes de Perú',
+      category: null,
+      place: null,
+      point: null,
+      endDate: '2027-01-15',
+      description: 'Programa para estudiar una maestría en Alemania.',
+    })
+    backend.state.opportunities.push(beca)
+    await render(beca.id)
+
+    await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('Becas de maestría en Alemania')
+    await expect.element(page.getByText('Beca', { exact: true })).toBeVisible()
+    await expect.element(page.getByText('Financiamiento completo')).toBeVisible()
+    await expect.element(page.getByText('15 de enero de 2027')).toBeVisible()
+    await expect
+      .element(page.getByRole('link', { name: /Postular en el sitio oficial/ }))
+      .toHaveAttribute('href', 'https://www2.daad.de/detail=1')
+    await expect.element(page.getByRole('link', { name: 'Crea tu cuenta para postular' })).not.toBeInTheDocument()
+  })
 })
