@@ -21,4 +21,4 @@
 ## 4. Verificación
 
 - [x] 4.1 `npm run lint`, `npx tsc -b`, `npm run lint:fsd`, `npm run check:compiler` (1 excepción aceptada) y `npm test` (223 pruebas en Chromium) en local
-- [ ] 4.2 CI del PR en verde
+- [x] 4.2 CI del PR en verde
