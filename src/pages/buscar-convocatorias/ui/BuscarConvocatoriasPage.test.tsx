@@ -189,6 +189,62 @@ describe('Buscar convocatorias', () => {
   })
 })
 
+describe('Calendario de cierres', () => {
+  const beca = (title: string, endDate: string | null) =>
+    fakeOpportunity({
+      title,
+      origin: 'external',
+      type: 'scholarship',
+      organization: null,
+      institutionName: 'DAAD',
+      category: null,
+      point: null,
+      place: null,
+      districtCode: null,
+      endDate,
+    })
+
+  it('muestra las becas que cierran en el mes, la más próxima primero, y cambia de mes', async () => {
+    backend.state.opportunities.push(
+      beca('Beca tardía', '2027-01-28'),
+      beca('Beca pronta', '2027-01-10'),
+      beca('Beca de febrero', '2027-02-05'),
+      beca('Beca sin cierre', null),
+    )
+    await render('/opportunities?view=calendario&mes=2027-01&type=scholarship')
+
+    const agenda = page.getByRole('region', { name: /Agenda de cierres de enero de 2027/ })
+    await expect.element(agenda).toBeVisible()
+    await expect
+      .poll(() => agenda.getByRole('link').elements().map((link) => link.textContent))
+      .toEqual(['Beca pronta', 'Beca tardía'])
+    expect(lastRequest().get('deadlineFrom')).toBe('2027-01-01')
+    expect(lastRequest().get('deadlineTo')).toBe('2027-01-31')
+    expect(lastRequest().get('type')).toBe('scholarship')
+
+    await page.getByRole('button', { name: 'Mes siguiente →' }).click()
+    await expect.element(page.getByRole('region', { name: /Agenda de cierres de febrero de 2027/ }).getByRole('link', { name: 'Beca de febrero' })).toBeVisible()
+    expect(lastRequest().get('deadlineTo')).toBe('2027-02-28')
+  })
+
+  it('marca los cierres estimados y explica qué significan', async () => {
+    backend.state.opportunities.push({ ...beca('Beca de doctorado', '2027-09-03'), deadlineEstimated: true })
+    await render('/opportunities?view=calendario&mes=2027-09&type=scholarship')
+
+    const agenda = page.getByRole('region', { name: /Agenda de cierres de sep?tiembre de 2027/ })
+    await expect.element(agenda.getByText('Cierre estimado', { exact: true })).toBeVisible()
+    await expect.element(agenda.getByText(/repetimos la del ciclo anterior/)).toBeVisible()
+  })
+
+  it('al entrar desde la lista empieza con «Beca» y avisa si el mes no tiene cierres', async () => {
+    await render('/opportunities?mes=2030-03')
+    await page.getByRole('radio', { name: 'Calendario' }).click()
+
+    await expect.element(page.getByText('Nada cierra en marzo de 2030 con estos filtros')).toBeVisible()
+    expect(lastRequest().get('type')).toBe('scholarship')
+  })
+})
+
 /** A search result as the recommendations carry it. */
 function recommended(title: string) {
   const { description: _d, requirements: _r, address: _a, gallery: _g, districtCode: _c, ...opportunity } = fakeOpportunity({

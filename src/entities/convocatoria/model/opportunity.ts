@@ -159,6 +159,8 @@ export interface OpportunitySummary {
   destinationCountry: string | null
   studyLevels: string[]
   eligibility: string | null
+  /** The deadline (`endDate`) repeats the source's previous cycle a year later. Absent on older APIs. */
+  deadlineEstimated?: boolean
   place: { district: string; province: string; department: string } | null
   point: { lat: number; lng: number } | null
   coverImage: { url: string } | null
