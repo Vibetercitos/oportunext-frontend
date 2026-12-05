@@ -227,6 +227,15 @@ describe('Calendario de cierres', () => {
     expect(lastRequest().get('deadlineTo')).toBe('2027-02-28')
   })
 
+  it('marca los cierres estimados y explica qué significan', async () => {
+    backend.state.opportunities.push({ ...beca('Beca de doctorado', '2027-09-03'), deadlineEstimated: true })
+    await render('/opportunities?view=calendario&mes=2027-09&type=scholarship')
+
+    const agenda = page.getByRole('region', { name: /Agenda de cierres de sep?tiembre de 2027/ })
+    await expect.element(agenda.getByText('Cierre estimado', { exact: true })).toBeVisible()
+    await expect.element(agenda.getByText(/repetimos la del ciclo anterior/)).toBeVisible()
+  })
+
   it('al entrar desde la lista empieza con «Beca» y avisa si el mes no tiene cierres', async () => {
     await render('/opportunities?mes=2030-03')
     await page.getByRole('radio', { name: 'Calendario' }).click()

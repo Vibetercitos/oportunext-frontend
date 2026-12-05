@@ -82,7 +82,7 @@ export function DeadlineCalendar({ month, items, total, onMonthChange }: Deadlin
                       title={item.title}
                       className="block truncate rounded-md bg-surface px-1.5 py-0.5 text-xs font-semibold text-brand-deep hover:underline"
                     >
-                      {item.title}
+                      {item.deadlineEstimated ? `≈ ${item.title}` : item.title}
                     </Link>
                   </li>
                 ))}
@@ -117,11 +117,25 @@ export function DeadlineCalendar({ month, items, total, onMonthChange }: Deadlin
                       {item.title}
                     </Link>
                     <span className="text-sm text-muted">{item.organization?.name ?? item.institutionName ?? 'Institución externa'}</span>
+                    {item.deadlineEstimated && (
+                      <span
+                        title="La fuente aún no publica la fecha de este año: repetimos la del ciclo anterior."
+                        className="rounded-full border border-line px-2 py-0.5 text-xs font-semibold text-muted"
+                      >
+                        Cierre estimado
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
             </div>
           ))}
+          {items.some((item) => item.deadlineEstimated) && (
+            <p className="text-sm text-muted">
+              ≈ Cierre estimado: la fuente aún no publica la fecha de este año y repetimos la del ciclo anterior. Confírmala
+              en el sitio oficial.
+            </p>
+          )}
           {total > items.length && (
             <p className="text-sm text-muted">
               Mostramos los primeros {items.length} de {total} cierres. Usa los filtros para acotar.

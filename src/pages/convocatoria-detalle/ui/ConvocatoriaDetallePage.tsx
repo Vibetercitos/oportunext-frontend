@@ -211,7 +211,7 @@ export function ConvocatoriaDetallePage() {
             <Stat label="Tipo" value={OPPORTUNITY_TYPE_LABEL[o.type]} className="bg-brand text-white" />
             <Stat label="Financiamiento" value={o.funding === 'full' ? 'Completo' : o.funding === 'partial' ? 'Parcial' : o.funding === 'none' ? 'Sin financiamiento' : 'Consultar bases'} className="bg-cat-animales-soft text-cat-animales-text" />
             <Stat label="Destino" value={o.destinationCountry ?? 'Consultar bases'} className="bg-cat-ambiente-soft text-cat-ambiente-text" />
-            <Stat label="Cierre" value={o.endDate ? formatDate(o.endDate) : 'Consultar bases'} className="bg-cat-cultura-soft text-cat-cultura-text" />
+            <Stat label={o.deadlineEstimated ? 'Cierre estimado' : 'Cierre'} value={o.endDate ? formatDate(o.endDate) : 'Consultar bases'} className="bg-cat-cultura-soft text-cat-cultura-text" />
           </div> : <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Stat
               label="A qué distancia"

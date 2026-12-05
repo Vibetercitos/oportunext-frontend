@@ -58,6 +58,7 @@ export function fakeOpportunity(overrides: Partial<FakeOpportunity> = {}): FakeO
     destinationCountry: null,
     studyLevels: [],
     eligibility: null,
+    deadlineEstimated: false,
     place: { district: 'Wanchaq', province: 'Cusco', department: 'Cusco' },
     point: WANCHAQ,
     coverImage: null,

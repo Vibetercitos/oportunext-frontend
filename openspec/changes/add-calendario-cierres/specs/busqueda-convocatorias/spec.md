@@ -13,6 +13,13 @@ Descubrir SHALL ofrecer una vista de calendario que muestre, para un mes, las op
 - **WHEN** ninguna oportunidad filtrada cierra en el mes
 - **THEN** lo dice y sugiere probar otro mes o la vista de lista
 
+### Requirement: Cierres estimados
+Cuando la API indique que un cierre es estimado (`deadlineEstimated`), el calendario y el detalle SHALL mostrarlo como «Cierre estimado» y SHALL explicar que repite la fecha del ciclo anterior de la fuente.
+
+#### Scenario: Beca del DAAD con cierre estimado
+- **WHEN** el calendario de setiembre de 2027 incluye una beca con cierre estimado
+- **THEN** la agenda la marca con «Cierre estimado» y explica qué significa
+
 ### Requirement: Detalle externo sin cupos
 El detalle de una oportunidad externa SHALL NOT mostrar cupos.
 
