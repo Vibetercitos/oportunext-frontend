@@ -24,4 +24,13 @@ describe('OpportunityCard', () => {
       .toHaveAttribute('href', `/opportunities/${opportunity.id}`)
     await expect.element(page.getByRole('article', { name: 'Cerca' }).getByText('a 3.2 km de ti')).toBeVisible()
   })
+
+  it('muestra institución y tipo para una oportunidad externa sin organización', async () => {
+    const opportunity = fakeOpportunity({ origin: 'external', type: 'scholarship', organization: null, institutionName: 'PRONABEC', destinationCountry: 'Perú', point: null, place: null })
+    await renderRoute(<OpportunityCard opportunity={opportunity} />, { path: '/' })
+    const card = page.getByRole('article', { name: opportunity.title })
+    await expect.element(card.getByText('Beca')).toBeVisible()
+    await expect.element(card.getByText('PRONABEC')).toBeVisible()
+    await expect.element(card.getByText('Perú')).toBeVisible()
+  })
 })

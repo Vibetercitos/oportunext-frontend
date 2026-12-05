@@ -14,7 +14,7 @@ import { API_URL } from '@/shared/config'
  * rotation is strict (no 30-second grace), so tests catch any reuse.
  */
 
-export const CONSENT_VERSION = '2026-10'
+export const CONSENT_VERSION = '2026-12'
 export const PASSWORD = 'contrasena-segura'
 
 interface FakeUser extends SessionUser {

@@ -50,6 +50,15 @@ export function fakeOpportunity(overrides: Partial<FakeOpportunity> = {}): FakeO
     slots: 10,
     skills: ['Paciencia'],
     organization: { id: 'org-1', name: 'Techo Perú' },
+    origin: 'native',
+    type: 'volunteering',
+    institutionName: null,
+    officialUrl: null,
+    funding: null,
+    destinationCountry: null,
+    studyLevels: [],
+    eligibility: null,
+    deadlineEstimated: false,
     place: { district: 'Wanchaq', province: 'Cusco', department: 'Cusco' },
     point: WANCHAQ,
     coverImage: null,
@@ -143,6 +152,9 @@ export function createSearchBackend(opportunities: FakeOpportunity[] = []) {
       const categories = list(params, 'category')
       const modalities = list(params, 'modality')
       const slots = list(params, 'timeSlot')
+      const types = list(params, 'type')
+      const deadlineFrom = params.get('deadlineFrom')
+      const deadlineTo = params.get('deadlineTo')
       const area = params.get('district') ?? params.get('province') ?? params.get('department')
       const includeRemote = params.get('includeRemote') === 'true'
       const radiusKm = Number(params.get('radiusKm') ?? 10)
@@ -152,6 +164,8 @@ export function createSearchBackend(opportunities: FakeOpportunity[] = []) {
         .filter((o) => !categories.length || (o.category && categories.includes(o.category)))
         .filter((o) => !modalities.length || (o.modality && modalities.includes(o.modality)))
         .filter((o) => !slots.length || o.timeSlots.some((slot) => slots.includes(slot)))
+        .filter((o) => !types.length || types.includes(o.type))
+        .filter((o) => !deadlineFrom || !deadlineTo || (o.endDate !== null && o.endDate >= deadlineFrom && o.endDate <= deadlineTo))
         .filter(
           (o) =>
             !area ||
@@ -163,6 +177,8 @@ export function createSearchBackend(opportunities: FakeOpportunity[] = []) {
         items = items
           .filter((o) => o.modality !== 'remote' && o.distanceKm !== null && o.distanceKm <= radiusKm)
           .sort((a, b) => a.distanceKm! - b.distanceKm!)
+      } else if (deadlineFrom) {
+        items = items.sort((a, b) => a.endDate!.localeCompare(b.endDate!))
       } else {
         items = items.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
       }

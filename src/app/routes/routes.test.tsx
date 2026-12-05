@@ -171,6 +171,14 @@ describe('Visitante sin sesión', () => {
     expect(router.state.location.pathname).toBe(`/opportunities/${opportunity.id}`)
   })
 
+  it('la política de privacidad y los términos son públicos y se enlazan entre sí', async () => {
+    await openApp('/privacidad')
+    await expect.element(page.getByRole('heading', { level: 1, name: 'Política de privacidad' })).toBeVisible()
+    await expect.element(page.getByText(/Ley N.º 29733/).first()).toBeVisible()
+    await page.getByRole('link', { name: 'Términos', exact: true }).click()
+    await expect.element(page.getByRole('heading', { level: 1, name: 'Términos y condiciones' })).toBeVisible()
+  })
+
   it('la búsqueda es pública y ofrece crear cuenta', async () => {
     worker.use(...createSearchBackend([fakeOpportunity()]).handlers)
     await openApp('/opportunities')

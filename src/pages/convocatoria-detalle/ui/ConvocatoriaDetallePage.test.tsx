@@ -89,6 +89,17 @@ describe('Detalle de una convocatoria', () => {
     await expect.element(page.getByText('0 km', { exact: true })).toBeVisible()
   })
 
+  it('envía una oportunidad externa al sitio oficial sin ofrecer postulación interna', async () => {
+    const external = fakeOpportunity({ origin: 'external', type: 'scholarship', organization: null, institutionName: 'PRONABEC', officialUrl: 'https://www.gob.pe/beca', eligibility: 'Peruanos', point: null, place: null })
+    backend.state.opportunities.push(external)
+    startSession({ accessToken: 'access-token', refreshToken: 'refresh-token', user: { id: 'vol-1', email: 'vol@correo.com', role: 'volunteer', organization: null } })
+    await render(external.id)
+    await expect.element(page.getByText('PRONABEC · Beca')).toBeVisible()
+    await expect.element(page.getByRole('link', { name: 'Postular en el sitio oficial' })).toHaveAttribute('href', external.officialUrl!)
+    await expect.element(page.getByRole('button', { name: 'Postular ahora' })).not.toBeInTheDocument()
+    await expect.element(page.getByText(/cupos/i)).not.toBeInTheDocument()
+  })
+
   it('Convocatoria que ya no está disponible: avisa y ofrece volver a buscar', async () => {
     await render('00000000-0000-4000-8000-999999999999')
     await expect.element(page.getByRole('status')).toHaveTextContent('Esta convocatoria ya no está disponible')

@@ -11,17 +11,21 @@ import { searchApi } from '../api/search-api'
 import {
   apiQueryFrom,
   type BrowserPosition,
+  currentMonth,
   filtersFrom,
   hasFilters,
   paramsFrom,
   type SearchFilters,
 } from '../model/search-filters'
+import { DeadlineCalendar } from './DeadlineCalendar'
 import { OpportunitiesMap } from './OpportunitiesMap'
 import { RecommendedOpportunities } from './RecommendedOpportunities'
 import { SearchFiltersPanel } from './SearchFiltersPanel'
 
 const PAGE_SIZE = 12
 const MAP_PAGE_SIZE = 100
+/** The API maximum: a month of deadlines rarely has more. */
+const CALENDAR_PAGE_SIZE = 100
 
 function firstNameFrom(email: string | undefined) {
   if (!email) return 'voluntario'
@@ -77,7 +81,8 @@ export function BuscarConvocatoriasPage() {
   const [draftText, setDraftText] = useState<string | null>(null)
   const text = draftText ?? filters.q
   const position = useBrowserPosition(filters.near)
-  const pageSize = filters.view === 'mapa' ? MAP_PAGE_SIZE : PAGE_SIZE
+  const pageSize = filters.view === 'mapa' ? MAP_PAGE_SIZE : filters.view === 'calendario' ? CALENDAR_PAGE_SIZE : PAGE_SIZE
+  const month = filters.month || currentMonth()
   const query = apiQueryFrom(filters.view === 'mapa' ? { ...filters, page: 1 } : filters, position, pageSize)
   const [load, setLoad] = useState<Load>({ status: 'loading' })
 
@@ -127,9 +132,13 @@ export function BuscarConvocatoriasPage() {
       options={[
         { label: 'Lista', value: 'lista' },
         { label: 'Mapa', value: 'mapa' },
+        { label: 'Calendario', value: 'calendario' },
       ]}
       value={filters.view}
-      onChange={(view) => change({ view })}
+      onChange={(view) =>
+        // The calendar is for scholarship deadlines: it starts with «Beca» selected.
+        change(view === 'calendario' && filters.types.length === 0 ? { view, types: ['scholarship'] } : { view })
+      }
     />
   )
 
@@ -152,7 +161,7 @@ export function BuscarConvocatoriasPage() {
       </Alert>
     ) : load.status === 'error' ? (
       <Alert tone="error">{load.message}</Alert>
-    ) : result && result.items.length === 0 ? (
+    ) : filters.view === 'calendario' ? null : result && result.items.length === 0 ? (
       <div className="rounded-xl border-[1.5px] border-dashed border-line bg-surface p-10 text-center">
         <p className="font-display text-xl font-extrabold">No encontramos convocatorias con estos filtros</p>
         {hasFilters(filters) && (
@@ -201,7 +210,9 @@ export function BuscarConvocatoriasPage() {
     <main className="mx-auto max-w-[1440px] px-5 py-8">
       <h1 ref={home} tabIndex={-1} className="font-display text-5xl font-extrabold leading-tight tracking-tight">
         {user && <>Hola, {firstNameFrom(user.email)}.{' '}</>}
-        {result ? (
+        {filters.view === 'calendario' ? (
+          'Planifica tus postulaciones.'
+        ) : result ? (
           <>
             Hay{' '}
             <span className="text-brand">
@@ -286,7 +297,14 @@ export function BuscarConvocatoriasPage() {
         <SearchFiltersPanel filters={filters} onChange={change} onClear={clear} nearStatus={nearStatus} />
 
         <section aria-label="Resultados" aria-busy={load.status === 'loading'}>
-          {results ?? (result && (
+          {results ?? (result && filters.view === 'calendario' ? (
+            <DeadlineCalendar
+              month={month}
+              items={result.items}
+              total={result.total}
+              onMonthChange={(next) => change({ month: next })}
+            />
+          ) : result && (
             <div className="grid gap-5 xl:grid-cols-2">
               {result.items.map((opportunity, index) => (
                 <div key={opportunity.id} className={index === 0 ? 'xl:col-span-2' : ''}>
@@ -299,7 +317,7 @@ export function BuscarConvocatoriasPage() {
               ))}
             </div>
           ))}
-          {result && result.total > PAGE_SIZE && (
+          {result && filters.view !== 'calendario' && result.total > PAGE_SIZE && (
             <nav aria-label="Paginación de convocatorias" className="mt-7 flex flex-wrap items-center justify-center gap-2">
               <button type="button" disabled={filters.page === 1} onClick={() => change({ page: filters.page - 1 })} className="focus-ring min-h-10 rounded-xl border border-line bg-surface px-4 text-sm font-semibold disabled:opacity-40">Anterior</button>
               {visiblePages(filters.page, Math.ceil(result.total / PAGE_SIZE)).map((page, index, pages) => (

@@ -18,12 +18,12 @@ function Times({ className = '' }: { className?: string }) {
 
 const EQUATIONS = [
   { left: 'Voluntariado', right: 'Experiencia', result: 'Más posibilidades.', arch: 'bg-cat-educacion' },
-  { left: 'Tu tiempo', right: 'Una causa', result: 'Un cambio real.', arch: 'bg-cat-salud' },
+  { left: 'Una beca', right: 'Tu esfuerzo', result: 'Un nuevo destino.', arch: 'bg-cat-salud' },
   { left: 'Tu talento', right: 'Una comunidad', result: 'Nuevos caminos.', arch: 'bg-cat-ambiente' },
 ] as const
 
 const STEPS = [
-  { title: 'Explora', text: 'Busca por causa, modalidad, horario o cerca de ti. Sin crear una cuenta.' },
+  { title: 'Explora', text: 'Busca voluntariados, becas y más por tipo, causa, modalidad o cerca de ti. Sin crear una cuenta.' },
   { title: 'Postula', text: 'Crea tu cuenta, completa tu perfil una vez y postula con un clic.' },
   { title: 'Sigue tu postulación', text: 'Te avisamos por correo cuando la organización responde.' },
 ] as const
@@ -92,8 +92,8 @@ export function LandingPage() {
               {BRAND_TAGLINE}.
             </h1>
             <p className="mt-6 max-w-xl text-lg text-white/80">
-              oXtunity reúne en un solo lugar las convocatorias de voluntariado del Perú. Encuentra dónde ayudar cerca de ti,
-              postula con tu perfil y sigue tu postulación.
+              oXtunity reúne en un solo lugar voluntariados, becas, programas de investigación y más oportunidades para
+              estudiantes. Encuentra la tuya, postula con tu perfil y sigue tu postulación.
             </p>
             <div className="mt-10 flex flex-wrap items-start gap-3">
               <Link to={ROUTES.search} className={buttonClassName({ variant: 'accent', size: 'lg', fullWidth: false })}>
@@ -160,9 +160,13 @@ export function LandingPage() {
           <span>
             o<Times />tunity · {BRAND_TAGLINE}
           </span>
-          <a href="mailto:soporte@oxtunity.com" className="hover:text-ink">
-            soporte@oxtunity.com
-          </a>
+          <nav aria-label="Legal" className="flex flex-wrap gap-4">
+            <Link to={ROUTES.privacy} className="hover:text-ink">Privacidad</Link>
+            <Link to={ROUTES.terms} className="hover:text-ink">Términos</Link>
+            <a href="mailto:soporte@oxtunity.com" className="hover:text-ink">
+              soporte@oxtunity.com
+            </a>
+          </nav>
         </div>
       </footer>
     </div>

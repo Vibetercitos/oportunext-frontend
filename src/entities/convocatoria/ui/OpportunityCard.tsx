@@ -5,6 +5,7 @@ import { ROUTES } from '@/shared/config'
 import {
   distanceOrPlace,
   MODALITY_LABEL,
+  OPPORTUNITY_TYPE_LABEL,
   type OpportunitySummary,
   type SearchReference,
   TIME_SLOT_LABEL,
@@ -57,6 +58,7 @@ export function OpportunityCard({ opportunity, variant = 'compact', number, refe
         {badge && <div className="absolute bottom-3 right-3">{badge}</div>}
       </div>
       <div className={`${variant === 'featured' ? 'flex flex-col justify-between p-6' : 'space-y-3 px-2 pb-1 pt-4'}`}>
+        {opportunity.origin === 'external' && <span className="inline-flex self-start rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand-deep">{OPPORTUNITY_TYPE_LABEL[opportunity.type]}</span>}
         {meta && (
           <span className={`inline-flex self-start items-center gap-2 rounded-full px-3 py-1 text-xs font-bold ${meta.classes}`}>
             <span className={`size-2 rounded-full ${meta.dot}`} />
@@ -70,7 +72,7 @@ export function OpportunityCard({ opportunity, variant = 'compact', number, refe
             {opportunity.title}
           </h3>
           <p className="mt-1 text-sm text-muted">
-            {opportunity.organization.name}
+            {opportunity.organization?.name ?? opportunity.institutionName ?? 'Institución externa'}
             {when ? ` · ${when}` : ''}
           </p>
           {variant === 'featured' && opportunity.schedule && (
