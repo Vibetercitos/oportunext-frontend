@@ -282,7 +282,7 @@ export function ConvocatoriaDetallePage() {
           <div className="rounded-[20px] bg-ink p-6 text-white">
             <div className="flex flex-wrap items-center gap-3 text-xs">
               <span className="rounded-full bg-success-soft px-3 py-1 font-bold text-success-text">● Publicada</span>
-              <span className="text-white/70">{o.slots ? `${o.slots} cupos` : 'Cupos por confirmar'}</span>
+              {!isExternal && <span className="text-white/70">{o.slots ? `${o.slots} cupos` : 'Cupos por confirmar'}</span>}
             </div>
             {isExternal ? (
               <div className="mt-5">

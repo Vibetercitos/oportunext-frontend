@@ -97,6 +97,7 @@ describe('Detalle de una convocatoria', () => {
     await expect.element(page.getByText('PRONABEC · Beca')).toBeVisible()
     await expect.element(page.getByRole('link', { name: 'Postular en el sitio oficial' })).toHaveAttribute('href', external.officialUrl!)
     await expect.element(page.getByRole('button', { name: 'Postular ahora' })).not.toBeInTheDocument()
+    await expect.element(page.getByText(/cupos/i)).not.toBeInTheDocument()
   })
 
   it('Convocatoria que ya no está disponible: avisa y ofrece volver a buscar', async () => {

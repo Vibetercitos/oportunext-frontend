@@ -20,7 +20,9 @@ export interface SearchFilters {
   near: boolean
   radiusKm: RadiusKm
   page: number
-  view: 'lista' | 'mapa'
+  view: 'lista' | 'mapa' | 'calendario'
+  /** Month of the calendar (YYYY-MM); '' = the current month in Lima. */
+  month: string
 }
 
 function listOf<T extends string>(params: URLSearchParams, name: string, allowed: readonly T[]): T[] {
@@ -43,7 +45,8 @@ export function filtersFrom(params: URLSearchParams): SearchFilters {
     near: params.get('near') === 'on',
     radiusKm: (RADII_KM as readonly number[]).includes(radius) ? (radius as RadiusKm) : 10,
     page: Math.max(1, Number.parseInt(params.get('page') ?? '1', 10) || 1),
-    view: params.get('view') === 'mapa' ? 'mapa' : 'lista',
+    view: params.get('view') === 'mapa' ? 'mapa' : params.get('view') === 'calendario' ? 'calendario' : 'lista',
+    month: /^\d{4}-(0[1-9]|1[0-2])$/.test(params.get('mes') ?? '') ? params.get('mes')! : '',
   }
 }
 
@@ -62,8 +65,30 @@ export function paramsFrom(filters: SearchFilters): URLSearchParams {
   if (filters.near) params.set('near', 'on')
   if (filters.radiusKm !== 10) params.set('radiusKm', String(filters.radiusKm))
   if (filters.page > 1) params.set('page', String(filters.page))
-  if (filters.view === 'mapa') params.set('view', 'mapa')
+  if (filters.view !== 'lista') params.set('view', filters.view)
+  if (filters.view === 'calendario' && filters.month) params.set('mes', filters.month)
   return params
+}
+
+/** Current month in Lima (YYYY-MM), the calendar's default. */
+export function currentMonth(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit' })
+    .format(now)
+    .slice(0, 7)
+}
+
+/** First and last day of a YYYY-MM month. */
+export function monthRange(month: string): { from: string; to: string } {
+  const [year, monthNumber] = month.split('-').map(Number) as [number, number]
+  const last = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate()
+  return { from: `${month}-01`, to: `${month}-${String(last).padStart(2, '0')}` }
+}
+
+/** The month `delta` months away from a YYYY-MM month. */
+export function shiftMonth(month: string, delta: number): string {
+  const [year, monthNumber] = month.split('-').map(Number) as [number, number]
+  const date = new Date(Date.UTC(year, monthNumber - 1 + delta, 1))
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
 }
 
 /** Browser location for "cerca de mí": never stored, never in the URL. */
@@ -78,8 +103,13 @@ export function apiQueryFrom(
   position: BrowserPosition | null,
   pageSize: number,
 ): string | null {
-  const params = paramsFrom({ ...filters, near: false, view: 'lista' })
+  const params = paramsFrom({ ...filters, near: false, view: 'lista', ...(filters.view === 'calendario' && { page: 1 }) })
   params.set('pageSize', String(pageSize))
+  if (filters.view === 'calendario') {
+    const { from, to } = monthRange(filters.month || currentMonth())
+    params.set('deadlineFrom', from)
+    params.set('deadlineTo', to)
+  }
   if (filters.near) {
     if (!position || position.status === 'pending') return null
     if (position.status === 'granted') {
