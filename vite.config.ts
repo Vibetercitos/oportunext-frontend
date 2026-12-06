@@ -91,7 +91,9 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       // React Compiler (React 19): memoizes components at build time, so manual
-      // useMemo/useCallback are not needed. Babel preset is the stable path.
+      // useMemo/useCallback are not needed. Babel preset is the stable path; it
+      // needs Babel 7 (with Babel 8, compiler 1.0 skips components with default
+      // props). `npm run check:compiler` fails if a component is not optimized.
       babel({ presets: [reactCompilerPreset()] }),
       tailwindcss(),
       securityMetaTags(

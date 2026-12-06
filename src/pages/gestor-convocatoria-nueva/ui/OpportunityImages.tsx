@@ -73,9 +73,8 @@ export function OpportunityImages({ opportunity, ensureDraft, onChange, gradient
       if (draft) onChange(await imageApi.upload(draft.id, kind, file))
     } catch (cause) {
       setError(cause instanceof Error && cause.message === 'UPLOAD_FAILED' ? NOT_ALLOWED : describeError(cause))
-    } finally {
-      setUploading(null)
     }
+    setUploading(null)
   }
 
   async function remove(imageId: string) {

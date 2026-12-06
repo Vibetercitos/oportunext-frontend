@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useEffect, useState } from 'react'
+import { type FormEvent, useEffect, useState } from 'react'
 import { describeError } from '@/shared/api'
 import { Alert, Badge } from '@/shared/ui'
 import { adminApi } from '../api/admin-api'
@@ -16,10 +16,10 @@ function CreateOrganizationForm({ onCreated, onCancel }: { onCreated: (id: strin
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
+    const text = (field: string) => String(form.get(field) ?? '').trim()
     setSaving(true)
     setError(null)
     try {
-      const text = (field: string) => String(form.get(field) ?? '').trim()
       const created = await adminApi.createOrganization({
         name: text('name'),
         managerEmail: text('managerEmail'),
@@ -29,9 +29,8 @@ function CreateOrganizationForm({ onCreated, onCancel }: { onCreated: (id: strin
       onCreated(created.id)
     } catch (caught) {
       setError(describeError(caught))
-    } finally {
-      setSaving(false)
     }
+    setSaving(false)
   }
 
   return (
@@ -82,16 +81,18 @@ export function AdminOrganizacionesPage() {
   const [notice, setNotice] = useState<string | null>(null)
   const [updating, setUpdating] = useState(false)
 
-  const load = useCallback(async (selectId?: string, pageNumber = page) => {
+  async function load(selectId?: string, pageNumber = page) {
+    let result: Awaited<ReturnType<typeof adminApi.listOrganizations>>
     try {
-      const result = await adminApi.listOrganizations(pageNumber, PAGE_SIZE)
-      setOrganizations(result.items)
-      setTotal(result.total)
-      setActiveId((current) => selectId ?? current ?? result.items[0]?.id ?? null)
+      result = await adminApi.listOrganizations(pageNumber, PAGE_SIZE)
     } catch (caught) {
       setError(describeError(caught))
+      return
     }
-  }, [page])
+    setOrganizations(result.items)
+    setTotal(result.total)
+    setActiveId((current) => selectId ?? current ?? result.items[0]?.id ?? null)
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -122,15 +123,17 @@ export function AdminOrganizacionesPage() {
     setUpdating(true)
     setNotice(null)
     setError(null)
+    let change: Awaited<ReturnType<typeof adminApi.setOrganizationStatus>>
     try {
-      const change = await adminApi.setOrganizationStatus(organization.id, !organization.isActive)
-      setOrganizations((current) => current?.map((o) => (o.id === change.id ? { ...o, isActive: change.isActive } : o)) ?? null)
-      setNotice(change.isActive ? 'Organización activada' : 'Organización desactivada: sus gestores ya no pueden iniciar sesión')
+      change = await adminApi.setOrganizationStatus(organization.id, !organization.isActive)
     } catch (caught) {
       setError(describeError(caught))
-    } finally {
       setUpdating(false)
+      return
     }
+    setOrganizations((current) => current?.map((o) => (o.id === change.id ? { ...o, isActive: change.isActive } : o)) ?? null)
+    setNotice(change.isActive ? 'Organización activada' : 'Organización desactivada: sus gestores ya no pueden iniciar sesión')
+    setUpdating(false)
   }
 
   const visible = (organizations ?? []).filter((o) => o.name.toLowerCase().includes(search.trim().toLowerCase()))

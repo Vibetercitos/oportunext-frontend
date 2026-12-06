@@ -1,6 +1,6 @@
 import 'leaflet/dist/leaflet.css'
 import { divIcon, latLngBounds, type LeafletMouseEvent, type Marker as LeafletMarker } from 'leaflet'
-import { useEffect, useMemo } from 'react'
+import { useEffect } from 'react'
 import { Circle, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { MAP_TILE_URL } from '@/shared/config'
 
@@ -110,11 +110,8 @@ export function MapView({
   circle = null,
   className = 'h-80',
 }: MapViewProps) {
-  const icon = useMemo(() => pinIcon(markerClassName), [markerClassName])
-  const framed = useMemo(
-    () => [...points.map((point) => point.position), ...(marker ? [marker] : [])],
-    [points, marker],
-  )
+  const icon = pinIcon(markerClassName)
+  const framed = [...points.map((point) => point.position), ...(marker ? [marker] : [])]
 
   return (
     <div role="region" aria-label={label} className={`overflow-hidden rounded-xl border border-line ${className}`}>

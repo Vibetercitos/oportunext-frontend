@@ -22,9 +22,8 @@ export function StatusActions({ applicationId, status, onChanged }: {
       setNotice('Estado guardado. Se notificará al voluntario por correo.')
     } catch (cause) {
       setError(describeError(cause))
-    } finally {
-      setPending(false)
     }
+    setPending(false)
   }
 
   return <div className="space-y-2">

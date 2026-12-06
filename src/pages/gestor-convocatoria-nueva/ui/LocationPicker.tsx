@@ -125,9 +125,8 @@ export function LocationPicker({
       }
     } catch (error) {
       setNotice({ tone: 'error', text: describeError(error) })
-    } finally {
-      setLocating(false)
     }
+    setLocating(false)
   }
 
   return (

@@ -9,6 +9,11 @@ import { formatDate } from '../model/admin'
 import { AdminShell } from './AdminShell'
 import { AdminOpportunityDetailSkeleton } from './AdminSkeleton'
 
+/** Outside the component: React Compiler 1.0 fails on optional chaining inside a logical test. */
+function placeOf(location: Opportunity['location']) {
+  return [location?.district, location?.province, location?.department].filter(Boolean).join(', ') || 'Sin especificar'
+}
+
 export function AdminConvocatoriaDetailPage() {
   const { id } = useParams()
   const [opportunity, setOpportunity] = useState<Opportunity | null>(null)
@@ -34,7 +39,7 @@ export function AdminConvocatoriaDetailPage() {
       setOpportunity(await adminApi.getOpportunity(id))
       setConfirming(false)
     } catch (caught) { setError(describeError(caught)) }
-    finally { setSaving(false) }
+    setSaving(false)
   }
 
   return <AdminShell>
@@ -62,7 +67,7 @@ export function AdminConvocatoriaDetailPage() {
             <div><dt className="text-faint">Habilidades</dt><dd className="mt-1">{opportunity.skills?.length ? opportunity.skills.join(', ') : 'Sin especificar'}</dd></div>
           </dl></section>
           <section className="rounded-2xl border border-line bg-surface p-6"><h2 className="font-display text-xl font-bold">Datos de la convocatoria</h2><dl className="mt-4 divide-y divide-line text-sm">
-            {([['Organización', opportunity.organization.name], ['Inicio', opportunity.startDate ? formatDate(`${opportunity.startDate}T12:00:00`) : 'Sin fecha'], ['Cierre', opportunity.endDate ? formatDate(`${opportunity.endDate}T12:00:00`) : 'Sin fecha'], ['Cupos', opportunity.slots?.toString() ?? 'Sin especificar'], ['Modalidad', opportunity.modality ?? 'Sin especificar'], ['Horario', opportunity.schedule ?? 'Sin especificar'], ['Ubicación', [opportunity.location?.district, opportunity.location?.province, opportunity.location?.department].filter(Boolean).join(', ') || 'Sin especificar']] as const).map(([label, value]) => <div key={label} className="flex justify-between gap-4 py-3"><dt className="text-faint">{label}</dt><dd className="text-right font-medium">{value}</dd></div>)}
+            {([['Organización', opportunity.organization.name], ['Inicio', opportunity.startDate ? formatDate(`${opportunity.startDate}T12:00:00`) : 'Sin fecha'], ['Cierre', opportunity.endDate ? formatDate(`${opportunity.endDate}T12:00:00`) : 'Sin fecha'], ['Cupos', opportunity.slots?.toString() ?? 'Sin especificar'], ['Modalidad', opportunity.modality ?? 'Sin especificar'], ['Horario', opportunity.schedule ?? 'Sin especificar'], ['Ubicación', placeOf(opportunity.location)]] as const).map(([label, value]) => <div key={label} className="flex justify-between gap-4 py-3"><dt className="text-faint">{label}</dt><dd className="text-right font-medium">{value}</dd></div>)}
           </dl></section>
         </div>
         {opportunity.removal && <section className="mt-5 rounded-2xl border border-danger/20 bg-danger-soft p-6"><h2 className="font-bold text-danger-text">Motivo de la baja</h2><p className="mt-2">{opportunity.removal.reason}</p></section>}

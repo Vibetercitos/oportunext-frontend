@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { skillSuggestions, type ProfileSkill } from '../model/profile'
 
 const MAX_SUGGESTIONS = 6
@@ -16,15 +16,14 @@ export function SkillTagInput({
   const inputRef = useRef<HTMLInputElement>(null)
   const listboxId = useId()
 
-  const selectedLabels = useMemo(() => new Set(skills.map((s) => s.label.toLowerCase())), [skills])
+  const selectedLabels = new Set(skills.map((s) => s.label.toLowerCase()))
 
-  const suggestions = useMemo(() => {
-    const trimmed = query.trim().toLowerCase()
-    if (!trimmed) return []
-    return skillSuggestions
-      .filter((skill) => skill.toLowerCase().includes(trimmed) && !selectedLabels.has(skill.toLowerCase()))
-      .slice(0, MAX_SUGGESTIONS)
-  }, [query, selectedLabels])
+  const trimmed = query.trim().toLowerCase()
+  const suggestions = trimmed
+    ? skillSuggestions
+        .filter((skill) => skill.toLowerCase().includes(trimmed) && !selectedLabels.has(skill.toLowerCase()))
+        .slice(0, MAX_SUGGESTIONS)
+    : []
 
   function addSkill(label: string, source: ProfileSkill['source']) {
     const clean = label.trim()

@@ -100,15 +100,17 @@ export function AdminUsuariosPage() {
     setUpdating(true)
     setNotice(null)
     setError(null)
+    let change: Awaited<ReturnType<typeof adminApi.setUserStatus>>
     try {
-      const change = await adminApi.setUserStatus(user.id, !user.isActive)
-      setUsers((current) => current?.map((u) => (u.id === change.id ? { ...u, isActive: change.isActive } : u)) ?? null)
-      setNotice(change.isActive ? 'Cuenta activada' : 'Cuenta desactivada: ya no puede iniciar sesión')
+      change = await adminApi.setUserStatus(user.id, !user.isActive)
     } catch (caught) {
       setError(describeError(caught))
-    } finally {
       setUpdating(false)
+      return
     }
+    setUsers((current) => current?.map((u) => (u.id === change.id ? { ...u, isActive: change.isActive } : u)) ?? null)
+    setNotice(change.isActive ? 'Cuenta activada' : 'Cuenta desactivada: ya no puede iniciar sesión')
+    setUpdating(false)
   }
 
   const visible = (users ?? []).filter((u) => `${u.displayName ?? ''} ${u.email}`.toLowerCase().includes(search.trim().toLowerCase()))

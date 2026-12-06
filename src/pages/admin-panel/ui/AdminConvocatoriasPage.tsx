@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useMemo, useState } from 'react'
+import { type FormEvent, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { ROUTES } from '@/shared/config'
 import { type Opportunity, type OpportunityStatus, OpportunityStatusBadge } from '@/entities/convocatoria'
@@ -26,7 +26,7 @@ function RemovalForm({ opportunity, onDone, onCancel }: { opportunity: Opportuni
     setError(null)
     try { await adminApi.removeOpportunity(opportunity.id, reason.trim()); onDone() }
     catch (caught) { setError(describeError(caught)) }
-    finally { setSaving(false) }
+    setSaving(false)
   }
   return <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 p-4">
     <form role="dialog" aria-modal="true" aria-labelledby="opportunity-removal-title" onKeyDown={(event) => { if (event.key === 'Escape' && !saving) onCancel() }} onSubmit={submit} className="grid w-full max-w-md gap-4 rounded-2xl border border-line bg-surface p-6 shadow-2xl">
@@ -89,16 +89,14 @@ export function AdminConvocatoriasPage() {
     return () => { cancelled = true }
   }, [reloadKey])
 
-  const visible = useMemo(() => {
-    const week = new Date(TODAY.getTime() + 7 * 24 * 60 * 60 * 1000)
-    return (result?.items ?? []).filter((item) => {
-      if (search && !`${item.title} ${item.organization.name}`.toLowerCase().includes(search.toLowerCase())) return false
-      if (department !== 'all' && item.location?.department !== department) return false
-      if (view === 'reported' && !reports[item.id]) return false
-      if (view === 'closing' && (!item.endDate || new Date(`${item.endDate}T23:59:59`) < TODAY || new Date(`${item.endDate}T23:59:59`) > week)) return false
-      return true
-    }).sort((a, b) => sort === 'title' ? a.title.localeCompare(b.title) : (a.endDate ?? '9999').localeCompare(b.endDate ?? '9999'))
-  }, [result, reports, search, sort, view, department])
+  const week = new Date(TODAY.getTime() + 7 * 24 * 60 * 60 * 1000)
+  const visible = (result?.items ?? []).filter((item) => {
+    if (search && !`${item.title} ${item.organization.name}`.toLowerCase().includes(search.toLowerCase())) return false
+    if (department !== 'all' && item.location?.department !== department) return false
+    if (view === 'reported' && !reports[item.id]) return false
+    if (view === 'closing' && (!item.endDate || new Date(`${item.endDate}T23:59:59`) < TODAY || new Date(`${item.endDate}T23:59:59`) > week)) return false
+    return true
+  }).sort((a, b) => sort === 'title' ? a.title.localeCompare(b.title) : (a.endDate ?? '9999').localeCompare(b.endDate ?? '9999'))
 
   const selected = (result?.items ?? []).filter((item) => selectedIds.includes(item.id))
   const allVisibleSelected = visible.length > 0 && visible.every((item) => selectedIds.includes(item.id))
