@@ -105,14 +105,21 @@ describe('Registro de voluntario', () => {
     await expect.element(password).toHaveAttribute('type', 'password')
 
     await page.getByLabelText('Requisitos de contraseña').click()
-    await expect.element(page.getByRole('tooltip')).toHaveTextContent('al menos 10 caracteres')
-    await expect.element(page.getByRole('tooltip')).toHaveTextContent('72 bytes')
+    await expect.element(page.getByRole('tooltip')).toHaveTextContent('entre 10 y 64 caracteres')
+    await expect.element(page.getByRole('tooltip')).toHaveTextContent('mayúscula, una minúscula, un número y un símbolo')
   })
 
-  it('Contraseña que no cumple la política: más de 72 bytes por las tildes', async () => {
-    await fillForm('ana@correo.com', 'á'.repeat(40))
+  it('rechaza una contraseña de más de 64 caracteres', async () => {
+    await fillForm('ana@correo.com', 'Áa1!' + 'á'.repeat(61))
 
-    await expect.element(page.getByText(/La contraseña es demasiado larga/)).toBeVisible()
+    await expect.element(page.getByText('La contraseña debe tener como máximo 64 caracteres.')).toBeVisible()
+    expect(backend.requestsTo('/auth/register')).toHaveLength(0)
+  })
+
+  it('explica la combinación que falta antes de enviar', async () => {
+    await fillForm('ana@correo.com', 'contrasena1!')
+
+    await expect.element(page.getByText('Incluye al menos una letra mayúscula.')).toBeVisible()
     expect(backend.requestsTo('/auth/register')).toHaveLength(0)
   })
 

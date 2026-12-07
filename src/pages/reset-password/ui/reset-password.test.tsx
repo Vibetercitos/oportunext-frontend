@@ -10,7 +10,7 @@ import { renderRoute } from '@test/support/render-route'
 import { ForgotPasswordPage } from './ForgotPasswordPage'
 import { ResetPasswordPage } from './ResetPasswordPage'
 
-const NEW_PASSWORD = 'nueva-contrasena-1'
+const NEW_PASSWORD = 'Nueva-contrasena-1!'
 
 let backend: IdentityBackend
 
@@ -81,7 +81,8 @@ describe('Definir una nueva contraseña desde la recuperación', () => {
     await page.getByRole('button', { name: 'Mostrar nueva contraseña' }).click()
     await expect.element(password).toHaveAttribute('type', 'text')
     await page.getByLabelText('Requisitos de contraseña').click()
-    await expect.element(page.getByRole('tooltip')).toHaveTextContent('al menos 10 caracteres')
+    await expect.element(page.getByRole('tooltip')).toHaveTextContent('entre 10 y 64 caracteres')
+    await expect.element(page.getByRole('tooltip')).toHaveTextContent('mayúscula, una minúscula, un número y un símbolo')
   })
 
   it('Enlace de recuperación vencido o ya usado: lo indica y ofrece pedir uno nuevo', async () => {

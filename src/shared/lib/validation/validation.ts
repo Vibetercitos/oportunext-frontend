@@ -1,10 +1,9 @@
 import { z } from 'zod'
 
-/** Same policy as the backend: 10 characters to 72 bytes. */
+/** Same character-based policy as the backend. */
 export const PASSWORD_MIN_LENGTH = 10
-export const PASSWORD_MAX_BYTES = 72
+export const PASSWORD_MAX_LENGTH = 64
 
-const encoder = new TextEncoder()
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 
 /** Characters as the user sees them (an emoji or "á" is one), like the backend. */
@@ -38,6 +37,18 @@ export const newPasswordSchema = z
   .refine((value) => characterCount(value) >= PASSWORD_MIN_LENGTH, {
     message: `La contraseña debe tener al menos ${PASSWORD_MIN_LENGTH} caracteres.`,
   })
-  .refine((value) => encoder.encode(value).length <= PASSWORD_MAX_BYTES, {
-    message: 'La contraseña es demasiado larga. Usa menos caracteres o menos tildes.',
+  .refine((value) => characterCount(value) <= PASSWORD_MAX_LENGTH, {
+    message: `La contraseña debe tener como máximo ${PASSWORD_MAX_LENGTH} caracteres.`,
+  })
+  .refine((value) => /\p{Lu}/u.test(value), {
+    message: 'Incluye al menos una letra mayúscula.',
+  })
+  .refine((value) => /\p{Ll}/u.test(value), {
+    message: 'Incluye al menos una letra minúscula.',
+  })
+  .refine((value) => /\p{Nd}/u.test(value), {
+    message: 'Incluye al menos un número.',
+  })
+  .refine((value) => /[^\p{L}\p{N}\s]/u.test(value), {
+    message: 'Incluye al menos un símbolo, como !, @ o #.',
   })
