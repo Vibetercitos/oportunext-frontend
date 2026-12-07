@@ -147,7 +147,7 @@ describe('Visitante sin sesión', () => {
     worker.use(...createSearchBackend([fakeOpportunity({ title: 'Huerto comunitario' })]).handlers)
     const router = await openApp('/')
 
-    await expect.element(page.getByRole('heading', { level: 1, name: /Multiplica lo que puedes lograr/ })).toBeVisible()
+    await expect.element(page.getByRole('heading', { level: 1, name: /Multiplica tus posibilidades/ })).toBeVisible()
     await expect.element(page.getByText('Huerto comunitario')).toBeVisible()
     expect(router.state.location.pathname).toBe('/')
   })
