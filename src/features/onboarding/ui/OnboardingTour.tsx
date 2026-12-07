@@ -11,6 +11,16 @@ import './onboarding-tour.css'
 
 const HOME: Record<OnboardingRole, string> = { volunteer: ROUTES.search, manager: ROUTES.myOpportunities }
 
+function loadDriver() {
+  return Promise.all([import('driver.js'), import('driver.js/dist/driver.css')])
+}
+
+async function applyActions(actions: Action[]): Promise<Progress> {
+  let next: Progress | undefined
+  for (const action of actions) next = await applyAction(action, new AbortController().signal)
+  return next!
+}
+
 function Spotlight({ target }: { target: string }) {
   useEffect(() => {
     let cancelled = false
@@ -26,7 +36,7 @@ function Spotlight({ target }: { target: string }) {
       element.classList.add('onboarding-highlight')
       element.scrollIntoView({ block: 'center', behavior: 'smooth' })
       observer?.disconnect()
-      void Promise.all([import('driver.js'), import('driver.js/dist/driver.css')]).then(([{ driver }]) => {
+      void loadDriver().then(([{ driver }]) => {
         if (cancelled || !element?.isConnected) return
         tour = driver({
           allowPageInteraction: true,
@@ -85,13 +95,13 @@ function Tour({ role }: { role: OnboardingRole }) {
   useEffect(() => {
     if (!home) return
     const controller = new AbortController()
-    setError(undefined)
     void (async () => {
       const current = await readProgress(controller.signal)
       if (controller.signal.aborted) return
       const next = current.welcomeEligible && !current.tourFinished
         ? await applyAction('claim_welcome', controller.signal) : current
       if (controller.signal.aborted) return
+      setError(undefined)
       setProgress(next)
       if (next.welcomeGranted) setWelcome(true)
       if (next.status === 'in_progress' && !next.tourFinished) {
@@ -101,20 +111,18 @@ function Tour({ role }: { role: OnboardingRole }) {
     return () => controller.abort()
   }, [home, role, pathname, reload])
 
-  async function act(actions: Action[], destination?: string) {
+  function act(actions: Action[], destination?: string) {
     if (busy) return
     setBusy(true)
     setError(undefined)
-    try {
-      let next = progress
-      for (const action of actions) next = await applyAction(action, new AbortController().signal)
+    void applyActions(actions).then((next) => {
       setProgress(next)
-      if (destination && (destination !== pathname || search)) navigate(destination)
-    } catch {
-      setError('No pudimos guardar tu avance. Inténtalo de nuevo.')
-    } finally {
       setBusy(false)
-    }
+      if (destination && (destination !== pathname || search)) navigate(destination)
+    }, () => {
+      setError('No pudimos guardar tu avance. Inténtalo de nuevo.')
+      setBusy(false)
+    })
   }
 
   const start = () => {
@@ -131,13 +139,17 @@ function Tour({ role }: { role: OnboardingRole }) {
   const previous = () => void act(['tour_back'], TOUR_STEPS[role][index - 1]?.path)
   const pause = () => { setWelcome(false); void act(['tour_pause']) }
 
+  const followNewOpportunity = useEffectEvent(() => {
+    void act(['tour_next'])
+  })
+
   // Opening + Nueva is a real navigation. Follow it instead of sending the user back.
   useEffect(() => {
+    let current = true
     if (role === 'manager' && active && index === 1 && pathname === ROUTES.newOpportunity) {
-      void act(['tour_next'])
+      queueMicrotask(() => { if (current) followNewOpportunity() })
     }
-    // The route change is the event; act is intentionally not an effect dependency.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => { current = false }
   }, [pathname, role, active, index])
 
   const explore = useEffectEvent(() => {

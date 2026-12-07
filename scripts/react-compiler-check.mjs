@@ -11,10 +11,7 @@ import reactCompiler from 'babel-plugin-react-compiler'
 const root = fileURLToPath(new URL('..', import.meta.url))
 
 /** Excepciones aceptadas, con su motivo. Quitar la entrada cuando el archivo compile. */
-const ALLOWED = {
-  'src/features/onboarding/ui/OnboardingPanel.tsx':
-    'efecto de montaje intencional (eslint-disable) y función recursiva `run`; el compilador 1.0 no los soporta',
-}
+const ALLOWED = {}
 
 /** Cómo corregir los motivos más comunes de React Compiler 1.0. */
 const HINTS = [
