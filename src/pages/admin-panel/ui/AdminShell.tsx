@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { endSession, hasSession, useSession } from '@/entities/session'
 import { apiRequest } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
-import { BrandMark, BrandName } from '@/shared/ui'
+import { BrandName } from '@/shared/ui'
 import { adminApi } from '../api/admin-api'
 
 const NAV = [
@@ -54,7 +54,6 @@ export function AdminShell({ children, wide = false }: { children: ReactNode; wi
     <div data-testid="admin-shell" className="admin-shell overflow-x-clip bg-paper">
       <aside data-testid="admin-sidebar" className="flex min-w-0 flex-col bg-admin-panel px-4 py-7 text-white lg:sticky lg:top-0 lg:h-dvh">
         <Link to="/admin/organizations" className="mb-10 flex items-center gap-3 text-white">
-          <BrandMark className="h-9 w-9" />
           <BrandName tone="light" />
         </Link>
         <p className="px-3 text-xs font-bold uppercase tracking-wide text-white/35">Gestión</p>

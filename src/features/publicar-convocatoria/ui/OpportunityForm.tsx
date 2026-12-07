@@ -389,7 +389,7 @@ export function OpportunityForm({
             )}
           />
           <p className="mt-2 text-sm text-muted">
-            Presencial o híbrida pedirán ubicación; virtual aparece solo si el estudiante marca "incluir virtuales".
+            Presencial o híbrida pedirán ubicación; virtual aparece cuando el estudiante filtra por modalidad «Virtual».
           </p>
         </section>
 

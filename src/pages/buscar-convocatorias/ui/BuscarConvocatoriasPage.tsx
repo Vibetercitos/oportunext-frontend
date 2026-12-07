@@ -216,12 +216,12 @@ export function BuscarConvocatoriasPage() {
           <>
             Hay{' '}
             <span className="text-brand">
-              {result.total} {result.total === 1 ? 'forma' : 'formas'}
+              {result.total} {result.total === 1 ? 'oportunidad' : 'oportunidades'}
             </span>{' '}
-            de ayudar{filters.near ? ' cerca de ti' : ''}.
+            {filters.near ? 'cerca de ti' : 'para ti'}.
           </>
         ) : (
-          'Encuentra dónde ayudar.'
+          'Encuentra tu próxima oportunidad.'
         )}
       </h1>
       {reference && (
