@@ -149,6 +149,9 @@ describe('Visitante sin sesión', () => {
 
     await expect.element(page.getByRole('heading', { level: 1, name: /Multiplica tus posibilidades/ })).toBeVisible()
     await expect.element(page.getByText('Huerto comunitario')).toBeVisible()
+    await expect
+      .element(page.getByRole('heading', { level: 2, name: /Que ningún estudiante pierda una oportunidad/ }))
+      .toBeVisible()
     expect(router.state.location.pathname).toBe('/')
   })
 
