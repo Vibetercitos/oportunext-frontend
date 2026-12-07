@@ -41,7 +41,8 @@ describe('Flujos de autenticación', () => {
     await page.getByLabelText('Nombres').fill('Ana')
     await page.getByLabelText('Apellidos').fill('Torres')
     await page.getByLabelText('Correo').fill('Ana@Correo.com')
-    await page.getByLabelText('Contraseña').fill(PASSWORD)
+    await page.getByLabelText('Contraseña', { exact: true }).fill(PASSWORD)
+    await page.getByLabelText('Repite la contraseña', { exact: true }).fill(PASSWORD)
     await page.getByLabelText('Acepto el tratamiento de mis datos personales y los términos de uso.').click()
     await page.getByRole('button', { name: 'Crear mi cuenta' }).click()
 
@@ -49,7 +50,7 @@ describe('Flujos de autenticación', () => {
     expect(router.state.location.pathname).toBe('/login')
 
     await page.getByLabelText('Correo').fill('ana@correo.com')
-    await page.getByLabelText('Contraseña').fill(PASSWORD)
+    await page.getByLabelText('Contraseña', { exact: true }).fill(PASSWORD)
     await page.getByRole('button', { name: 'Ingresar' }).click()
 
     await expect.element(page.getByRole('heading', { name: /Hola, Ana/ })).toBeVisible()
@@ -72,7 +73,7 @@ describe('Flujos de autenticación', () => {
     backend.addUser({ email: 'ana@correo.com' })
     await openApp('/login')
     await page.getByLabelText('Correo').fill('ana@correo.com')
-    await page.getByLabelText('Contraseña').fill(PASSWORD)
+    await page.getByLabelText('Contraseña', { exact: true }).fill(PASSWORD)
     await page.getByRole('button', { name: 'Ingresar' }).click()
     await expect.element(page.getByRole('heading', { name: /Hola, Ana/ })).toBeVisible()
     const firstRefreshToken = backend.serverRefreshToken()

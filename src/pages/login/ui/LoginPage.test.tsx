@@ -21,7 +21,7 @@ beforeEach(() => {
 
 async function signIn(email: string, password = PASSWORD) {
   await page.getByLabelText('Correo').fill(email)
-  await page.getByLabelText('Contraseña').fill(password)
+  await page.getByLabelText('Contraseña', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Ingresar' }).click()
 }
 
@@ -73,7 +73,7 @@ describe('Login', () => {
 
     await expect.element(page.getByRole('alert')).toHaveTextContent('El servicio no está disponible')
     await expect.element(page.getByLabelText('Correo')).toHaveValue('ana@correo.com')
-    await expect.element(page.getByLabelText('Contraseña')).toHaveValue(PASSWORD)
+    await expect.element(page.getByLabelText('Contraseña', { exact: true })).toHaveValue(PASSWORD)
   })
 
   it('vuelve a la ruta interna que se había pedido', async () => {

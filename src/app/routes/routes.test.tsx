@@ -44,7 +44,7 @@ function volunteer() {
 
 async function signIn(email: string) {
   await page.getByLabelText('Correo').fill(email)
-  await page.getByLabelText('Contraseña').fill(PASSWORD)
+  await page.getByLabelText('Contraseña', { exact: true }).fill(PASSWORD)
   await page.getByRole('button', { name: 'Ingresar' }).click()
 }
 

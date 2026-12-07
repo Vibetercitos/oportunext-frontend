@@ -7,7 +7,7 @@ import { type AccountLinkType, describeError, isApiError } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
 import { applyFieldErrors } from '@/shared/lib/forms'
 import { newPasswordSchema } from '@/shared/lib/validation'
-import { Alert, Button, PageSpinner, TextField } from '@/shared/ui'
+import { Alert, Button, PageSpinner, PasswordField } from '@/shared/ui'
 import { setPasswordFromLink, verifyLink } from '../api/password-link-api'
 import { useLinkToken } from '../lib/use-link-token'
 
@@ -108,17 +108,15 @@ export function PasswordLinkForm({ type, onDone, submitLabel }: PasswordLinkForm
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">
       {message && <Alert tone="error">{message}</Alert>}
-      <TextField
+      <PasswordField
         label="Nueva contraseña"
-        type="password"
+        showRequirements
         autoComplete="new-password"
-        placeholder="Mínimo 10 caracteres"
         error={errors.password?.message}
         {...register('password')}
       />
-      <TextField
+      <PasswordField
         label="Repite la contraseña"
-        type="password"
         autoComplete="new-password"
         error={errors.confirmation?.message}
         {...register('confirmation')}

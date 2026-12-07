@@ -12,6 +12,7 @@ export { BRAND_NAME, BRAND_TAGLINE, BrandMark, BrandName, Logo, type LogoProps }
 export { GlobeSticker, Sparkle, Swoosh, WordSticker, XSticker } from './brand-stickers/BrandStickers'
 export { type LatLng, type MapPoint, MapView, type MapViewProps } from './map/MapView'
 export { PageSpinner, type PageSpinnerProps } from './spinner/PageSpinner'
+export { PasswordField, type PasswordFieldProps } from './password-field/PasswordField'
 export { SectionHeader } from './section-header/SectionHeader'
 export { SegmentedControl, type SegmentedControlProps } from './segmented-control/SegmentedControl'
 export { StatTile, type StatTileProps } from './stat-tile/StatTile'

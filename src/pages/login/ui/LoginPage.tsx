@@ -14,6 +14,7 @@ import {
   Button,
   buttonClassName,
   Divider,
+  PasswordField,
   TabNav,
   TextField,
 } from '@/shared/ui'
@@ -86,9 +87,8 @@ export function LoginPage() {
           {...register('email')}
         />
         <div className="space-y-2">
-          <TextField
+          <PasswordField
             label="Contraseña"
-            type="password"
             autoComplete="current-password"
             error={errors.password?.message}
             {...register('password')}
