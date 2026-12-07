@@ -22,13 +22,13 @@ Consume la API de [`oportunext-backend`](https://github.com/Vibetercitos/oportun
   - `npm run check:compiler` lo verifica en el CI y dice cómo corregir cada caso.
   - Usa Babel 7: con Babel 8, el compilador 1.0 falla en las props con valor por defecto.
 
-## Roles y pantallas (MVP 1)
+## Roles y pantallas
 
-- **Voluntario**: registro/login, perfil, búsqueda (lista y mapa), detalle de convocatoria, mis postulaciones, denunciar convocatoria.
-- **Gestor** (solo organizaciones piloto): publicar convocatoria con ubicación geocodificada, revisar postulantes.
-- **Administrador**: panel de administración (organizaciones, convocatorias, usuarios y denuncias) y alta de organizaciones piloto con su gestor.
+- **Voluntario** (en pantalla, «Estudiante»): registro/login, perfil, guía de primeros pasos, búsqueda (lista, mapa y calendario de cierres), recomendaciones para ti, detalle de convocatoria (las externas enlazan a su fuente oficial), mis postulaciones, denunciar convocatoria.
+- **Gestor** (solo organizaciones piloto): publicar convocatoria con ubicación geocodificada, revisar postulantes, perfil de la organización y métricas de sus convocatorias.
+- **Administrador**: panel de administración (organizaciones, convocatorias, usuarios y denuncias), alta de organizaciones piloto con su gestor y métricas de la plataforma (RF-11).
 
-Fuera del MVP 1: Matching IA, ingesta automática de convocatorias, métricas para el administrador.
+Ya existen y no son trabajo futuro: las recomendaciones (ADR-018, sin LLM), las convocatorias externas que llegan por la ingesta diaria del backend (ADR-023) y las métricas (RF-11). Fuera del alcance actual: la integración con LinkedIn (RF-12).
 
 ## Convenciones de Feature-Sliced Design v2.1
 
@@ -44,6 +44,7 @@ Fuera del MVP 1: Matching IA, ingesta automática de convocatorias, métricas pa
 
 - **Código siempre en inglés:** carpetas, archivos, slices, módulos, clases, funciones, variables, tipos, rutas de la API, tablas, columnas y valores de enums.
 - **En español:** los textos que ve el usuario y la documentación (specs de OpenSpec, ADRs, README, CLAUDE.md).
+- **Deuda conocida:** algunos slices quedaron en español: en `pages`, `buscar-convocatorias`, `convocatoria-detalle`, `gestor-*`, `perfil` y `perfil-organizacion`; en `features`, `publicar-convocatoria`; en `entities`, `categoria`, `convocatoria` y `ubicacion`. Steiger no revisa el idioma, por eso nadie lo detectó. No copies ese patrón: los slices nuevos van en inglés, y el renombre de los existentes queda pendiente.
 - Las specs usan los términos del negocio en español; al implementar se traducen con este glosario. Si aparece un término nuevo, se agrega aquí antes de usarlo en el código.
 
 | Dominio (specs) | Código |
