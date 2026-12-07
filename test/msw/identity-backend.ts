@@ -15,7 +15,7 @@ import { API_URL } from '@/shared/config'
  */
 
 export const CONSENT_VERSION = '2026-12'
-export const PASSWORD = 'contrasena-segura'
+export const PASSWORD = 'Contrasena-segura1!'
 
 interface FakeUser extends SessionUser {
   firstName: string | null

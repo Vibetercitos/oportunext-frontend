@@ -1,5 +1,5 @@
 import { type InputHTMLAttributes, type Ref, useId, useState } from 'react'
-import { PASSWORD_MAX_BYTES, PASSWORD_MIN_LENGTH } from '@/shared/lib/validation'
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@/shared/lib/validation'
 
 export interface PasswordFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   label: string
@@ -39,7 +39,7 @@ export function PasswordField({
               role="tooltip"
               className="absolute bottom-full left-0 z-20 mb-2 hidden w-64 rounded-sm border border-line bg-surface p-3 text-xs leading-relaxed text-ink shadow-pop group-hover:block group-focus-within:block group-open:block"
             >
-              Usa al menos {PASSWORD_MIN_LENGTH} caracteres y un máximo de {PASSWORD_MAX_BYTES} bytes. Las tildes y los emojis pueden ocupar más de un byte.
+              Usa entre {PASSWORD_MIN_LENGTH} y {PASSWORD_MAX_LENGTH} caracteres. Combina al menos una letra mayúscula, una minúscula, un número y un símbolo (por ejemplo, !, @ o #).
             </div>
           </details>
         )}
