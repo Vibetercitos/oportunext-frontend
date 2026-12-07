@@ -5,5 +5,5 @@ import type { Recommendations } from '../model/recommendation'
 export const recommendationsApi = {
   get: (signal?: AbortSignal) => apiRequest<Recommendations>('/recommendations', { signal }),
   /** The volunteer opened this recommendation (implicit feedback, ADR-018). */
-  click: (id: string) => apiRequest(`/recommendations/${id}/click`, { method: 'POST' }),
+  click: (id: string, signal?: AbortSignal) => apiRequest(`/recommendations/${id}/click`, { method: 'POST', signal }),
 }

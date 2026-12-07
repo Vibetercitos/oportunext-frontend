@@ -8,8 +8,11 @@ import { configureApi } from '@/shared/api'
 import { API_URL, ROUTES } from '@/shared/config'
 import { ConvocatoriaDetallePage } from '@/pages/convocatoria-detalle'
 import { MyApplicationsPage } from '@/pages/my-applications'
+import { endSession, startSession } from '@/entities/session'
 
 beforeEach(() => {
+  endSession()
+  startSession({ accessToken: 'token', refreshToken: 'refresh-token', user: { id: 'vol-1', email: 'vol@correo.com', role: 'volunteer', organization: null } })
   configureApi({ getAccessToken: () => 'token', refreshSession: async () => false, onSessionExpired: () => {} })
 })
 
