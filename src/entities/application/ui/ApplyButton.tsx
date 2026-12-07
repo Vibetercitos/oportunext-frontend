@@ -29,8 +29,11 @@ export function ApplyButton({ opportunityId, profileComplete, alreadyApplied, on
   async function apply() {
     setSubmitting(true)
     setError(null)
+    const attribution = recommendationId
+      ? { source: 'recommendation' as const, recommendationId }
+      : { source: 'direct' as const }
     try {
-      await applicationApi.apply(opportunityId, recommendationId ? { source: 'recommendation', recommendationId } : { source: 'direct' })
+      await applicationApi.apply(opportunityId, attribution)
       setSubmitted(true)
       setConfirming(false)
       if (onApplied) onApplied()
