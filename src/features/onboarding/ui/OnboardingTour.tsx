@@ -15,6 +15,12 @@ function loadDriver() {
   return Promise.all([import('driver.js'), import('driver.js/dist/driver.css')])
 }
 
+function isAllowedTourTarget(node: EventTarget | null, target: string, onStepRoute: boolean): boolean {
+  if (!(node instanceof Element)) return false
+  if (node.closest('[data-onboarding-guide]')) return true
+  return onStepRoute && !!node.closest(`[data-onboarding-target="${target}"]`)
+}
+
 async function applyActions(actions: Action[]): Promise<Progress> {
   let next: Progress | undefined
   for (const action of actions) next = await applyAction(action, new AbortController().signal)
@@ -39,8 +45,11 @@ function Spotlight({ target }: { target: string }) {
       void loadDriver().then(([{ driver }]) => {
         if (cancelled || !element?.isConnected) return
         tour = driver({
-          allowPageInteraction: true,
+          allowPageInteraction: false,
+          allowedElements: '[data-onboarding-guide]',
           allowKeyboardControl: false,
+          allowClose: false,
+          overlayClickBehavior: 'none',
           overlayColor: '#1a1a1f',
           overlayOpacity: 0.13,
           animate: false,
@@ -91,6 +100,35 @@ function Tour({ role }: { role: OnboardingRole }) {
   const index = Math.min(3, Math.max(0, progress?.tourStep ?? 0))
   const step = TOUR_STEPS[role][index]!
   const onStepRoute = stepMatchesPath(role, index, pathname)
+
+  useEffect(() => {
+    if (!active || welcome) return
+    const blockOutside = (event: Event) => {
+      if (isAllowedTourTarget(event.target, step.target, onStepRoute)) return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+    }
+    const keepFocusInTour = (event: FocusEvent) => {
+      if (isAllowedTourTarget(event.target, step.target, onStepRoute)) return
+      document.querySelector<HTMLElement>('[data-onboarding-guide] button:not(:disabled)')?.focus()
+    }
+    const blockKeyOutside = (event: KeyboardEvent) => {
+      if (event.key === 'Tab' || isAllowedTourTarget(event.target, step.target, onStepRoute)) return
+      blockOutside(event)
+    }
+    document.addEventListener('pointerdown', blockOutside, true)
+    document.addEventListener('click', blockOutside, true)
+    document.addEventListener('submit', blockOutside, true)
+    document.addEventListener('keydown', blockKeyOutside, true)
+    document.addEventListener('focusin', keepFocusInTour, true)
+    return () => {
+      document.removeEventListener('pointerdown', blockOutside, true)
+      document.removeEventListener('click', blockOutside, true)
+      document.removeEventListener('submit', blockOutside, true)
+      document.removeEventListener('keydown', blockKeyOutside, true)
+      document.removeEventListener('focusin', keepFocusInTour, true)
+    }
+  }, [active, welcome, step.target, onStepRoute])
 
   useEffect(() => {
     if (!home) return
@@ -185,7 +223,7 @@ function Tour({ role }: { role: OnboardingRole }) {
           Primeros pasos
         </button>
       ) : (
-        <section aria-label="Guía de inicio" aria-live="polite" className="fixed bottom-4 right-4 z-[2147483647] max-h-[70dvh] w-[min(24rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-brand/30 bg-surface p-5 text-ink shadow-pop" role="region">
+        <section aria-label="Guía de inicio" aria-live="polite" data-onboarding-guide className="fixed bottom-4 right-4 z-[2147483647] max-h-[70dvh] w-[min(24rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-brand/30 bg-surface p-5 text-ink shadow-pop" role="region">
           {active && <p className="mb-2 text-xs font-bold uppercase tracking-wide text-brand-deep">Paso {index + 1} de {TOUR_STEPS[role].length}</p>}
           <h2 className="font-display text-xl font-extrabold">{title}</h2>
           <p className="mt-2 text-sm leading-6 text-muted">{description}</p>
@@ -199,7 +237,7 @@ function Tour({ role }: { role: OnboardingRole }) {
               {index > 0 && <Button fullWidth={false} variant="outline" disabled={busy} onClick={previous}>Atrás</Button>}
               {onStepRoute && <Button fullWidth={false} disabled={busy} onClick={next}>{index === 3 ? 'Terminar recorrido' : 'Siguiente'}</Button>}
             </>}
-            {progress && <Button fullWidth={false} variant="outline" disabled={busy} onClick={pause}>Ahora no</Button>}
+            {progress && (!active || index < TOUR_STEPS[role].length - 1) && <Button fullWidth={false} variant="outline" disabled={busy} onClick={pause}>Ahora no</Button>}
           </div>
         </section>
       )}
