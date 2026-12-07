@@ -58,7 +58,7 @@ export function GestorPostulantesPage() {
       </div>
       <div className="mt-6 grid gap-4">
         {items.map(({ application, profile }) => {
-          const name = [profile.firstName, profile.lastName].filter(Boolean).join(' ') || 'Voluntario'
+          const name = [profile.firstName, profile.lastName].filter(Boolean).join(' ') || 'Postulante'
           return <article key={application.id} className="rounded-xl border border-line bg-surface p-6 shadow-soft">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>

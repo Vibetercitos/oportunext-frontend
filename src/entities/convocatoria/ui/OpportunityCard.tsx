@@ -10,6 +10,7 @@ import {
   type SearchReference,
   TIME_SLOT_LABEL,
 } from '../model/opportunity'
+import { OpportunityCover } from './OpportunityCover'
 
 export interface OpportunityCardProps {
   opportunity: OpportunitySummary
@@ -44,10 +45,10 @@ export function OpportunityCard({ opportunity, variant = 'compact', number, refe
         variant === 'featured' ? 'md:grid md:grid-cols-[0.95fr_1.05fr]' : 'p-3'
       } ${children ? 'flex h-full flex-col' : ''}`}
     >
-      <div className={`relative overflow-hidden ${variant === 'featured' ? 'min-h-56 rounded-r-[160px]' : 'h-44 rounded-t-[110px]'} ${meta?.gradient ?? 'bg-neutral-soft'}`}>
-        {opportunity.coverImage && (
-          <img src={opportunity.coverImage.url} alt="" className="absolute inset-0 size-full object-cover" />
-        )}
+      <OpportunityCover
+        opportunity={opportunity}
+        className={variant === 'featured' ? 'min-h-56 rounded-r-[160px]' : 'h-44 rounded-t-[110px]'}
+      >
         {number !== undefined && (
           <span
             className={`absolute left-3 top-3 flex size-8 items-center justify-center rounded-full text-sm font-bold text-white shadow-soft ${meta?.dot ?? 'bg-brand'}`}
@@ -56,9 +57,9 @@ export function OpportunityCard({ opportunity, variant = 'compact', number, refe
           </span>
         )}
         {badge && <div className="absolute bottom-3 right-3">{badge}</div>}
-      </div>
+      </OpportunityCover>
       <div className={`${variant === 'featured' ? 'flex flex-col justify-between p-6' : 'space-y-3 px-2 pb-1 pt-4'}`}>
-        {opportunity.origin === 'external' && <span className="inline-flex self-start rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand-deep">{OPPORTUNITY_TYPE_LABEL[opportunity.type]}</span>}
+        {opportunity.origin === 'external' && opportunity.coverImage && <span className="inline-flex self-start rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand-deep">{OPPORTUNITY_TYPE_LABEL[opportunity.type]}</span>}
         {meta && (
           <span className={`inline-flex self-start items-center gap-2 rounded-full px-3 py-1 text-xs font-bold ${meta.classes}`}>
             <span className={`size-2 rounded-full ${meta.dot}`} />

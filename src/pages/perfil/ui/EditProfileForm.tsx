@@ -142,7 +142,7 @@ export function EditProfileForm({
         </h2>
 
         <div className="mt-5">
-          <p className="mb-2 text-sm font-semibold text-ink">Causas que te interesan</p>
+          <p className="mb-2 text-sm font-semibold text-ink">Áreas que te interesan</p>
           <div className="flex flex-wrap gap-2">
             {interestOptions.map((interest) => (
               <button

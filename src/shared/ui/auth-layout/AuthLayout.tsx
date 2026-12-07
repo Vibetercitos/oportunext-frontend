@@ -30,13 +30,13 @@ export function AuthLayout({ title, description, tabs, children, footer }: AuthL
         <span className="absolute top-[250px] right-[30px] h-[120px] w-[90px] rounded-t-full bg-cat-alimentacion" />
         <div className="my-auto max-w-sm space-y-6 pt-48">
           <p className="font-display text-5xl leading-[1.05] font-extrabold tracking-tight">
-            Cada causa
+            Tu perfil
             <br />
-            tiene tu color.
+            abre puertas.
           </p>
           <p className="text-[17px] leading-relaxed text-white/70">
-            Encuentra voluntariados cerca de ti y postula en un toque. Lo que hoy vive disperso,
-            aquí, en un solo lugar.
+            Becas, investigación, prácticas y voluntariados para crecer académicamente. Lo que hoy
+            vive disperso, aquí, en un solo lugar.
           </p>
         </div>
         <span className="absolute -bottom-36 -left-28 size-72 rounded-full border border-white/15" />

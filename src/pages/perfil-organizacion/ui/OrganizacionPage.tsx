@@ -103,7 +103,7 @@ export function OrganizacionPage() {
             )}
 
             <section className="rounded-xl border border-line bg-surface p-5 shadow-soft">
-              <h2 className="font-display text-2xl font-extrabold">Voluntariados publicados</h2>
+              <h2 className="font-display text-2xl font-extrabold">Convocatorias publicadas</h2>
               {profile.publishedOpportunities.length === 0 ? (
                 <p className="mt-3 text-muted">Esta organización no tiene convocatorias publicadas por ahora.</p>
               ) : (

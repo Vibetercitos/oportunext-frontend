@@ -70,7 +70,7 @@ describe('Revisión de postulantes', () => {
       http.get(`${API_URL}/applications/app-2/cv-url`, () => { cvRequests += 1; return HttpResponse.error() }),
     )
     await renderRoute(<PostulantePerfilPage />, { path: ROUTES.applicantProfile, initialEntry: '/manager/applicants/app-2' })
-    await expect.element(page.getByText('Este voluntario no ha subido un CV.')).toBeVisible()
+    await expect.element(page.getByText('Este postulante no ha subido un CV.')).toBeVisible()
     expect(cvRequests).toBe(0)
   })
 })

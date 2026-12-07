@@ -42,7 +42,7 @@ export function PrivacyPage() {
         <h2>2. Qué datos tratamos</h2>
         <ul>
           <li><strong>Datos de cuenta:</strong> nombres, apellidos, correo electrónico y contraseña (guardada cifrada; nadie del equipo puede leerla).</li>
-          <li><strong>Datos de perfil</strong>, que completas tú: tipo y número de documento, fecha de nacimiento, departamento, provincia y distrito, presentación, experiencia, habilidades, causas de interés, disponibilidad, fotos y CV.</li>
+          <li><strong>Datos de perfil</strong>, que completas tú: tipo y número de documento, fecha de nacimiento, departamento, provincia y distrito, presentación, experiencia, habilidades, áreas de interés, disponibilidad, fotos y CV.</li>
           <li><strong>Datos de uso:</strong> tus postulaciones y su estado, las denuncias que envías, las oportunidades que te recomendamos y si las abriste, y registros técnicos de acceso (fecha, dirección IP y errores) para mantener el servicio seguro.</li>
           <li><strong>Ubicación del navegador</strong>, solo si activas «cerca de mí» y lo permites: se usa para ordenar los resultados en ese momento y no se guarda.</li>
         </ul>
