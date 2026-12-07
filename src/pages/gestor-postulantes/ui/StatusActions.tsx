@@ -19,12 +19,11 @@ export function StatusActions({ applicationId, status, onChanged }: {
     try {
       const result = await applicationApi.changeStatus(applicationId, next)
       onChanged(result.status)
-      setNotice('Estado guardado. Se notificará al voluntario por correo.')
+      setNotice('Estado guardado. Se notificará al postulante por correo.')
     } catch (cause) {
       setError(describeError(cause))
-    } finally {
-      setPending(false)
     }
+    setPending(false)
   }
 
   return <div className="space-y-2">

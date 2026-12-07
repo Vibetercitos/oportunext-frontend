@@ -96,14 +96,14 @@ export interface AdminReportGroup {
 
 export const REPORT_REASON_LABEL: Record<ReportReason, string> = {
   misleading: 'Información falsa o engañosa',
-  charges_money: 'Cobro de dinero al voluntario',
+  charges_money: 'Cobro de dinero al postulante',
   inappropriate: 'Contenido inapropiado',
   expired: 'Convocatoria no vigente',
   other: 'Otro motivo',
 }
 
 export const ROLE_LABEL: Record<ListableRole, string> = {
-  volunteer: 'Voluntario',
+  volunteer: 'Estudiante',
   manager: 'Gestor',
 }
 

@@ -12,6 +12,11 @@ function subscribeToWidth(callback: () => void) {
   return () => media.removeEventListener('change', callback)
 }
 
+/** Loads driver.js on demand. Outside the component: React Compiler does not compile import(). */
+function loadDriver() {
+  return Promise.all([import('driver.js'), import('driver.js/dist/driver.css')])
+}
+
 /** The cue explains the next action; only the guide API confirms progress. */
 export function OnboardingCue({ target, title, description, requested, onShow, onClose, onExplore }: Cue & {
   requested: boolean; onShow: () => void; onClose: () => void; onExplore: () => void
@@ -40,7 +45,7 @@ export function OnboardingCue({ target, title, description, requested, onShow, o
     form?.addEventListener('click', onSearch)
     form?.addEventListener('submit', onSearch)
 
-    if (floating && requested) void Promise.all([import('driver.js'), import('driver.js/dist/driver.css')]).then(([{ driver }]) => {
+    if (floating && requested) void loadDriver().then(([{ driver }]) => {
       if (cancelled || !element.isConnected) return
       tour = driver({
         allowPageInteraction: true,

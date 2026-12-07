@@ -46,7 +46,7 @@ function AuditLog({ userId }: { userId: string }) {
           <li key={event.id} className="flex items-center gap-3 py-3 text-sm">
             <span className={`size-2 shrink-0 rounded-full ${event.outcome === 'denied' ? 'bg-danger' : 'bg-success'}`} />
             <p>
-              <span className="font-semibold">{auditActionLabel(event.action)}</span> <span className="text-muted">{auditActionLabel(event.action) === event.action ? '' : `(${event.action}) · `}{event.resourceType} · {event.outcome === 'denied' ? 'denegado' : 'permitido'} · {event.actorRole ? `${event.actorRole === 'admin' ? 'Administrador' : event.actorRole === 'manager' ? 'Gestor' : 'Voluntario'} ${event.actorId?.slice(0, 8) ?? ''}` : 'Sistema'} · </span>
+              <span className="font-semibold">{auditActionLabel(event.action)}</span> <span className="text-muted">{auditActionLabel(event.action) === event.action ? '' : `(${event.action}) · `}{event.resourceType} · {event.outcome === 'denied' ? 'denegado' : 'permitido'} · {event.actorRole ? `${event.actorRole === 'admin' ? 'Administrador' : event.actorRole === 'manager' ? 'Gestor' : 'Estudiante'} ${event.actorId?.slice(0, 8) ?? ''}` : 'Sistema'} · </span>
               <span className="font-mono text-faint">{formatDateTime(event.occurredAt)}</span>
             </p>
           </li>
@@ -100,15 +100,17 @@ export function AdminUsuariosPage() {
     setUpdating(true)
     setNotice(null)
     setError(null)
+    let change: Awaited<ReturnType<typeof adminApi.setUserStatus>>
     try {
-      const change = await adminApi.setUserStatus(user.id, !user.isActive)
-      setUsers((current) => current?.map((u) => (u.id === change.id ? { ...u, isActive: change.isActive } : u)) ?? null)
-      setNotice(change.isActive ? 'Cuenta activada' : 'Cuenta desactivada: ya no puede iniciar sesión')
+      change = await adminApi.setUserStatus(user.id, !user.isActive)
     } catch (caught) {
       setError(describeError(caught))
-    } finally {
       setUpdating(false)
+      return
     }
+    setUsers((current) => current?.map((u) => (u.id === change.id ? { ...u, isActive: change.isActive } : u)) ?? null)
+    setNotice(change.isActive ? 'Cuenta activada' : 'Cuenta desactivada: ya no puede iniciar sesión')
+    setUpdating(false)
   }
 
   const visible = (users ?? []).filter((u) => `${u.displayName ?? ''} ${u.email}`.toLowerCase().includes(search.trim().toLowerCase()))
@@ -124,7 +126,7 @@ export function AdminUsuariosPage() {
           <div className="mt-4 flex rounded-xl border border-line bg-surface p-1 text-sm" role="group" aria-label="Filtrar por rol">
             {([
               ['all', 'Todos'],
-              ['volunteer', 'Voluntarios'],
+              ['volunteer', 'Estudiantes'],
               ['manager', 'Gestores'],
             ] as const).map(([value, label]) => (
               <button

@@ -82,7 +82,7 @@ export function RegisterPage() {
           ]}
         />
       }
-      title="Únete como voluntario"
+      title="Únete como estudiante"
       description="Toma un minuto. Luego armas tu perfil y a postular."
     >
       <form onSubmit={onSubmit} noValidate className="space-y-5">

@@ -63,7 +63,7 @@ describe('Búsqueda de convocatorias (integración)', () => {
     expect(router.state.location.pathname).toMatch(/^\/opportunities\/[0-9a-f-]+$/)
 
     await page.getByRole('link', { name: '← Volver a descubrir' }).click()
-    await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('Hay 3 formas de ayudar')
+    await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('Hay 3 oportunidades para ti')
   })
 
   it('"cerca de mí" sin dar permiso usa el distrito del perfil', async () => {
@@ -76,7 +76,7 @@ describe('Búsqueda de convocatorias (integración)', () => {
     await page.getByRole('switch', { name: 'Cerca de mí' }).click()
 
     await expect.element(page.getByText('Wanchaq, Cusco · el distrito de tu perfil')).toBeVisible()
-    await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('Hay 2 formas de ayudar cerca de ti')
+    await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('Hay 2 oportunidades cerca de ti')
     expect(search.state.requests.at(-1)?.get('near')).toBe('profile')
     await expect
       .element(results().getByRole('article', { name: 'Huerto comunitario' }).getByText('a 0 km de ti'))

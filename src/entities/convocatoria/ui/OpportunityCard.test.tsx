@@ -33,4 +33,22 @@ describe('OpportunityCard', () => {
     await expect.element(card.getByText('PRONABEC')).toBeVisible()
     await expect.element(card.getByText('Perú')).toBeVisible()
   })
+
+  it('sin imagen muestra una cabecera ilustrada con su tipo; con imagen, la imagen', async () => {
+    const withoutImage = fakeOpportunity({ id: 'a', title: 'Beca DAAD', origin: 'external', type: 'research', category: null, coverImage: null })
+    const withImage = fakeOpportunity({ id: 'b', title: 'Con foto', coverImage: { url: 'https://cdn.example/foto.jpg' } as never })
+    await renderRoute(
+      <>
+        <OpportunityCard opportunity={withoutImage} />
+        <OpportunityCard opportunity={withImage} />
+      </>,
+      { path: '/' },
+    )
+    const plain = page.getByRole('article', { name: 'Beca DAAD' })
+    await expect.element(plain.getByTestId('opportunity-cover-illustration')).toBeVisible()
+    await expect.element(plain.getByText('Investigación')).toBeVisible()
+    const photo = page.getByRole('article', { name: 'Con foto' })
+    await expect.element(photo.getByTestId('opportunity-cover-illustration')).not.toBeInTheDocument()
+    expect(photo.element().querySelector('img')?.getAttribute('src')).toBe('https://cdn.example/foto.jpg')
+  })
 })

@@ -22,6 +22,11 @@ import {
 } from '../model/opportunity-form'
 import { OpportunityPreview } from './OpportunityPreview'
 
+/** Outside the component: React Compiler does not support conditional values inside try/catch. */
+function savedMessage(status: string) {
+  return status === 'draft' ? 'Borrador guardado.' : 'Cambios guardados.'
+}
+
 const SUGGESTED_SKILLS = ['Trabajo con niños', 'Lectura en voz alta', 'Paciencia', 'Comunicación', 'Enseñanza']
 
 export interface ImagesSlot {
@@ -159,12 +164,11 @@ export function OpportunityForm({
     try {
       const result = await save(formValues)
       onSaved(result, 'draft')
-      setNotice({ tone: 'success', text: result.status === 'draft' ? 'Borrador guardado.' : 'Cambios guardados.' })
+      setNotice({ tone: 'success', text: savedMessage(result.status) })
     } catch (error) {
       showError(error)
-    } finally {
-      setBusy(null)
     }
+    setBusy(null)
   })
 
   const publish = handleSubmit(async (formValues) => {
@@ -177,9 +181,8 @@ export function OpportunityForm({
       onSaved(published, 'published')
     } catch (error) {
       showError(error)
-    } finally {
-      setBusy(null)
     }
+    setBusy(null)
   })
 
   async function ensureDraft(): Promise<Opportunity | null> {
@@ -201,7 +204,7 @@ export function OpportunityForm({
             number={1}
             numberClass="bg-cat-alimentacion"
             title="Imágenes"
-            hint="la imagen principal es lo primero que ve el voluntario"
+            hint="la imagen principal es lo primero que ve el postulante"
           />
           {renderImages({
             opportunity: saved,
@@ -253,7 +256,7 @@ export function OpportunityForm({
             number={3}
             numberClass="bg-cat-cultura"
             title="A quién buscas"
-            hint="habilidades que esperas del voluntario"
+            hint="habilidades que esperas del postulante"
           />
           <p id={ids.skills} className="mb-2 text-sm font-semibold text-ink">
             Habilidades deseadas *
@@ -368,7 +371,7 @@ export function OpportunityForm({
             )}
           />
           <GroupError id={`${ids.timeSlots}-error`} message={errors.timeSlots?.message} />
-          <p className="mb-2 mt-4 text-sm font-semibold text-ink">¿Cómo participan los voluntarios? *</p>
+          <p className="mb-2 mt-4 text-sm font-semibold text-ink">¿Cómo se participa? *</p>
           <Controller
             control={control}
             name="modality"
@@ -386,7 +389,7 @@ export function OpportunityForm({
             )}
           />
           <p className="mt-2 text-sm text-muted">
-            Presencial o híbrida pedirán ubicación; virtual aparece solo si el voluntario marca "incluir virtuales".
+            Presencial o híbrida pedirán ubicación; virtual aparece cuando el estudiante filtra por modalidad «Virtual».
           </p>
         </section>
 
@@ -424,7 +427,7 @@ export function OpportunityForm({
 
       <aside className="h-fit space-y-4 lg:sticky lg:top-6">
         <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-muted">
-          <span aria-hidden="true">👁</span> Así la verán los voluntarios
+          <span aria-hidden="true">👁</span> Así la verán los estudiantes
         </p>
         <OpportunityPreview
           title={values.title}
@@ -443,7 +446,7 @@ export function OpportunityForm({
 
         <div className="rounded-xl bg-ink p-5 text-white">
           <p className="text-sm leading-6 text-white/80">
-            Se publica al instante. Si algo no está bien, los voluntarios pueden denunciarla y el admin la revisa.
+            Se publica al instante. Si algo no está bien, los estudiantes pueden denunciarla y el admin la revisa.
           </p>
           <Button className="mt-4" disabled={busy !== null} onClick={() => void publish()}>
             {saved?.status === 'published'

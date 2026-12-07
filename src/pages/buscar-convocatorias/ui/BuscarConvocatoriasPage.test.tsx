@@ -71,7 +71,7 @@ describe('Buscar convocatorias', () => {
   it('Lista sin filtros: las más recientes primero y cuántas son', async () => {
     await render()
 
-    await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('Hola, Ana. Hay 4 formas de ayudar.')
+    await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('Hola, Ana. Hay 4 oportunidades para ti.')
     expect(cardTitles()).toEqual(['Tutorías en línea', 'Campaña de salud', 'Clases de lectura', 'Apoyo escolar'])
     await expect
       .element(page.getByRole('article', { name: 'Campaña de salud' }).getByText('Miraflores, Lima'))
@@ -124,13 +124,14 @@ describe('Buscar convocatorias', () => {
     await expect.poll(cardTitles).toHaveLength(4)
   })
 
-  it('Filtrar por departamento: solo las de ahí, y las virtuales si se piden', async () => {
+  it('Filtrar por departamento: solo las de ahí, y las virtuales si se elige la modalidad Virtual', async () => {
     await render()
     await page.getByLabelText('Departamento').selectOptions('Lima')
     await expect.poll(cardTitles).toEqual(['Campaña de salud'])
+    await expect.element(page.getByText('Incluir virtuales')).not.toBeInTheDocument()
 
-    await page.getByLabelText('Incluir virtuales').click()
-    await expect.poll(cardTitles).toEqual(['Tutorías en línea', 'Campaña de salud'])
+    await page.getByRole('group', { name: 'Modalidad' }).getByRole('button', { name: 'Virtual' }).click()
+    await expect.poll(cardTitles).toEqual(['Tutorías en línea'])
     expect(lastRequest().get('department')).toBe('15')
     expect(lastRequest().get('includeRemote')).toBe('true')
   })

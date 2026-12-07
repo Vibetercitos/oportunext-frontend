@@ -75,7 +75,7 @@ export function MiOrganizacionPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-4xl font-extrabold tracking-tight">Perfil de la organización</h1>
-          <p className="mt-1.5 text-muted">Esto es lo que ven los voluntarios cuando abren una convocatoria tuya.</p>
+          <p className="mt-1.5 text-muted">Esto es lo que ven los estudiantes cuando abren una convocatoria tuya.</p>
         </div>
         <Button type="submit" form={ORGANIZATION_FORM_ID} fullWidth={false} loading={saveStatus === 'saving'} loadingText="Guardando…">
           Guardar cambios

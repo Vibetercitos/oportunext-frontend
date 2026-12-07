@@ -183,15 +183,6 @@ export function SearchFiltersPanel({ filters, onChange, onClear, nearStatus }: S
           <p className="mb-2 text-sm font-semibold text-muted">Ubicación</p>
           <LocationFilter filters={filters} onChange={onChange} />
         </div>
-        <label className="mt-4 flex items-center gap-2 text-sm font-medium text-muted">
-          <input
-            type="checkbox"
-            checked={filters.includeRemote}
-            onChange={(event) => onChange({ includeRemote: event.target.checked })}
-            className="size-4 rounded-sm border-line accent-brand"
-          />
-          Incluir virtuales
-        </label>
       </div>
     </aside>
   )

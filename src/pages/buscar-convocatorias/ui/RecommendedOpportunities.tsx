@@ -1,4 +1,4 @@
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { OpportunityCard } from '@/entities/convocatoria'
 import { ROUTES } from '@/shared/config'
@@ -35,7 +35,7 @@ export function RecommendedOpportunities() {
     return () => controller.abort()
   }, [])
 
-  const measure = useCallback(() => {
+  function measure() {
     const list = track.current
     if (!list) return
     const pages = Math.max(1, Math.ceil((list.scrollWidth - 8) / list.clientWidth))
@@ -47,13 +47,16 @@ export function RecommendedOpportunities() {
       pages,
       page: end ? pages - 1 : Math.round(list.scrollLeft / list.clientWidth),
     })
-  }, [])
+  }
 
+  // Re-measure when the recommendations arrive and on every resize.
+  const remeasure = useEffectEvent(measure)
   useEffect(() => {
-    measure()
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [data, measure])
+    remeasure()
+    const onResize = () => remeasure()
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [data])
 
   const scrollTo = (left: number) => track.current?.scrollTo({ left, behavior: 'smooth' })
   const move = (direction: 1 | -1) => {
@@ -68,7 +71,7 @@ export function RecommendedOpportunities() {
       <div className="flex items-end justify-between gap-4">
         <div>
           <h2 className="font-display text-2xl font-extrabold">Recomendadas para ti</h2>
-          <p className="mt-1 text-sm text-muted">Según tus habilidades, las causas que te interesan, tu horario y tu distrito.</p>
+          <p className="mt-1 text-sm text-muted">Según tus habilidades, tus áreas de interés, tu horario y tu distrito.</p>
         </div>
         {data.items.length > 0 && state.pages > 1 && (
           <div className="hidden shrink-0 gap-2 sm:flex">

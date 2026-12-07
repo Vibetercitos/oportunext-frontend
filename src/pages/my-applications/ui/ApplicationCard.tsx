@@ -16,7 +16,7 @@ const STATUS_NOTE: Record<ApplicationStatus, string> = {
   submitted: 'Tu postulación fue enviada.',
   in_review: 'La organización está revisando tu perfil.',
   accepted: 'La organización aceptó tu postulación.',
-  rejected: 'Esta vez no se dio. Hay más causas esperándote.',
+  rejected: 'Esta vez no se dio. Hay más oportunidades esperándote.',
   withdrawn: 'Retiraste esta postulación.',
 }
 

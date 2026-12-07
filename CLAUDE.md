@@ -4,7 +4,7 @@ Instrucciones de proyecto para cualquier asistente de IA (Claude Code u otro) qu
 
 ## Qué es este proyecto
 
-SPA frontend de **oXtunity** (antes OportuNext; los repos y los identificadores técnicos conservan `oportunext`), plataforma que centraliza convocatorias de voluntariado (búsqueda por área, modalidad, horario y ubicación, postulación, seguimiento) para el curso *Taller de Aplicaciones Sociales* (UNMSM, Grupo 4).
+SPA frontend de **oXtunity** (antes OportuNext; los repos y los identificadores técnicos conservan `oportunext`), plataforma que reúne oportunidades para potenciar el perfil académico de los estudiantes — becas, investigación, prácticas, escuelas de verano, intercambios y voluntariados (ADR-023) — con búsqueda, calendario de cierres, postulación y seguimiento para el curso *Taller de Aplicaciones Sociales* (UNMSM, Grupo 4).
 
 El contexto de producto completo — hipótesis, alcance del MVP, flujos, criterios de aceptación, ADRs y diagramas C4 — vive en el repo hermano [`oportunext-arquitectura`](https://github.com/Vibetercitos/oportunext-arquitectura) (`docs/mvp1-alcance-y-flujos.md`, `docs/erd.md`, `docs/adr/`, `plataforma-voluntariados.dsl`). Este repo es solo la SPA; no dupliques esa documentación acá, enlázala.
 
@@ -17,6 +17,10 @@ Consume la API de [`oportunext-backend`](https://github.com/Vibetercitos/oportun
 - Oxlint para lint y Steiger para las reglas de Feature-Sliced Design.
 - React Router, React Hook Form y Zod (decididos en el change archivado `2026-10-12-add-autenticacion`; el comportamiento vigente está en la spec `openspec/specs/autenticacion`).
 - Pruebas de componentes en navegador real: Vitest Browser Mode + Playwright + MSW (ADR-013).
+- **React Compiler** (React 19) memoiza en el build: no escribas `useMemo`, `useCallback` ni `memo` a mano.
+  - React Compiler 1.0 deja sin optimizar, sin avisar, los componentes con `try/finally`, con ternarios, `?.`, `??` o `&&` dentro de un `try/catch`, o con `import()` dinámico. Lleva esa lógica fuera del componente o después del `try/catch`.
+  - `npm run check:compiler` lo verifica en el CI y dice cómo corregir cada caso.
+  - Usa Babel 7: con Babel 8, el compilador 1.0 falla en las props con valor por defecto.
 
 ## Roles y pantallas (MVP 1)
 
@@ -44,7 +48,7 @@ Fuera del MVP 1: Matching IA, ingesta automática de convocatorias, métricas pa
 
 | Dominio (specs) | Código |
 |---|---|
-| Roles: voluntario, gestor, administrador | `volunteer`, `manager`, `admin` |
+| Roles: voluntario, gestor, administrador (en pantalla, el voluntario es «Estudiante» y quien postula, «postulante») | `volunteer`, `manager`, `admin` |
 | identidad | `identity` |
 | organización | `organization` |
 | perfil | `profile` |

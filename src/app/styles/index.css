@@ -61,8 +61,8 @@
   --shadow-card: 0 22px 44px -22px rgba(26, 26, 31, 0.32);
   --shadow-pop: 0 20px 48px -28px rgba(26, 26, 31, 0.35);
 
-  --font-display: 'Gabarito', system-ui, sans-serif;
-  --font-body: 'Figtree', system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-mono: 'Spline Sans Mono', ui-monospace, monospace;
 }
 

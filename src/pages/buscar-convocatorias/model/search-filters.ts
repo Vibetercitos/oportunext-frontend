@@ -16,7 +16,6 @@ export interface SearchFilters {
   department: string
   province: string
   district: string
-  includeRemote: boolean
   near: boolean
   radiusKm: RadiusKm
   page: number
@@ -41,7 +40,6 @@ export function filtersFrom(params: URLSearchParams): SearchFilters {
     department: params.get('department') ?? '',
     province: params.get('province') ?? '',
     district: params.get('district') ?? '',
-    includeRemote: params.get('includeRemote') === 'true',
     near: params.get('near') === 'on',
     radiusKm: (RADII_KM as readonly number[]).includes(radius) ? (radius as RadiusKm) : 10,
     page: Math.max(1, Number.parseInt(params.get('page') ?? '1', 10) || 1),
@@ -61,7 +59,6 @@ export function paramsFrom(filters: SearchFilters): URLSearchParams {
   if (filters.department) params.set('department', filters.department)
   if (filters.province) params.set('province', filters.province)
   if (filters.district) params.set('district', filters.district)
-  if (filters.includeRemote) params.set('includeRemote', 'true')
   if (filters.near) params.set('near', 'on')
   if (filters.radiusKm !== 10) params.set('radiusKm', String(filters.radiusKm))
   if (filters.page > 1) params.set('page', String(filters.page))
@@ -105,6 +102,8 @@ export function apiQueryFrom(
 ): string | null {
   const params = paramsFrom({ ...filters, near: false, view: 'lista', ...(filters.view === 'calendario' && { page: 1 }) })
   params.set('pageSize', String(pageSize))
+  // With a place, virtual ones come only if the «Virtual» modality is chosen.
+  if (filters.department && filters.modalities.includes('remote')) params.set('includeRemote', 'true')
   if (filters.view === 'calendario') {
     const { from, to } = monthRange(filters.month || currentMonth())
     params.set('deadlineFrom', from)
@@ -132,7 +131,6 @@ export function hasFilters(filters: SearchFilters): boolean {
     filters.types.length > 0 ||
     filters.timeSlots.length > 0 ||
     filters.department !== '' ||
-    filters.includeRemote ||
     filters.near
   )
 }

@@ -48,24 +48,26 @@ export function AdminDenunciasPage() {
     setUpdating(true)
     setError(null)
     setNotice(null)
+    let refreshed: Awaited<ReturnType<typeof adminApi.listPendingReports>>
     try {
       await adminApi.resolveReport(selected.id, decision, reason.trim())
-      const refreshed = await adminApi.listPendingReports()
-      setGroups(refreshed)
-      const nextPage = Math.min(page, Math.max(1, Math.ceil(refreshed.length / PAGE_SIZE)))
-      setPage(nextPage)
-      const pageGroups = refreshed.slice((nextPage - 1) * PAGE_SIZE, nextPage * PAGE_SIZE)
-      const nextGroup = pageGroups.find((group) => group.opportunityId === activeId) ?? pageGroups[0]
-      setActiveId(nextGroup?.opportunityId ?? null)
-      setSelectedReportId(nextGroup?.reports[0]?.id ?? null)
-      setReason(nextGroup?.reports[0] ? REPORT_REASON_LABEL[nextGroup.reports[0].reason] : '')
-      setCustomReason(false)
-      setNotice(decision === 'uphold' ? 'Denuncia confirmada. Convocatoria dada de baja.' : 'Denuncia desestimada.')
+      refreshed = await adminApi.listPendingReports()
     } catch (caught) {
       setError(describeError(caught))
-    } finally {
       setUpdating(false)
+      return
     }
+    setGroups(refreshed)
+    const nextPage = Math.min(page, Math.max(1, Math.ceil(refreshed.length / PAGE_SIZE)))
+    setPage(nextPage)
+    const pageGroups = refreshed.slice((nextPage - 1) * PAGE_SIZE, nextPage * PAGE_SIZE)
+    const nextGroup = pageGroups.find((group) => group.opportunityId === activeId) ?? pageGroups[0]
+    setActiveId(nextGroup?.opportunityId ?? null)
+    setSelectedReportId(nextGroup?.reports[0]?.id ?? null)
+    setReason(nextGroup?.reports[0] ? REPORT_REASON_LABEL[nextGroup.reports[0].reason] : '')
+    setCustomReason(false)
+    setNotice(decision === 'uphold' ? 'Denuncia confirmada. Convocatoria dada de baja.' : 'Denuncia desestimada.')
+    setUpdating(false)
   }
 
   const visibleGroups = groups?.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) ?? []
