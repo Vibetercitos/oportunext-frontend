@@ -217,7 +217,7 @@ export function OpportunityForm({
         <section className="rounded-xl border border-line bg-surface p-7">
           <SectionHeader number={2} numberClass="bg-cat-educacion" title="Lo esencial" />
           <div className="grid gap-4">
-            <TextField label="Título *" error={errors.title?.message} {...register('title')} />
+            <TextField data-onboarding-target="tour-opportunity-title" label="Título *" error={errors.title?.message} {...register('title')} />
             <TextArea label="Descripción *" rows={3} error={errors.description?.message} {...register('description')} />
             <div>
               <p id={ids.category} className="mb-2 text-sm font-semibold text-ink">

@@ -3,7 +3,8 @@ import { API_URL } from '@/shared/config'
 import type { Action, OnboardingRole, Progress } from '@/features/onboarding'
 
 function initial(role: OnboardingRole, eligible: boolean): Progress {
-  const shared = { status: 'not_started' as const, welcomeEligible: eligible, completionPending: false }
+  const shared = { status: 'not_started' as const, welcomeEligible: eligible, completionPending: false,
+    tourStep: 0, tourPaused: true, tourFinished: false }
   return role === 'volunteer'
     ? { ...shared, role, steps: { volunteer_profile: 'pending', explore_opportunities: 'pending' } }
     : { ...shared, role, steps: { organization_profile: 'pending', first_opportunity: 'pending' } }
@@ -30,6 +31,18 @@ export function createOnboardingBackend(role: OnboardingRole, { eligible = true,
         progress.welcomeEligible = false
         accounts.set(scope(), progress)
         return HttpResponse.json({ ...progress, welcomeGranted })
+      }
+      if (action.startsWith('tour_')) {
+        if (action === 'tour_resume') progress.tourPaused = false
+        if (action === 'tour_pause') progress.tourPaused = true
+        if (action === 'tour_next' && !progress.tourPaused) progress.tourStep = Math.min(3, progress.tourStep + 1)
+        if (action === 'tour_back' && !progress.tourPaused) progress.tourStep = Math.max(0, progress.tourStep - 1)
+        if (action === 'tour_finish' && !progress.tourPaused && progress.tourStep === 3) {
+          progress.tourFinished = true
+          progress.tourPaused = true
+        }
+        accounts.set(scope(), progress)
+        return HttpResponse.json(progress)
       }
       if (progress.status === 'completed') {
         if (action === 'acknowledge_completion') progress.completionPending = false

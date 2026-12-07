@@ -50,7 +50,7 @@ export function MyApplicationsPage() {
 
   return <main className="mx-auto max-w-5xl px-5 py-10">
     <div className="flex flex-wrap items-start justify-between gap-6">
-      <div><h1 className="font-display text-5xl font-extrabold tracking-tight">Mis postulaciones</h1><p className="mt-2 text-muted">Te avisamos por correo en cada cambio de estado.</p></div>
+      <div><h1 data-onboarding-target="tour-applications" className="font-display text-5xl font-extrabold tracking-tight">Mis postulaciones</h1><p className="mt-2 text-muted">Te avisamos por correo en cada cambio de estado.</p></div>
       <div className="flex gap-6 text-right">
         <div><p className="font-display text-2xl font-extrabold text-success-text">{data.counts.accepted}</p><p className="text-xs text-muted">aceptada{data.counts.accepted === 1 ? '' : 's'}</p></div>
         <div><p className="font-display text-2xl font-extrabold text-warning-text">{data.counts.active}</p><p className="text-xs text-muted">en curso</p></div>

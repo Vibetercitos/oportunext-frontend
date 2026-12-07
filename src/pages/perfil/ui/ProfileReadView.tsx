@@ -47,7 +47,7 @@ export function ProfileReadView({ profile, onEdit }: { profile: VolunteerProfile
           </div>
           <div className="flex flex-wrap items-center gap-3">
             {!profile.isComplete && <span className="rounded-full bg-warning-soft px-3 py-1 text-sm font-semibold text-warning-text">Perfil incompleto</span>}
-            <Button fullWidth={false} onClick={onEdit}>
+            <Button data-onboarding-target="tour-edit-profile" fullWidth={false} onClick={onEdit}>
               Editar perfil
             </Button>
           </div>

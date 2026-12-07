@@ -1,9 +1,8 @@
-import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { type FormEvent, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CATEGORY_META, CATEGORY_VALUES, categoryOf } from '@/entities/categoria'
 import { OpportunityCard, type SearchResult } from '@/entities/convocatoria'
 import { useSession } from '@/entities/session'
-import { OnboardingPanel } from '@/features/onboarding'
 import { describeError, isApiError } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
 import { Alert, Button, Chip, PageSpinner, SegmentedControl } from '@/shared/ui'
@@ -72,9 +71,6 @@ function useBrowserPosition(active: boolean): BrowserPosition | null {
 
 /** "Descubrir": visible opportunities with filters, "cerca de mí", list and map. */
 export function BuscarConvocatoriasPage() {
-  const home = useRef<HTMLHeadingElement>(null)
-  const search = useRef<HTMLInputElement>(null)
-  const mapResults = useRef<HTMLElement>(null)
   const { user } = useSession()
   const [params, setParams] = useSearchParams()
   const filters = filtersFrom(params)
@@ -186,9 +182,6 @@ export function BuscarConvocatoriasPage() {
   if (filters.view === 'mapa') {
     return (
       <main className="min-h-[calc(100vh-64px)] bg-surface">
-        <div className="mx-auto max-w-[1440px] px-6 sm:px-10">
-          {user?.role === 'volunteer' && <OnboardingPanel role="volunteer" focusHome={() => mapResults.current?.focus()} focusDiscovery={() => mapResults.current?.focus()} />}
-        </div>
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-6 py-4 sm:px-10">
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => change({ modalities: filters.modalities.includes('in_person') ? [] : ['in_person'] })} className={`focus-ring rounded-full px-4 py-2 text-sm font-semibold ${filters.modalities.includes('in_person') ? 'bg-brand text-white' : 'border border-line bg-surface'}`}>Presencial</button>
@@ -199,7 +192,7 @@ export function BuscarConvocatoriasPage() {
           </div>
           {viewToggle}
         </div>
-        <section ref={mapResults} tabIndex={-1} aria-label="Resultados" aria-busy={load.status === 'loading'}>
+        <section tabIndex={-1} aria-label="Resultados" aria-busy={load.status === 'loading'}>
           {results ?? (result && <OpportunitiesMap items={result.items} total={result.total} reference={reference} radiusKm={filters.near ? filters.radiusKm : null} />)}
         </section>
       </main>
@@ -208,7 +201,7 @@ export function BuscarConvocatoriasPage() {
 
   return (
     <main className="mx-auto max-w-[1440px] px-5 py-8">
-      <h1 ref={home} tabIndex={-1} className="font-display text-5xl font-extrabold leading-tight tracking-tight">
+      <h1 tabIndex={-1} className="font-display text-5xl font-extrabold leading-tight tracking-tight">
         {user ? <>Hola, {firstNameFrom(user.email)}.{' '}</> : <>Descubre oportunidades.{' '}</>}
         {filters.view === 'calendario' ? (
           'Planifica tus postulaciones.'
@@ -234,13 +227,11 @@ export function BuscarConvocatoriasPage() {
         </p>
       )}
 
-      {user?.role === 'volunteer' && <OnboardingPanel role="volunteer" focusHome={() => home.current?.focus()} focusDiscovery={() => search.current?.focus()} />}
-      <form data-onboarding-target="discover-search" role="search" onSubmit={submitText} className="mt-6 flex max-w-xl gap-2">
+      <form data-onboarding-target="tour-search" role="search" onSubmit={submitText} className="mt-6 flex max-w-xl gap-2">
         <label htmlFor="search-text" className="sr-only">
           Buscar convocatorias
         </label>
         <input
-          ref={search}
           id="search-text"
           type="search"
           value={text}
@@ -255,7 +246,7 @@ export function BuscarConvocatoriasPage() {
       </form>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <div role="group" aria-label="Causas de voluntariado" className="flex flex-wrap gap-2">
+        <div role="group" aria-label="Causas de voluntariado" data-onboarding-target="tour-filters" className="flex flex-wrap gap-2">
           <Chip
             selected={filters.categories.length === 0}
             aria-pressed={filters.categories.length === 0}

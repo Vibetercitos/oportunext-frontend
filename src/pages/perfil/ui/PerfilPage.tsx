@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router'
-import { onboardingDestination } from '@/features/onboarding'
 import { describeError } from '@/shared/api'
-import { ROUTES } from '@/shared/config'
 import { Alert, Button, PageSpinner } from '@/shared/ui'
 import { profileApi, uploadToTarget, type ProfileImageType } from '../api/profile-api'
 import type { VolunteerProfile } from '../model/profile'
@@ -14,10 +11,6 @@ import { ProfileReadView } from './ProfileReadView'
 import { UploadCvCard } from './UploadCvCard'
 
 export function PerfilPage() {
-  const { state } = useLocation()
-  const guideLink = onboardingDestination(state) === 'profile' && (
-    <Link to={ROUTES.search} state={{ onboarding: 'profile' }} className="focus-ring mb-4 inline-block text-sm font-semibold text-brand-deep underline">Volver a primeros pasos</Link>
-  )
   const [profile, setProfile] = useState<VolunteerProfile | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
@@ -42,7 +35,6 @@ export function PerfilPage() {
   if (loadError) {
     return (
       <main className="mx-auto max-w-6xl px-5 py-10">
-        {guideLink}
         <Alert tone="error">{loadError}</Alert>
       </main>
     )
@@ -64,7 +56,6 @@ export function PerfilPage() {
   if (mode === 'ver') {
     return (
       <main className="mx-auto max-w-6xl px-5 py-10">
-        {guideLink}
         <ProfileReadView profile={profile} onEdit={() => setMode('editar')} />
       </main>
     )
@@ -72,7 +63,6 @@ export function PerfilPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-10">
-      {guideLink}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-display text-5xl font-extrabold tracking-tight">Editar mi perfil</h1>
         <button type="button" onClick={() => setMode('ver')} className="focus-ring text-sm font-semibold text-muted hover:text-ink">
