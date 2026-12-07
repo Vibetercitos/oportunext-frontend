@@ -183,7 +183,7 @@ describe('Visitante sin sesión', () => {
     worker.use(...createSearchBackend([fakeOpportunity()]).handlers)
     await openApp('/opportunities')
 
-    await expect.element(page.getByRole('heading', { level: 1, name: /forma de ayudar/ })).toBeVisible()
+    await expect.element(page.getByRole('heading', { level: 1, name: /oportunidad(es)? para ti/ })).toBeVisible()
     await expect.element(page.getByRole('link', { name: 'Crear cuenta' })).toBeVisible()
   })
 })
