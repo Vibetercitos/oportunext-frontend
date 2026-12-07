@@ -37,6 +37,66 @@ const STEPS = [
   { title: 'Planifica', text: 'Organiza tus postulaciones con el calendario de cierres y sigue cada una: te avisamos cuando la organización responde.' },
 ] as const
 
+const MISSION_PILLARS = [
+  {
+    title: 'Todo en un solo lugar',
+    text: 'Las becas, los fondos de investigación y las prácticas están repartidos en decenas de sitios. Los reunimos y los ordenamos por tipo, país y fecha de cierre.',
+  },
+  {
+    title: 'Fuentes oficiales',
+    text: 'Cada día revisamos las convocatorias de instituciones como DAAD, Erasmus Mundus, PRONABEC, Fundación Carolina y PROCIENCIA, y te llevamos a su página oficial para postular.',
+  },
+  {
+    title: 'Fechas claras',
+    text: 'Cada oportunidad muestra cuándo cierra. Si la fuente aún no publica la fecha del nuevo ciclo, te la mostramos como «cierre estimado» para que te prepares con tiempo.',
+  },
+] as const
+
+/** Why oXtunity exists: the mission, in plain words. */
+function Mission() {
+  return (
+    <section id="mision" aria-labelledby="mission-title" className="mx-auto max-w-[1200px] scroll-mt-6 px-6 pb-16 sm:px-10">
+      <div className="relative overflow-hidden rounded-[28px] bg-brand-deep p-8 text-white md:p-12">
+        <BigX className="absolute -bottom-24 -right-20 size-[360px] text-brand max-md:opacity-60" />
+        <XSticker className="absolute right-10 top-8 hidden size-24 rotate-[8deg] lg:block" />
+        <Sparkle className="absolute right-40 top-10 hidden size-5 text-brand-soft lg:block" />
+        <div className="relative grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+          <div>
+            <p className="font-display text-sm font-extrabold tracking-[0.2em] text-white/70 uppercase">Nuestra misión</p>
+            <h2 id="mission-title" className="mt-3 font-display text-3xl leading-[1.08] font-extrabold tracking-tight md:text-[44px]">
+              Que ningún estudiante pierda una oportunidad por no{' '}
+              <span className="relative inline-block text-brand-soft">
+                enterarse a tiempo
+                <Swoosh className="absolute -bottom-2.5 left-0 h-3 w-full" />
+              </span>
+              .
+            </h2>
+            <p className="mt-7 max-w-xl text-lg text-white/85">
+              Una beca, una pasantía de investigación o una escuela de verano pueden cambiar el rumbo de tu carrera. Pero muchas
+              veces nos enteramos cuando ya cerraron. oXtunity existe para que dediques tu tiempo a prepararte y postular, no a
+              buscar.
+            </p>
+            <p className="mt-4 max-w-xl text-white/70">
+              Nace en la Universidad Nacional Mayor de San Marcos, como un proyecto de estudiantes para estudiantes.
+            </p>
+          </div>
+          <ul className="grid content-start gap-4 lg:pt-20">
+            {MISSION_PILLARS.map((pillar) => (
+              <li key={pillar.title} className="rounded-[20px] bg-white/10 p-5">
+                <h3 className="flex items-center gap-2 font-display text-lg font-extrabold">
+                  <Times className="text-2xl leading-none" />
+                  {pillar.title}
+                </h3>
+                <p className="mt-1.5 text-white/80">{pillar.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 /** Newest opportunities; the section hides itself if there are none or the API fails. */
 function LatestOpportunities() {
   const [items, setItems] = useState<OpportunitySummary[] | null>(null)
@@ -79,6 +139,9 @@ export function LandingPage() {
       <header className="mx-auto flex max-w-[1200px] items-center gap-4 px-6 py-5 sm:px-10">
         <Logo />
         <nav aria-label="Cuenta" className="ml-auto flex items-center gap-3">
+          <a href="#mision" className="whitespace-nowrap px-2 text-sm font-semibold text-muted hover:text-ink max-md:hidden">
+            Nuestra misión
+          </a>
           <Link to={ROUTES.login} className={`${buttonClassName({ variant: 'ghost', size: 'sm', fullWidth: false })} whitespace-nowrap max-sm:hidden`}>
             Iniciar sesión
           </Link>
@@ -151,6 +214,8 @@ export function LandingPage() {
             </article>
           ))}
         </section>
+
+        <Mission />
 
         <LatestOpportunities />
 
