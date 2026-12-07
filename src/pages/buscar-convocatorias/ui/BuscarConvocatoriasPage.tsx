@@ -187,7 +187,7 @@ export function BuscarConvocatoriasPage() {
     return (
       <main className="min-h-[calc(100vh-64px)] bg-surface">
         <div className="mx-auto max-w-[1440px] px-6 sm:px-10">
-          <OnboardingPanel role="volunteer" focusHome={() => mapResults.current?.focus()} focusDiscovery={() => mapResults.current?.focus()} />
+          {user?.role === 'volunteer' && <OnboardingPanel role="volunteer" focusHome={() => mapResults.current?.focus()} focusDiscovery={() => mapResults.current?.focus()} />}
         </div>
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-6 py-4 sm:px-10">
           <div className="flex flex-wrap items-center gap-2">
@@ -209,7 +209,7 @@ export function BuscarConvocatoriasPage() {
   return (
     <main className="mx-auto max-w-[1440px] px-5 py-8">
       <h1 ref={home} tabIndex={-1} className="font-display text-5xl font-extrabold leading-tight tracking-tight">
-        {user && <>Hola, {firstNameFrom(user.email)}.{' '}</>}
+        {user ? <>Hola, {firstNameFrom(user.email)}.{' '}</> : <>Descubre oportunidades.{' '}</>}
         {filters.view === 'calendario' ? (
           'Planifica tus postulaciones.'
         ) : result ? (
@@ -234,7 +234,7 @@ export function BuscarConvocatoriasPage() {
         </p>
       )}
 
-      <OnboardingPanel role="volunteer" focusHome={() => home.current?.focus()} focusDiscovery={() => search.current?.focus()} />
+      {user?.role === 'volunteer' && <OnboardingPanel role="volunteer" focusHome={() => home.current?.focus()} focusDiscovery={() => search.current?.focus()} />}
       <form data-onboarding-target="discover-search" role="search" onSubmit={submitText} className="mt-6 flex max-w-xl gap-2">
         <label htmlFor="search-text" className="sr-only">
           Buscar convocatorias
@@ -291,7 +291,7 @@ export function BuscarConvocatoriasPage() {
         {viewToggle}
       </div>
 
-      {user && !hasFilters(filters) && filters.page === 1 && <RecommendedOpportunities />}
+      {user?.role === 'volunteer' && !hasFilters(filters) && filters.page === 1 && <RecommendedOpportunities />}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr]">
         <SearchFiltersPanel filters={filters} onChange={change} onClear={clear} nearStatus={nearStatus} />

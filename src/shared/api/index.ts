@@ -12,4 +12,5 @@ export type {
 } from './contract'
 export { ApiError, describeError, isApiError, NetworkError } from './errors'
 export { uploadToTarget } from './upload'
+export { metricsEvents } from './metrics-events'
 export type { UploadTarget } from './upload'

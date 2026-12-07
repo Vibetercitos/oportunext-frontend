@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { generatePath, Link, useLocation, useParams } from 'react-router'
 import { CATEGORY_META, categoryOf } from '@/entities/categoria'
 import {
@@ -11,7 +11,7 @@ import {
 } from '@/entities/convocatoria'
 import { applicationApi, ApplyButton } from '@/entities/application'
 import { useSession } from '@/entities/session'
-import { apiRequest, describeError, isApiError } from '@/shared/api'
+import { apiRequest, describeError, isApiError, metricsEvents } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
 import { Alert, buttonClassName, MapView, PageSpinner } from '@/shared/ui'
 import { detailApi } from '../api/detail-api'
@@ -57,6 +57,8 @@ export function ConvocatoriaDetallePage() {
   const [alreadyApplied, setAlreadyApplied] = useState(false)
   const [applyReadinessError, setApplyReadinessError] = useState<string | null>(null)
   const session = useSession()
+  const viewedRoute = useRef<string | null>(null)
+  const recommendationId = (location.state as { recommendationId?: string } | null)?.recommendationId ?? null
   const [reportOpen, setReportOpen] = useState(false)
   const [reportReason, setReportReason] = useState<ReportReason>('misleading')
   const [reportComment, setReportComment] = useState('')
@@ -85,8 +87,7 @@ export function ConvocatoriaDetallePage() {
   const returnTo = encodeURIComponent(location.pathname)
 
   useEffect(() => {
-    // A visitor without a session has no profile or applications to check.
-    if (!id || isVisitor || load.status !== 'ready' || load.opportunity.origin === 'external') return
+    if (!id || session.user?.role !== 'volunteer' || load.status !== 'ready' || load.opportunity.origin === 'external') return
     let cancelled = false
     Promise.all([
       apiRequest<{ isComplete: boolean }>('/perfil'),
@@ -99,7 +100,7 @@ export function ConvocatoriaDetallePage() {
       if (!cancelled) setApplyReadinessError(describeError(error))
     })
     return () => { cancelled = true }
-  }, [id, isVisitor, load])
+  }, [id, session.user?.role, load])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -116,6 +117,15 @@ export function ConvocatoriaDetallePage() {
     )
     return () => controller.abort()
   }, [id, reference])
+
+  useEffect(() => {
+    if (load.status !== 'ready' || !id) return
+    const route = `${location.key}:${id}`
+    if (viewedRoute.current === route) return
+    viewedRoute.current = route
+    const eventId = crypto.randomUUID()
+    void metricsEvents.view(id, eventId).catch(() => undefined)
+  }, [id, load.status, location.key])
 
   const back = (
     <Link to={ROUTES.search} className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink">
@@ -302,7 +312,7 @@ export function ConvocatoriaDetallePage() {
             </div>
             {isExternal ? (
               <div className="mt-5">
-                {officialUrl ? <a href={officialUrl} target="_blank" rel="noopener noreferrer" className={buttonClassName({ variant: 'accent', size: 'lg', fullWidth: true })}>Postular en el sitio oficial</a> : <p role="alert">El enlace oficial no está disponible.</p>}
+                {officialUrl ? <a href={officialUrl} target="_blank" rel="noopener noreferrer" className={buttonClassName({ variant: 'accent', size: 'lg', fullWidth: true })} onClick={() => { void metricsEvents.outboundClick(id, crypto.randomUUID()).catch(() => undefined) }}>Postular en el sitio oficial</a> : <p role="alert">El enlace oficial no está disponible.</p>}
                 <p className="mt-3 text-sm text-white/70">La postulación y sus requisitos se gestionan en el sitio de la institución.</p>
               </div>
             ) : isVisitor ? (
@@ -322,7 +332,7 @@ export function ConvocatoriaDetallePage() {
             ) : (
               <>
                 <div className={`mt-5 ${profileComplete === false || applyReadinessError ? 'rounded-[18px] bg-surface p-4 text-ink' : ''}`}>
-                  {applyReadinessError ? <p role="alert" className="text-sm text-danger-text">{applyReadinessError}</p> : id && <ApplyButton opportunityId={id} profileComplete={profileComplete} alreadyApplied={alreadyApplied} onApplied={() => setAlreadyApplied(true)} label="Postular ahora" />}
+                  {applyReadinessError ? <p role="alert" className="text-sm text-danger-text">{applyReadinessError}</p> : id && <ApplyButton opportunityId={id} profileComplete={profileComplete} alreadyApplied={alreadyApplied} onApplied={() => setAlreadyApplied(true)} label="Postular ahora" recommendationId={recommendationId} />}
                 </div>
                 <p className="mt-3 text-sm leading-5 text-white/70">
                   Postulas con los datos de tu perfil. La organización verá tu perfil y tu CV.

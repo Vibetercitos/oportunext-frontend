@@ -2,8 +2,8 @@ import { apiRequest } from '@/shared/api'
 import type { Applicant, ApplicantPage, Application, ApplicationPage, ApplicationStatus } from '../model/application'
 
 export const applicationApi = {
-  apply: (opportunityId: string) =>
-    apiRequest<Pick<Application, 'id' | 'opportunityId' | 'status' | 'createdAt'>>(`/opportunities/${encodeURIComponent(opportunityId)}/applications`, { method: 'POST' }),
+  apply: (opportunityId: string, origin: { source: 'recommendation'; recommendationId: string } | { source: 'direct' } = { source: 'direct' }) =>
+    apiRequest<Pick<Application, 'id' | 'opportunityId' | 'status' | 'createdAt'>>(`/opportunities/${encodeURIComponent(opportunityId)}/applications`, { method: 'POST', body: origin }),
   mine: (filter: 'all' | 'active' | 'resolved' = 'all', page = 1, pageSize = 20) =>
     apiRequest<ApplicationPage>(`/applications/mine?filter=${filter}&page=${page}&pageSize=${pageSize}`),
   mineForOpportunity: (opportunityId: string) =>

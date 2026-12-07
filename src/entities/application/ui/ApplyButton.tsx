@@ -11,9 +11,10 @@ export interface ApplyButtonProps {
   alreadyApplied: boolean
   onApplied?: () => void
   label?: string
+  recommendationId?: string | null
 }
 
-export function ApplyButton({ opportunityId, profileComplete, alreadyApplied, onApplied, label = 'Postular' }: ApplyButtonProps) {
+export function ApplyButton({ opportunityId, profileComplete, alreadyApplied, onApplied, label = 'Postular', recommendationId }: ApplyButtonProps) {
   const [confirming, setConfirming] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -29,7 +30,7 @@ export function ApplyButton({ opportunityId, profileComplete, alreadyApplied, on
     setSubmitting(true)
     setError(null)
     try {
-      await applicationApi.apply(opportunityId)
+      await applicationApi.apply(opportunityId, recommendationId ? { source: 'recommendation', recommendationId } : { source: 'direct' })
       setSubmitted(true)
       setConfirming(false)
       if (onApplied) onApplied()
