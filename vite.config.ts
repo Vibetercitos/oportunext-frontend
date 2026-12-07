@@ -76,7 +76,7 @@ function socialMetaTags(siteUrl: string): Plugin {
       meta({ property: 'og:image', content: `${origin}/og-image.png` }),
       meta({ property: 'og:image:width', content: '1200' }),
       meta({ property: 'og:image:height', content: '630' }),
-      meta({ property: 'og:image:alt', content: 'oXtunity: Talento × Oportunidades. Multiplica lo que puedes lograr.' }),
+      meta({ property: 'og:image:alt', content: 'oXtunity: Talento × Oportunidades. Multiplica tus posibilidades.' }),
       meta({ name: 'twitter:image', content: `${origin}/og-image.png` }),
       { tag: 'link', attrs: { rel: 'canonical', href: `${origin}/` }, injectTo: 'head' as const },
     ],
@@ -102,6 +102,10 @@ export default defineConfig(({ mode }) => {
       ),
       socialMetaTags(env.VITE_SITE_URL || DEFAULT_SITE_URL),
     ],
+    build: {
+      // Fonts stay as files: the CSP (font-src 'self') blocks data: URLs.
+      assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined),
+    },
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
