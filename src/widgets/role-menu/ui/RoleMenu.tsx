@@ -7,7 +7,7 @@ import { MENU_BY_ROLE } from '../model/menu-items'
 import { LogoutButton } from './LogoutButton'
 
 const ROLE_LABEL = {
-  volunteer: 'Voluntario',
+  volunteer: 'Estudiante',
   manager: 'Gestor',
   admin: 'Administrador',
 } as const
@@ -37,7 +37,7 @@ export function RoleMenu() {
           <form role="search" onSubmit={submitSearch} className="relative hidden w-64 lg:block">
             <label htmlFor="header-search" className="sr-only">Buscar en el encabezado</label>
             <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-faint">⌕</span>
-            <input id="header-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Busca una causa, organización..." className="focus-ring h-9 w-full rounded-full bg-paper pl-9 pr-3 text-xs outline-none" />
+            <input id="header-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Busca una beca, programa u organización..." className="focus-ring h-9 w-full rounded-full bg-paper pl-9 pr-3 text-xs outline-none" />
           </form>
         )}
 

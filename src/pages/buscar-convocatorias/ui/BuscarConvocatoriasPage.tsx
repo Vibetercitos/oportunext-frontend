@@ -28,10 +28,10 @@ const MAP_PAGE_SIZE = 100
 const CALENDAR_PAGE_SIZE = 100
 
 function firstNameFrom(email: string | undefined) {
-  if (!email) return 'voluntario'
+  if (!email) return 'estudiante'
   const local = email.split('@')[0] ?? ''
   const first = local.split(/[._-]/)[0] ?? local
-  return first ? first[0]!.toUpperCase() + first.slice(1) : 'voluntario'
+  return first ? first[0]!.toUpperCase() + first.slice(1) : 'estudiante'
 }
 
 function visiblePages(current: number, total: number): number[] {
@@ -246,7 +246,7 @@ export function BuscarConvocatoriasPage() {
           value={text}
           maxLength={100}
           onChange={(event) => setDraftText(event.target.value)}
-          placeholder="Busca por tema o habilidad: lectura, huertos, primeros auxilios…"
+          placeholder="Busca por tema, carrera o país: maestría, Alemania, investigación…"
           className="focus-ring block min-h-11 w-full rounded-full border-[1.5px] border-line bg-surface px-5 text-[15px] outline-none focus:border-brand"
         />
         <Button type="submit" fullWidth={false}>
@@ -255,7 +255,7 @@ export function BuscarConvocatoriasPage() {
       </form>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <div role="group" aria-label="Categorías" className="flex flex-wrap gap-2">
+        <div role="group" aria-label="Causas de voluntariado" className="flex flex-wrap gap-2">
           <Chip
             selected={filters.categories.length === 0}
             aria-pressed={filters.categories.length === 0}

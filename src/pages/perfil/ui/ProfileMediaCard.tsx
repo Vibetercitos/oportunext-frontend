@@ -50,7 +50,7 @@ export function ProfileMediaCard({
         </div>
 
         <p className="mt-4 text-sm font-semibold text-ink">Galería</p>
-        <p className="text-sm text-muted">Fotos de tu trabajo voluntario.</p>
+        <p className="text-sm text-muted">Fotos de tus proyectos, voluntariados y logros.</p>
         <div className="mt-3 flex flex-wrap gap-3">
           {profile.galleryPhotoUrls.map((url) => (
             <img key={url} src={url} alt="Foto de la galería" className="size-20 rounded-lg object-cover" />

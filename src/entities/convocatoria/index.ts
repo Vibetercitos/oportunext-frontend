@@ -25,4 +25,5 @@ export {
   type TimeSlot,
 } from './model/opportunity'
 export { OpportunityCard, type OpportunityCardProps } from './ui/OpportunityCard'
+export { OpportunityCover, type OpportunityCoverProps } from './ui/OpportunityCover'
 export { OpportunityStatusBadge } from './ui/OpportunityStatusBadge'

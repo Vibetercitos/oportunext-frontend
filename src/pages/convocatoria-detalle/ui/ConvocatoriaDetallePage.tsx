@@ -3,6 +3,7 @@ import { generatePath, Link, useLocation, useParams } from 'react-router'
 import { CATEGORY_META, categoryOf } from '@/entities/categoria'
 import {
   MODALITY_LABEL,
+  OpportunityCover,
   OPPORTUNITY_TYPE_LABEL,
   type OpportunityDetail,
   type SearchReference,
@@ -19,7 +20,7 @@ const DAY = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', t
 const formatDate = (date: string) => DAY.format(new Date(`${date}T00:00:00Z`))
 const REPORT_REASONS = {
   misleading: 'Información falsa o engañosa',
-  charges_money: 'Cobro de dinero al voluntario',
+  charges_money: 'Cobro de dinero al postulante',
   inappropriate: 'Contenido inapropiado',
   expired: 'Convocatoria no vigente',
   other: 'Otro motivo',
@@ -157,36 +158,46 @@ export function ConvocatoriaDetallePage() {
       {back}
 
       <div className="relative mt-5">
-        <div className="grid h-[370px] grid-cols-[1.7fr_1fr] gap-3 max-md:h-auto max-md:grid-cols-1">
-          <div className={`relative min-h-80 overflow-hidden rounded-[26px] ${meta?.gradient ?? 'bg-neutral-soft'}`}>
-            {images[0] && <img src={images[0].url} alt="Imagen principal" className="absolute inset-0 size-full object-cover" />}
-            <div className="absolute left-5 top-5 flex gap-2">
-              {meta && (
-                <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold ${meta.classes}`}>
-                  <span className={`size-2 rounded-full ${meta.dot}`} /> {meta.label}
-                </span>
+        {images.length === 0 ? (
+          <OpportunityCover opportunity={o} className="h-[370px] rounded-[26px] max-md:h-72">
+            {meta && (
+              <span className={`absolute left-5 top-5 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold ${meta.classes}`}>
+                <span className={`size-2 rounded-full ${meta.dot}`} /> {meta.label}
+              </span>
+            )}
+          </OpportunityCover>
+        ) : (
+          <div className="grid h-[370px] grid-cols-[1.7fr_1fr] gap-3 max-md:h-auto max-md:grid-cols-1">
+            <div className={`relative min-h-80 overflow-hidden rounded-[26px] ${meta?.gradient ?? 'bg-neutral-soft'}`}>
+              {images[0] && <img src={images[0].url} alt="Imagen principal" className="absolute inset-0 size-full object-cover" />}
+              <div className="absolute left-5 top-5 flex gap-2">
+                {meta && (
+                  <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold ${meta.classes}`}>
+                    <span className={`size-2 rounded-full ${meta.dot}`} /> {meta.label}
+                  </span>
+                )}
+                {images.length > 1 && (
+                  <span className="rounded-full bg-surface/90 px-3 py-1 text-xs font-bold">{images.length} fotos</span>
+                )}
+              </div>
+            </div>
+            <div className="relative grid min-h-80 grid-cols-2 grid-rows-2 gap-3">
+              {[1, 2, 3].map((index) =>
+                images[index] ? (
+                  <img
+                    key={index}
+                    src={images[index].url}
+                    alt={`Foto ${index + 1} de la convocatoria`}
+                    className={`size-full overflow-hidden rounded-[18px] object-cover ${index === 1 ? 'col-span-2' : ''}`}
+                  />
+                ) : (
+                  <div key={index} className={`rounded-[18px] opacity-65 ${index === 1 ? 'col-span-2' : ''} ${meta?.gradient ?? 'bg-neutral-soft'}`} />
+                ),
               )}
-              {images.length > 1 && (
-                <span className="rounded-full bg-surface/90 px-3 py-1 text-xs font-bold">{images.length} fotos</span>
-              )}
+              {images.length > 4 && <span className="pointer-events-none absolute bottom-14 right-12 text-xl font-bold text-white">+{images.length - 4}</span>}
             </div>
           </div>
-          <div className="relative grid min-h-80 grid-cols-2 grid-rows-2 gap-3">
-            {[1, 2, 3].map((index) =>
-              images[index] ? (
-                <img
-                  key={index}
-                  src={images[index].url}
-                  alt={`Foto ${index + 1} de la convocatoria`}
-                  className={`size-full overflow-hidden rounded-[18px] object-cover ${index === 1 ? 'col-span-2' : ''}`}
-                />
-              ) : (
-                <div key={index} className={`rounded-[18px] opacity-65 ${index === 1 ? 'col-span-2' : ''} ${meta?.gradient ?? 'bg-neutral-soft'}`} />
-              ),
-            )}
-            {images.length > 4 && <span className="pointer-events-none absolute bottom-14 right-12 text-xl font-bold text-white">+{images.length - 4}</span>}
-          </div>
-        </div>
+        )}
 
         <div className="relative z-10 mx-10 -mt-11 flex flex-wrap items-center justify-between gap-4 rounded-[22px] border border-line bg-surface px-7 py-6 shadow-pop max-sm:mx-3">
           <div>
@@ -319,7 +330,7 @@ export function ConvocatoriaDetallePage() {
               </>
             )}
           </div>
-          {!isVisitor && <button type="button" disabled={session.user?.role !== 'volunteer'} title={session.user?.role === 'volunteer' ? undefined : 'Inicia sesión como voluntario para denunciar'} onClick={() => setReportOpen(true)} className="min-h-12 rounded-xl border border-danger/40 bg-surface text-sm font-semibold text-danger-text disabled:opacity-60">
+          {!isVisitor && <button type="button" disabled={session.user?.role !== 'volunteer'} title={session.user?.role === 'volunteer' ? undefined : 'Inicia sesión como estudiante para denunciar'} onClick={() => setReportOpen(true)} className="min-h-12 rounded-xl border border-danger/40 bg-surface text-sm font-semibold text-danger-text disabled:opacity-60">
             🚩 Denunciar
           </button>}
           {reportNotice && <p role="status" className="rounded-md bg-surface p-3 text-sm text-ink">{reportNotice}</p>}

@@ -71,7 +71,7 @@ export function RecommendedOpportunities() {
       <div className="flex items-end justify-between gap-4">
         <div>
           <h2 className="font-display text-2xl font-extrabold">Recomendadas para ti</h2>
-          <p className="mt-1 text-sm text-muted">Según tus habilidades, las causas que te interesan, tu horario y tu distrito.</p>
+          <p className="mt-1 text-sm text-muted">Según tus habilidades, tus áreas de interés, tu horario y tu distrito.</p>
         </div>
         {data.items.length > 0 && state.pages > 1 && (
           <div className="hidden shrink-0 gap-2 sm:flex">

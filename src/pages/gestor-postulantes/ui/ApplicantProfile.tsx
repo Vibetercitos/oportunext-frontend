@@ -7,7 +7,7 @@ export function ApplicantProfile({ applicationId, profile }: { applicationId: st
   const [cv, setCv] = useState<{ url: string; expiresAt: string } | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const name = [profile.firstName, profile.lastName].filter(Boolean).join(' ') || 'Voluntario'
+  const name = [profile.firstName, profile.lastName].filter(Boolean).join(' ') || 'Postulante'
   const place = [profile.district, profile.province, profile.department].filter(Boolean).join(', ')
 
   async function openCv() {
@@ -34,7 +34,7 @@ export function ApplicantProfile({ applicationId, profile }: { applicationId: st
     </section>
     <section className="rounded-xl border border-line bg-surface p-6">
       <h2 className="font-display text-xl font-bold">CV</h2>
-      {!profile.hasCv && <p className="mt-2 text-muted">Este voluntario no ha subido un CV.</p>}
+      {!profile.hasCv && <p className="mt-2 text-muted">Este postulante no ha subido un CV.</p>}
       {profile.hasCv && !cv && <Button fullWidth={false} className="mt-3" disabled={loading} onClick={() => void openCv()}>{loading ? 'Abriendo…' : 'Ver CV'}</Button>}
       {error && <div className="mt-3"><Alert tone="error">{error}</Alert></div>}
       {cv && <div className="mt-3 space-y-3"><iframe title={`CV de ${name}`} src={cv.url} className="h-[32rem] w-full rounded-lg border border-line" /><a href={cv.url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-brand-deep underline">Abrir CV en otra pestaña</a></div>}

@@ -17,15 +17,15 @@ function Times({ className = '' }: { className?: string }) {
 }
 
 const EQUATIONS = [
-  { left: 'Voluntariado', right: 'Experiencia', result: 'Más posibilidades.', arch: 'bg-cat-educacion' },
-  { left: 'Una beca', right: 'Tu esfuerzo', result: 'Un nuevo destino.', arch: 'bg-cat-salud' },
-  { left: 'Tu talento', right: 'Una comunidad', result: 'Nuevos caminos.', arch: 'bg-cat-ambiente' },
+  { left: 'Una beca', right: 'Tu esfuerzo', result: 'Un nuevo destino.', arch: 'bg-cat-educacion' },
+  { left: 'Investigación', right: 'Tu curiosidad', result: 'Un perfil que destaca.', arch: 'bg-cat-salud' },
+  { left: 'Una práctica', right: 'Tu talento', result: 'Experiencia real.', arch: 'bg-cat-ambiente' },
 ] as const
 
 const STEPS = [
-  { title: 'Explora', text: 'Busca voluntariados, becas y más por tipo, causa, modalidad o cerca de ti. Sin crear una cuenta.' },
-  { title: 'Postula', text: 'Crea tu cuenta, completa tu perfil una vez y postula con un clic.' },
-  { title: 'Sigue tu postulación', text: 'Te avisamos por correo cuando la organización responde.' },
+  { title: 'Explora', text: 'Busca becas, investigación, prácticas, escuelas de verano y voluntariados por tipo, país, fecha de cierre o cerca de ti. Sin crear una cuenta.' },
+  { title: 'Postula', text: 'Completa tu perfil académico una vez. En las convocatorias de oXtunity postulas con un clic; en las de fuentes oficiales te llevamos a su sitio.' },
+  { title: 'Planifica', text: 'Organiza tus postulaciones con el calendario de cierres y sigue cada una: te avisamos cuando la organización responde.' },
 ] as const
 
 /** Newest opportunities; the section hides itself if there are none or the API fails. */
@@ -92,8 +92,8 @@ export function LandingPage() {
               {BRAND_TAGLINE}.
             </h1>
             <p className="mt-6 max-w-xl text-lg text-white/80">
-              oXtunity reúne en un solo lugar voluntariados, becas, programas de investigación y más oportunidades para
-              estudiantes. Encuentra la tuya, postula con tu perfil y sigue tu postulación.
+              Becas, programas de investigación, prácticas, escuelas de verano y voluntariados para potenciar tu perfil
+              académico, en un solo lugar. Encuentra tu próxima oportunidad, no te pierdas su cierre y postula.
             </p>
             <div className="mt-10 flex flex-wrap items-start gap-3">
               <Link to={ROUTES.search} className={buttonClassName({ variant: 'accent', size: 'lg', fullWidth: false })}>

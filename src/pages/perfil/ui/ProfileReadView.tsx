@@ -83,7 +83,7 @@ export function ProfileReadView({ profile, onEdit }: { profile: VolunteerProfile
             </div>
             {interestLabels.length > 0 && (
               <div className="mt-5 border-t border-line pt-5">
-                <p className="mb-2 text-sm font-semibold text-ink">Causas que le mueven</p>
+                <p className="mb-2 text-sm font-semibold text-ink">Áreas que le interesan</p>
                 <div className="flex flex-wrap gap-2">
                   {interestLabels.map((label) => (
                     <span key={label} className="inline-flex items-center gap-1.5 rounded-full bg-cat-educacion-soft px-3 py-1 text-xs font-semibold text-cat-educacion-text">
