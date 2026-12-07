@@ -37,7 +37,7 @@ const button = (name: string) => page.getByRole('button', { name, exact: true })
 const guide = () => page.getByRole('region', { name: 'Guía de inicio' })
 
 describe('Recorrido guiado', () => {
-  it('acompaña al estudiante entre búsqueda, perfil y postulaciones', async () => {
+  it('acompaña al postulante entre búsqueda, perfil y postulaciones', async () => {
     const backend = createOnboardingBackend('volunteer')
     worker.use(...backend.handlers)
     startSession(identity.sessionFor(identity.addUser({ email: 'ana@correo.com' })))

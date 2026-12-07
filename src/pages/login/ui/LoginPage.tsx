@@ -105,7 +105,7 @@ export function LoginPage() {
       </form>
       <Divider label="¿aún no tienes cuenta?" />
       <Link to={registerPath} className={buttonClassName({ variant: 'outline', size: 'lg' })}>
-        Crear cuenta de estudiante
+        Crear cuenta de postulante
       </Link>
     </AuthLayout>
   )

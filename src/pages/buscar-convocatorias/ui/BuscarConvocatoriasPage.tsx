@@ -27,10 +27,10 @@ const MAP_PAGE_SIZE = 100
 const CALENDAR_PAGE_SIZE = 100
 
 function firstNameFrom(email: string | undefined) {
-  if (!email) return 'estudiante'
+  if (!email) return 'postulante'
   const local = email.split('@')[0] ?? ''
   const first = local.split(/[._-]/)[0] ?? local
-  return first ? first[0]!.toUpperCase() + first.slice(1) : 'estudiante'
+  return first ? first[0]!.toUpperCase() + first.slice(1) : 'postulante'
 }
 
 function visiblePages(current: number, total: number): number[] {

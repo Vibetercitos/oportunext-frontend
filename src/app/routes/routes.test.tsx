@@ -96,17 +96,12 @@ describe('Rutas protegidas', () => {
     expect(router.state.location.pathname).toBe('/opportunities')
   })
 
-  it('las rutas de métricas respetan el rol del usuario', async () => {
-    startSession(backend.sessionFor(volunteer()))
-    const router = await openApp('/admin/metrics')
-    await expect.element(page.getByRole('heading', { name: /Hola, Ana/ })).toBeVisible()
-    expect(router.state.location.pathname).toBe('/opportunities')
-
+  it('muestra las métricas al gestor en su ruta', async () => {
     const manager = backend.addUser({ email: 'gestor@techo.org', role: 'manager', organization: { id: 'o1', name: 'Techo Perú' } })
     startSession(backend.sessionFor(manager))
-    await router.navigate('/admin/metrics')
-    await expect.element(page.getByRole('heading', { name: 'Tus convocatorias' })).toBeVisible()
-    expect(router.state.location.pathname).toBe('/manager/opportunities')
+    const router = await openApp('/manager/metrics')
+    await expect.element(page.getByRole('heading', { name: 'Métricas' })).toBeVisible()
+    expect(router.state.location.pathname).toBe('/manager/metrics')
   })
 
   it('Destino externo: lo ignora y lleva al inicio del rol', async () => {

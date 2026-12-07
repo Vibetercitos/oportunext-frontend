@@ -17,7 +17,7 @@ export const TOUR_STEPS: Record<OnboardingRole, readonly TourStep[]> = {
     { title: 'Sigue tus postulaciones', description: 'Aquí verás el estado de tus postulaciones. Puedes volver a Descubrir y postular cuando quieras.', path: ROUTES.myApplications, target: 'tour-applications', destination: 'Ir a Mis postulaciones' },
   ],
   manager: [
-    { title: 'Conoce tu organización', description: 'Revisa cómo se presenta tu organización a los estudiantes. Puedes editarla cuando lo necesites.', path: ROUTES.myOrganization, target: 'tour-organization', destination: 'Ir a Mi organización' },
+    { title: 'Conoce tu organización', description: 'Revisa cómo se presenta tu organización a los postulantes. Puedes editarla cuando lo necesites.', path: ROUTES.myOrganization, target: 'tour-organization', destination: 'Ir a Mi organización' },
     { title: 'Crea una convocatoria', description: 'Desde + Nueva abres el editor. La guía no publicará nada por ti.', path: ROUTES.myOpportunities, target: 'new-opportunity', destination: 'Ir a Mis convocatorias' },
     { title: 'Prepara el contenido', description: 'Escribe un título para empezar. Al terminar el recorrido podrás completar los demás campos y guardar el borrador sin publicarlo.', path: ROUTES.newOpportunity, target: 'tour-opportunity-title', destination: 'Ir al editor' },
     { title: 'Gestiona tus convocatorias', description: 'Aquí aparecen borradores y publicaciones. Cuando publiques, podrás abrir la lista de postulantes de cada convocatoria.', path: ROUTES.myOpportunities, target: 'tour-manager-list', destination: 'Ir a Mis convocatorias' },

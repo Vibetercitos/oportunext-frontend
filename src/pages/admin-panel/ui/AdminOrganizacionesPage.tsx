@@ -34,29 +34,29 @@ function CreateOrganizationForm({ onCreated, onCancel }: { onCreated: (id: strin
   }
 
   return (
-    <form onSubmit={submit} className="mt-4 grid gap-3 rounded-xl border border-line bg-surface p-4">
+    <form onSubmit={submit} className="mt-4 grid min-w-0 gap-3 rounded-xl border border-line bg-surface p-4">
       <p className="font-display text-lg font-bold">Alta de organización piloto</p>
-      <label className="grid gap-1 text-sm font-semibold">
+      <label className="grid min-w-0 gap-1 text-sm font-semibold">
         Nombre de la organización
-        <input name="name" required maxLength={150} className="focus-ring min-h-11 rounded-md border border-line px-3 font-normal" />
+        <input name="name" required maxLength={150} className="focus-ring min-h-11 w-full min-w-0 rounded-md border border-line px-3 font-normal" />
       </label>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-sm font-semibold">
+      <div className="grid min-w-0 gap-3">
+        <label className="grid min-w-0 gap-1 text-sm font-semibold">
           Nombres del gestor
-          <input name="managerFirstName" required minLength={2} maxLength={80} autoComplete="off" className="focus-ring min-h-11 rounded-md border border-line px-3 font-normal" />
+          <input name="managerFirstName" required minLength={2} maxLength={80} autoComplete="off" className="focus-ring min-h-11 w-full min-w-0 rounded-md border border-line px-3 font-normal" />
         </label>
-        <label className="grid gap-1 text-sm font-semibold">
+        <label className="grid min-w-0 gap-1 text-sm font-semibold">
           Apellidos del gestor
-          <input name="managerLastName" required minLength={2} maxLength={80} autoComplete="off" className="focus-ring min-h-11 rounded-md border border-line px-3 font-normal" />
+          <input name="managerLastName" required minLength={2} maxLength={80} autoComplete="off" className="focus-ring min-h-11 w-full min-w-0 rounded-md border border-line px-3 font-normal" />
         </label>
       </div>
-      <label className="grid gap-1 text-sm font-semibold">
+      <label className="grid min-w-0 gap-1 text-sm font-semibold">
         Correo del gestor
-        <input name="managerEmail" type="email" required className="focus-ring min-h-11 rounded-md border border-line px-3 font-normal" />
+        <input name="managerEmail" type="email" required className="focus-ring min-h-11 w-full min-w-0 rounded-md border border-line px-3 font-normal" />
       </label>
       <p className="text-xs text-muted">El gestor recibe un correo para crear su contraseña.</p>
       {error && <Alert tone="error">{error}</Alert>}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={saving} className="focus-ring rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-deep disabled:opacity-60">
           {saving ? 'Creando…' : 'Crear organización'}
         </button>
@@ -144,7 +144,7 @@ export function AdminOrganizacionesPage() {
     <AdminShell wide>
       <div className="admin-split min-h-dvh">
         <div data-testid="admin-organizations-list" className="min-w-0 overflow-hidden border-r border-line bg-surface p-5 lg:p-6">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <h1 className="font-display text-3xl font-extrabold">Organizaciones</h1>
             <button
               type="button"

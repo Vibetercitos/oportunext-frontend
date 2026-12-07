@@ -456,6 +456,24 @@ describe('Distribución del panel de administración', () => {
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
   })
 
+  it('mantiene el formulario de alta dentro de la lista de organizaciones', async () => {
+    await page.viewport(1440, 900)
+    await renderRoute(<AdminOrganizacionesPage />, { path: '/admin/organizations' })
+    await page.getByRole('button', { name: '+ Alta' }).click()
+
+    const list = document.querySelector('[data-testid="admin-organizations-list"]')!.getBoundingClientRect()
+    const detail = document.querySelector('[data-testid="admin-organizations-detail"]')!.getBoundingClientRect()
+    const fields = ['name', 'managerFirstName', 'managerLastName', 'managerEmail']
+    for (const name of fields) {
+      const field = document.querySelector<HTMLInputElement>(`input[name="${name}"]`)!.getBoundingClientRect()
+      expect(field.width).toBeGreaterThan(0)
+      expect(field.left).toBeGreaterThanOrEqual(list.left)
+      expect(field.right).toBeLessThanOrEqual(list.right + 1)
+    }
+    expect(list.right).toBeLessThanOrEqual(detail.left + 1)
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
+  })
+
   it('apila la navegación, lista y detalle en móvil sin desplazar la página lateralmente', async () => {
     await page.viewport(390, 844)
     await renderRoute(<AdminUsuariosPage />, { path: '/admin/users' })

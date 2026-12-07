@@ -24,9 +24,9 @@ Consume la API de [`oportunext-backend`](https://github.com/Vibetercitos/oportun
 
 ## Roles y pantallas
 
-- **Voluntario** (en pantalla, «Estudiante»): registro/login, perfil, guía de primeros pasos, búsqueda (lista, mapa y calendario de cierres), recomendaciones para ti, detalle de convocatoria (las externas enlazan a su fuente oficial), mis postulaciones, denunciar convocatoria.
+- **Voluntario** (en pantalla, «Postulante»): registro/login, perfil, guía de primeros pasos, búsqueda (lista, mapa y calendario de cierres), recomendaciones para ti, detalle de convocatoria (las externas enlazan a su fuente oficial), mis postulaciones, denunciar convocatoria.
 - **Gestor** (solo organizaciones piloto): publicar convocatoria con ubicación geocodificada, revisar postulantes, perfil de la organización y métricas de sus convocatorias.
-- **Administrador**: panel de administración (organizaciones, convocatorias, usuarios y denuncias), alta de organizaciones piloto con su gestor y métricas de la plataforma (RF-11).
+- **Administrador**: panel de administración (organizaciones, convocatorias, usuarios y denuncias) y alta de organizaciones piloto con su gestor.
 
 Ya existen y no son trabajo futuro: las recomendaciones (ADR-018, sin LLM), las convocatorias externas que llegan por la ingesta diaria del backend (ADR-023) y las métricas (RF-11). Fuera del alcance actual: la integración con LinkedIn (RF-12).
 
@@ -49,7 +49,7 @@ Ya existen y no son trabajo futuro: las recomendaciones (ADR-018, sin LLM), las 
 
 | Dominio (specs) | Código |
 |---|---|
-| Roles: voluntario, gestor, administrador (en pantalla, el voluntario es «Estudiante» y quien postula, «postulante») | `volunteer`, `manager`, `admin` |
+| Roles: postulante, gestor, administrador (el rol técnico `volunteer` se muestra como «Postulante») | `volunteer`, `manager`, `admin` |
 | identidad | `identity` |
 | organización | `organization` |
 | perfil | `profile` |

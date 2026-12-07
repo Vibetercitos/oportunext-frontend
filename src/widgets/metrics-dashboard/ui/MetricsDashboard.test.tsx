@@ -33,7 +33,7 @@ describe('metrics dashboard', () => {
   it('shows native rates and historical coverage for a manager', async () => {
     configureApi({ getAccessToken: () => 'token', refreshSession: async () => false, onSessionExpired: () => {} })
     worker.use(http.get(`${API_URL}/metrics/organization`, () => HttpResponse.json(report)))
-    await render(<MetricsDashboard scope="manager" />)
+    await render(<MetricsDashboard />)
     await expect.element(page.getByText('66.7 %')).toBeVisible()
     await expect.element(page.getByText('20 %')).toBeVisible()
     await expect.element(page.getByText(/Los días anteriores no se midieron/).first()).toBeVisible()
@@ -42,30 +42,29 @@ describe('metrics dashboard', () => {
 
   it('shows unmeasured periods without a misleading zero', async () => {
     configureApi({ getAccessToken: () => 'token', refreshSession: async () => false, onSessionExpired: () => {} })
-    worker.use(http.get(`${API_URL}/metrics/admin`, () => HttpResponse.json({
+    worker.use(http.get(`${API_URL}/metrics/organization`, () => HttpResponse.json({
       ...report, native: { ...report.native, views: 0, uniqueVisitors: 0, acceptance: noRate },
       availableFrom: { ...report.availableFrom, views: '2099-01-01T00:00:00Z' },
     })))
-    await render(<MetricsDashboard scope="admin" />)
+    await render(<MetricsDashboard />)
     await expect.element(page.getByText('Aún no se medía en este periodo.').first()).toBeVisible()
     await expect.element(page.getByText('Sin datos').first()).toBeVisible()
     await expect.element(page.getByText('Vistas del detalle')).not.toBeInTheDocument()
   })
 
-  it('applies a Lima date range and switches the administrator to one organization', async () => {
+  it('applies a Lima date range and filters the manager report by volunteering', async () => {
     configureApi({ getAccessToken: () => 'token', refreshSession: async () => false, onSessionExpired: () => {} })
     const requested: string[] = []
     worker.use(
-      http.get(`${API_URL}/metrics/admin`, ({ request }) => { requested.push(request.url); return HttpResponse.json(report) }),
-      http.get(`${API_URL}/metrics/admin/organizations/:id`, ({ request }) => { requested.push(request.url); return HttpResponse.json({ ...report, external: null }) }),
+      http.get(`${API_URL}/metrics/organization`, ({ request }) => { requested.push(request.url); return HttpResponse.json({ ...report, external: null }) }),
     )
-    await render(<MetricsDashboard scope="admin" organizations={[{ id: 'org1', name: 'Techo Perú' }]} />)
+    await render(<MetricsDashboard opportunities={[{ id: '11111111-1111-4111-8111-111111111111', title: 'Apoyo escolar' }]} />)
     await expect.element(page.getByRole('heading', { name: 'Difusión' })).toBeVisible()
     await page.getByLabelText('Desde').fill(range.to)
     await page.getByRole('button', { name: 'Aplicar' }).click()
     await expect.poll(() => requested.some(url => url.includes(`from=${range.to}&to=${range.to}`))).toBe(true)
-    await page.getByLabelText('Organización').selectOptions('org1')
-    await expect.poll(() => requested.some(url => url.includes('/metrics/admin/organizations/org1'))).toBe(true)
+    await page.getByLabelText('Voluntariado').selectOptions('11111111-1111-4111-8111-111111111111')
+    await expect.poll(() => requested.some(url => url.includes('opportunityId=11111111-1111-4111-8111-111111111111'))).toBe(true)
     await expect.element(page.getByRole('heading', { name: 'Oportunidades externas' })).not.toBeInTheDocument()
   })
 })

@@ -2,16 +2,16 @@
 
 ## ADDED Requirements
 
-### Requirement: Panel de métricas por rol
-La interfaz SHALL ofrecer las seis áreas de RF-11 a gestores y administradores, con un rango de fechas seleccionable en `America/Lima` y últimos 30 días por defecto. El gestor SHALL ver solo su organización y el administrador el alcance global y por organización.
+### Requirement: Panel de métricas del gestor
+La interfaz SHALL ofrecer las seis áreas de RF-11 al gestor, con un rango de fechas seleccionable en `America/Lima` y últimos 30 días por defecto. El gestor SHALL ver solo su organización y podrá filtrar por una convocatoria propia.
 
 #### Scenario: Gestor abre el panel
 - **WHEN** un gestor abre «Métricas»
 - **THEN** ve difusión, postulaciones, aceptación, perfiles demandados, tasa de retiro y embudo de matching de su organización
 
-#### Scenario: Administrador abre el panel
-- **WHEN** un administrador abre «Métricas»
-- **THEN** ve las seis áreas globales, desgloses por organización y un bloque separado para oportunidades externas
+#### Scenario: Gestor filtra por convocatoria
+- **WHEN** un gestor selecciona uno de sus voluntariados
+- **THEN** ve las métricas de esa convocatoria
 
 #### Scenario: Voluntario intenta abrir el panel
 - **WHEN** un voluntario navega a una ruta de métricas
@@ -38,16 +38,9 @@ La interfaz SHALL informar desde cuándo se miden vistas, visitantes únicos y a
 ### Requirement: Visitantes únicos estimados
 La interfaz SHALL etiquetar la cantidad de visitantes únicos como estimación por navegador con identificador de 30 días.
 
-#### Scenario: Administrador consulta difusión
-- **WHEN** el administrador ve el número de visitantes únicos
+#### Scenario: Gestor consulta difusión
+- **WHEN** el gestor ve el número de visitantes únicos
 - **THEN** puede leer que no es una cuenta exacta de personas
-
-### Requirement: Separación de oportunidades externas
-La interfaz SHALL mostrar vistas, visitantes únicos estimados y salidas al sitio oficial de oportunidades externas en un bloque distinto, sin tasas de postulación interna.
-
-#### Scenario: Oportunidades externas con tráfico
-- **WHEN** existen vistas y salidas externas en el rango
-- **THEN** se muestran en su bloque y no alteran la tasa de aceptación de convocatorias nativas
 
 ### Requirement: Protección de desgloses pequeños
 La interfaz SHALL respetar las celdas suprimidas por el backend y SHALL NOT inferir ni reconstruir un valor oculto a partir de totales visibles.

@@ -2,11 +2,10 @@ import { apiRequest } from '@/shared/api'
 import { metricsReportSchema } from '../model/metrics'
 
 export const metricsApi = {
-  async get(scope: 'manager' | 'admin', range: { from: string; to: string }, organizationId: string | null, signal?: AbortSignal) {
-    const path = scope === 'manager' ? '/metrics/organization' : organizationId
-      ? `/metrics/admin/organizations/${encodeURIComponent(organizationId)}` : '/metrics/admin'
+  async get(range: { from: string; to: string }, opportunityId: string | null, signal?: AbortSignal) {
     const params = new URLSearchParams(range)
-    const raw = await apiRequest<unknown>(`${path}?${params}`, { signal })
+    if (opportunityId) params.set('opportunityId', opportunityId)
+    const raw = await apiRequest<unknown>(`/metrics/organization?${params}`, { signal })
     return metricsReportSchema.parse(raw)
   },
 }

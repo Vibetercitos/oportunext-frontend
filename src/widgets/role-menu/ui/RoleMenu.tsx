@@ -7,7 +7,7 @@ import { MENU_BY_ROLE } from '../model/menu-items'
 import { LogoutButton } from './LogoutButton'
 
 const ROLE_LABEL = {
-  volunteer: 'Estudiante',
+  volunteer: 'Postulante',
   manager: 'Gestor',
   admin: 'Administrador',
 } as const

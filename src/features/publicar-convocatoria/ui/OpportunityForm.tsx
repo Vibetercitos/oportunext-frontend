@@ -389,7 +389,7 @@ export function OpportunityForm({
             )}
           />
           <p className="mt-2 text-sm text-muted">
-            Presencial o híbrida pedirán ubicación; virtual aparece cuando el estudiante filtra por modalidad «Virtual».
+            Presencial o híbrida pedirán ubicación; virtual aparece cuando el postulante filtra por modalidad «Virtual».
           </p>
         </section>
 
@@ -427,7 +427,7 @@ export function OpportunityForm({
 
       <aside className="h-fit space-y-4 lg:sticky lg:top-6">
         <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-muted">
-          <span aria-hidden="true">👁</span> Así la verán los estudiantes
+          <span aria-hidden="true">👁</span> Así la verán los postulantes
         </p>
         <OpportunityPreview
           title={values.title}
@@ -446,7 +446,7 @@ export function OpportunityForm({
 
         <div className="rounded-xl bg-ink p-5 text-white">
           <p className="text-sm leading-6 text-white/80">
-            Se publica al instante. Si algo no está bien, los estudiantes pueden denunciarla y el admin la revisa.
+            Se publica al instante. Si algo no está bien, los postulantes pueden denunciarla y el admin la revisa.
           </p>
           <Button className="mt-4" disabled={busy !== null} onClick={() => void publish()}>
             {saved?.status === 'published'
