@@ -6,11 +6,13 @@ import {
   AdminDenunciasPage,
   AdminOrganizacionesPage,
   AdminUsuariosPage,
+  AdminMetricasPage,
 } from '@/pages/admin-panel'
 import { BuscarConvocatoriasPage } from '@/pages/buscar-convocatorias'
 import { ConvocatoriaDetallePage } from '@/pages/convocatoria-detalle'
 import { GestorConvocatoriaNuevaPage } from '@/pages/gestor-convocatoria-nueva'
 import { GestorConvocatoriasPage } from '@/pages/gestor-convocatorias'
+import { GestorMetricasPage } from '@/pages/gestor-metricas'
 import { GestorPostulantesPage, PostulantePerfilPage } from '@/pages/gestor-postulantes'
 import { PrivacyPage, TermsPage } from '@/pages/legal'
 import { LoginPage } from '@/pages/login'
@@ -120,6 +122,7 @@ export const routes: RouteObject[] = [
           </RequireSession>
         ),
       },
+      { path: ROUTES.managerMetrics, element: <RequireSession roles={['manager']}><GestorMetricasPage /></RequireSession> },
       {
         path: ROUTES.organizationDetail,
         element: (
@@ -176,6 +179,7 @@ export const routes: RouteObject[] = [
           </RequireSession>
         ),
       },
+      { path: ROUTES.adminMetrics, element: <RequireSession roles={['admin']}><AdminMetricasPage /></RequireSession> },
     ],
   },
   { path: '*', element: <NotFoundPage /> },

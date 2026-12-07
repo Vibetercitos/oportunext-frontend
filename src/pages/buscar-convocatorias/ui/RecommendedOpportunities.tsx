@@ -1,5 +1,5 @@
 import { type CSSProperties, useEffect, useEffectEvent, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { generatePath, Link, useNavigate } from 'react-router'
 import { OpportunityCard } from '@/entities/convocatoria'
 import { ROUTES } from '@/shared/config'
 import { Alert } from '@/shared/ui'
@@ -25,6 +25,7 @@ interface TrackState {
  * the request fails the section stays hidden, so the search keeps working.
  */
 export function RecommendedOpportunities() {
+  const navigate = useNavigate()
   const [data, setData] = useState<Recommendations | null>(null)
   const track = useRef<HTMLUListElement>(null)
   const [state, setState] = useState<TrackState>({ start: true, end: true, pages: 1, page: 0 })
@@ -107,7 +108,18 @@ export function RecommendedOpportunities() {
               >
                 <OpportunityCard
                   opportunity={item.opportunity}
-                  onOpen={() => reportClick(item.id)}
+                  onOpen={(event) => {
+                    if (!item.id || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) {
+                      reportClick(item.id)
+                      return
+                    }
+                    event.preventDefault()
+                    const to = generatePath(ROUTES.opportunityDetail, { id: item.opportunity.id })
+                    void recommendationsApi.click(item.id, AbortSignal.timeout(3000)).then(
+                      () => navigate(to, { state: { recommendationId: item.id } }),
+                      () => navigate(to),
+                    )
+                  }}
                   badge={
                     <span className="rounded-full bg-surface/95 px-3 py-1 text-xs font-bold text-success-text shadow-soft">
                       {item.score} % de afinidad

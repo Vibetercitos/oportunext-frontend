@@ -22,6 +22,7 @@ export const ROUTES = {
   applicants: '/manager/opportunities/:id/applicants',
   applicantProfile: '/manager/applicants/:id',
   myOrganization: '/manager/organization',
+  managerMetrics: '/manager/metrics',
   // Organizations (any authenticated role)
   organizationDetail: '/organizations/:id',
   // Admin
@@ -31,6 +32,7 @@ export const ROUTES = {
   adminOpportunityDetail: '/admin/opportunities/:id',
   adminUsers: '/admin/users',
   adminReports: '/admin/reports',
+  adminMetrics: '/admin/metrics',
 } as const
 
 /** Home of each role after login. */
