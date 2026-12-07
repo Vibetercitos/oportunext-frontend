@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.17",
-    "@feature-sliced/steiger-plugin": "^0.7.0",
+    "@feature-sliced/steiger-plugin": "^0.8.2",
     "@rolldown/plugin-babel": "^0.2.4",
     "@tailwindcss/vite": "^4.3.3",
     "@types/leaflet": "^1.9.21",
@@ -38,16 +38,16 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
-    "@vitest/browser-playwright": "^4.1.11",
+    "@vitest/browser-playwright": "^4.1.12",
     "babel-plugin-react-compiler": "^1.0.0",
     "msw": "^2.15.0",
     "oxlint": "^1.81.0",
     "playwright": "^1.63.0",
-    "steiger": "^0.6.0",
+    "steiger": "^0.10.0",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.2",
     "vite": "^8.3.0",
-    "vitest": "^4.1.11",
+    "vitest": "^4.1.12",
     "vitest-browser-react": "^2.3.0"
   },
   "msw": {
