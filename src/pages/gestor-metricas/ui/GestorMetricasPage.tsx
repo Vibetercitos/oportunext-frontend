@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { opportunityApi } from '@/features/publicar-convocatoria'
-import { MetricsDashboard } from '@/widgets/metrics-dashboard'
+import { MetricsDashboard } from './MetricsDashboard'
 
 export function GestorMetricasPage() {
   const [opportunities, setOpportunities] = useState<Array<{ id: string; title: string }>>([])
