@@ -221,7 +221,7 @@ export function OpportunityForm({
             <TextArea label="Descripción *" rows={3} error={errors.description?.message} {...register('description')} />
             <div>
               <p id={ids.category} className="mb-2 text-sm font-semibold text-ink">
-                Categoría *
+                Categoría * — define el color de tu convocatoria
               </p>
               <Controller
                 control={control}
@@ -230,20 +230,17 @@ export function OpportunityForm({
                   <div role="group" aria-labelledby={ids.category} className="flex flex-wrap gap-2">
                     {CATEGORY_VALUES.map((value) => {
                       const meta = CATEGORY_META[categoryOf(value)]
-                      const selected = field.value === value
                       return (
                         <button
                           key={value}
                           type="button"
-                          aria-pressed={selected}
+                          aria-label={meta.label}
+                          aria-pressed={field.value === value}
                           onClick={() => field.onChange(value)}
-                          className={`focus-ring inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
-                            selected ? `${meta.classes} border-current` : 'border-line bg-surface text-ink hover:bg-neutral-soft'
+                          className={`focus-ring size-10 rounded-xl ${meta.gradient} ${
+                            field.value === value ? 'ring-[3px] ring-ink ring-offset-2' : ''
                           }`}
-                        >
-                          <span aria-hidden="true" className={`size-2.5 rounded-full ${meta.dot}`} />
-                          {meta.label}
-                        </button>
+                        />
                       )
                     })}
                   </div>
