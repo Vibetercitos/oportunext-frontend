@@ -3,11 +3,11 @@
 ## ADDED Requirements
 
 ### Requirement: Panel de métricas del gestor
-La interfaz SHALL ofrecer las seis áreas de RF-11 al gestor, con un rango de fechas seleccionable en `America/Lima` y últimos 30 días por defecto. El gestor SHALL ver solo su organización y podrá filtrar por una convocatoria propia.
+La interfaz SHALL ofrecer al gestor las áreas de RF-11 salvo perfiles demandados, con un rango de fechas seleccionable en `America/Lima` y últimos 30 días por defecto. El gestor SHALL ver solo su organización y podrá filtrar por una convocatoria propia.
 
 #### Scenario: Gestor abre el panel
 - **WHEN** un gestor abre «Métricas»
-- **THEN** ve difusión, postulaciones, aceptación, perfiles demandados, tasa de retiro y embudo de matching de su organización
+- **THEN** ve difusión, postulaciones, aceptación, tasa de retiro y embudo de matching de su organización; el panel no muestra perfiles demandados
 
 #### Scenario: Gestor filtra por convocatoria
 - **WHEN** un gestor selecciona uno de sus voluntariados

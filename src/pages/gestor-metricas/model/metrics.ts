@@ -1,7 +1,6 @@
 import { z } from 'zod'
 
 const countRate = z.object({ numerator: z.number(), denominator: z.number(), rate: z.number().nullable() })
-const demandItem = z.object({ name: z.string(), count: z.number() })
 
 export const metricsReportSchema = z.object({
   from: z.iso.date(),
@@ -12,7 +11,6 @@ export const metricsReportSchema = z.object({
     views: z.number(), uniqueVisitors: z.number(), applications: z.number(),
     accepted: z.number(), rejected: z.number(), withdrawn: z.number(),
     acceptance: countRate, withdrawal: countRate,
-    demand: z.object({ causes: z.array(demandItem), skills: z.array(demandItem) }),
     matching: z.object({
       impressions: z.number(), clicks: z.number(),
       attributedApplications: z.number(), attributedAcceptances: z.number(),

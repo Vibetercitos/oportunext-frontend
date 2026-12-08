@@ -19,13 +19,6 @@ function Rate({ title, value, detail }: { title: string; value: CountRate; detai
   return <Metric title={title} value={percent(value.rate)} detail={`${number(value.numerator)} / ${number(value.denominator)} · ${detail}`} />
 }
 
-function Demand({ title, items }: { title: string; items: Array<{ name: string; count: number }> }) {
-  return <div className="rounded-xl border border-line bg-surface p-5 shadow-soft">
-    <h3 className="font-display text-lg font-bold">{title}</h3>
-    {items.length ? <ol className="mt-3 space-y-2">{items.slice(0, 8).map(item => <li key={item.name} className="flex justify-between gap-4 text-sm"><span>{item.name}</span><strong>{number(item.count)}</strong></li>)}</ol> : <p className="mt-3 text-sm text-muted">Sin convocatorias publicadas en este periodo.</p>}
-  </div>
-}
-
 export function MetricsDashboard({ opportunities = [] }: {
   opportunities?: Array<{ id: string; title: string }>
 }) {
@@ -93,11 +86,6 @@ export function MetricsDashboard({ opportunities = [] }: {
           <Metric title="Pendientes o en revisión" value={number(n.applications - n.accepted - n.rejected - n.withdrawn)} />
         </div>
         <p className="mt-2 text-sm text-muted">Las tasas usan el estado actual de las postulaciones creadas en este periodo; un periodo pasado puede cambiar.</p>
-      </section>
-      <section aria-label="Perfiles demandados">
-        <h2 className="mb-3 font-display text-2xl font-bold">Perfiles demandados</h2>
-        <p className="mb-3 text-sm text-muted">Causas y habilidades pedidas en convocatorias publicadas, no datos de los postulantes.</p>
-        <div className="grid gap-4 md:grid-cols-2"><Demand title="Causas" items={n.demand.causes} /><Demand title="Habilidades" items={n.demand.skills} /></div>
       </section>
       {matching && <section aria-label="Efectividad del matching">
         <h2 className="mb-3 font-display text-2xl font-bold">Efectividad del matching</h2>
