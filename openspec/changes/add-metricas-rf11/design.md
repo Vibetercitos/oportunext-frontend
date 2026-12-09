@@ -13,12 +13,12 @@ El frontend envía `from` y `to` como fechas `YYYY-MM-DD`, con últimos 30 días
 | Difusión | Vistas y visitantes únicos estimados de sus convocatorias | Totales nativos y externos, con desglose por organización para nativas |
 | Postulaciones | Enviadas en el rango y estado actual de esa cohorte | Totales y desglose por organización |
 | Aceptación | Aceptadas / resueltas, con ambos valores visibles | Igual, global y por organización |
-| Perfiles demandados | Causas y habilidades pedidas en sus convocatorias publicadas | Causas y habilidades de convocatorias nativas publicadas |
+| Perfiles demandados | No se muestra: contar las causas y habilidades que el propio gestor pidió no le aporta información | No se muestra |
 | Tasa de retiro | Retiradas actuales / enviadas de la cohorte | Igual, global y por organización |
 | Matching | Impresiones → clics → postulaciones atribuidas → aceptaciones de esas postulaciones | Igual, global y por organización |
 | Externas | No aplica a una organización gestora | Vistas, visitantes únicos estimados y salidas al sitio oficial en tarjeta separada |
 
-La interfaz debe decir que la tasa de aceptación y la tasa de retiro se basan en el **estado actual** de las postulaciones creadas en el rango; un periodo pasado puede cambiar después. «Visitantes únicos» se etiqueta como estimación por navegador de 30 días. Los desgloses de características de voluntarios con menos de cinco personas no se muestran; el primer panel de demanda usa requisitos de convocatorias, no perfiles personales.
+La interfaz debe decir que la tasa de aceptación y la tasa de retiro se basan en el **estado actual** de las postulaciones creadas en el rango; un periodo pasado puede cambiar después. «Visitantes únicos» se etiqueta como estimación por navegador de 30 días. Los desgloses de características de voluntarios con menos de cinco personas no se muestran. La sección «Perfiles demandados» se retiró del panel: solo repetía las causas y habilidades que el gestor pidió en sus propias convocatorias.
 
 ## Captura de detalle y salida externa
 
