@@ -19,13 +19,16 @@
   "dependencies": {
     "@fontsource/plus-jakarta-sans": "^5.3.1",
     "@hookform/resolvers": "^5.9.1",
+    "@huggingface/transformers": "^4.3.2",
     "driver.js": "1.14.0",
     "leaflet": "^1.9.4",
+    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-hook-form": "^7.89.0",
     "react-leaflet": "^5.0.0",
     "react-router": "^8.5.3",
+    "tesseract.js": "^7.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -54,5 +57,6 @@
     "workerDirectory": [
       "test/msw/public"
     ]
-  }
+  },
+  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
 }

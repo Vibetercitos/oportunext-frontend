@@ -8,6 +8,7 @@ import { ROUTES } from '@/shared/config'
 import { Alert, PageSpinner } from '@/shared/ui'
 import { LocationPicker } from './LocationPicker'
 import { OpportunityImages } from './OpportunityImages'
+import { PublicationImport } from './PublicationImport'
 
 type Load =
   | { status: 'loading' }
@@ -90,6 +91,7 @@ export function GestorConvocatoriaNuevaPage() {
           onSaved={onSaved}
           renderImages={(slot) => <OpportunityImages {...slot} />}
           renderLocation={(slot) => <LocationPicker {...slot} />}
+          renderImport={id ? undefined : (apply) => <PublicationImport onApply={apply} />}
         />
       )}
     </main>

@@ -31,9 +31,11 @@ function tileOrigin(template: string): string {
 function securityMetaTags(apiUrl: string, mapTileUrl: string): Plugin {
   const csp = [
     "default-src 'self'",
-    "script-src 'self'",
+    "script-src 'self' 'wasm-unsafe-eval'",
+    "worker-src 'self'",
     "style-src 'self'",
-    `connect-src 'self' ${new URL(apiUrl).origin} ${CLOUDINARY_UPLOAD_ORIGIN}`,
+    // NER model weights and tokenizer files; no publication content is sent.
+    `connect-src 'self' ${new URL(apiUrl).origin} ${CLOUDINARY_UPLOAD_ORIGIN} https://huggingface.co https://*.hf.co`,
     `img-src 'self' data: ${tileOrigin(mapTileUrl)} ${CLOUDINARY_DELIVERY_ORIGIN}`,
     // The manager previews an applicant's CV: a signed, expiring PDF link from Cloudinary.
     `frame-src ${CLOUDINARY_UPLOAD_ORIGIN}`,
