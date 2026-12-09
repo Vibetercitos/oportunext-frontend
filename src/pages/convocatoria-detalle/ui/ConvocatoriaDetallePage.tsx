@@ -340,7 +340,7 @@ export function ConvocatoriaDetallePage() {
               </>
             )}
           </div>
-          {!isVisitor && <button type="button" disabled={session.user?.role !== 'volunteer'} title={session.user?.role === 'volunteer' ? undefined : 'Inicia sesión como estudiante para denunciar'} onClick={() => setReportOpen(true)} className="min-h-12 rounded-xl border border-danger/40 bg-surface text-sm font-semibold text-danger-text disabled:opacity-60">
+          {!isVisitor && <button type="button" disabled={session.user?.role !== 'volunteer'} title={session.user?.role === 'volunteer' ? undefined : 'Inicia sesión como postulante para denunciar'} onClick={() => setReportOpen(true)} className="min-h-12 rounded-xl border border-danger/40 bg-surface text-sm font-semibold text-danger-text disabled:opacity-60">
             🚩 Denunciar
           </button>}
           {reportNotice && <p role="status" className="rounded-md bg-surface p-3 text-sm text-ink">{reportNotice}</p>}

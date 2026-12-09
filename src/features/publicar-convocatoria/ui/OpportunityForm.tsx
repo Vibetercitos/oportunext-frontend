@@ -217,11 +217,11 @@ export function OpportunityForm({
         <section className="rounded-xl border border-line bg-surface p-7">
           <SectionHeader number={2} numberClass="bg-cat-educacion" title="Lo esencial" />
           <div className="grid gap-4">
-            <TextField label="Título *" error={errors.title?.message} {...register('title')} />
+            <TextField data-onboarding-target="tour-opportunity-title" label="Título *" error={errors.title?.message} {...register('title')} />
             <TextArea label="Descripción *" rows={3} error={errors.description?.message} {...register('description')} />
             <div>
               <p id={ids.category} className="mb-2 text-sm font-semibold text-ink">
-                Categoría * — define el color de tu convocatoria
+                Categoría *
               </p>
               <Controller
                 control={control}
@@ -230,17 +230,20 @@ export function OpportunityForm({
                   <div role="group" aria-labelledby={ids.category} className="flex flex-wrap gap-2">
                     {CATEGORY_VALUES.map((value) => {
                       const meta = CATEGORY_META[categoryOf(value)]
+                      const selected = field.value === value
                       return (
                         <button
                           key={value}
                           type="button"
-                          aria-label={meta.label}
-                          aria-pressed={field.value === value}
+                          aria-pressed={selected}
                           onClick={() => field.onChange(value)}
-                          className={`focus-ring size-10 rounded-xl ${meta.gradient} ${
-                            field.value === value ? 'ring-[3px] ring-ink ring-offset-2' : ''
+                          className={`focus-ring inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+                            selected ? `${meta.classes} border-current` : 'border-line bg-surface text-ink hover:bg-neutral-soft'
                           }`}
-                        />
+                        >
+                          <span aria-hidden="true" className={`size-2.5 rounded-full ${meta.dot}`} />
+                          {meta.label}
+                        </button>
                       )
                     })}
                   </div>
@@ -389,7 +392,7 @@ export function OpportunityForm({
             )}
           />
           <p className="mt-2 text-sm text-muted">
-            Presencial o híbrida pedirán ubicación; virtual aparece cuando el estudiante filtra por modalidad «Virtual».
+            Presencial o híbrida pedirán ubicación; virtual aparece cuando el postulante filtra por modalidad «Virtual».
           </p>
         </section>
 
@@ -427,7 +430,7 @@ export function OpportunityForm({
 
       <aside className="h-fit space-y-4 lg:sticky lg:top-6">
         <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-muted">
-          <span aria-hidden="true">👁</span> Así la verán los estudiantes
+          <span aria-hidden="true">👁</span> Así la verán los postulantes
         </p>
         <OpportunityPreview
           title={values.title}
@@ -446,7 +449,7 @@ export function OpportunityForm({
 
         <div className="rounded-xl bg-ink p-5 text-white">
           <p className="text-sm leading-6 text-white/80">
-            Se publica al instante. Si algo no está bien, los estudiantes pueden denunciarla y el admin la revisa.
+            Se publica al instante. Si algo no está bien, los postulantes pueden denunciarla y el admin la revisa.
           </p>
           <Button className="mt-4" disabled={busy !== null} onClick={() => void publish()}>
             {saved?.status === 'published'

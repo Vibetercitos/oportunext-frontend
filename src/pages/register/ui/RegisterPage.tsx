@@ -14,6 +14,7 @@ import {
   buttonClassName,
   CheckboxField,
   Divider,
+  PasswordField,
   TabNav,
   TextField,
 } from '@/shared/ui'
@@ -24,9 +25,13 @@ const schema = z.object({
   lastName: personNameSchema('apellidos'),
   email: emailSchema,
   password: newPasswordSchema,
+  confirmation: z.string(),
   consentAccepted: z.boolean().refine(Boolean, {
     message: 'Debes aceptar el tratamiento de tus datos para crear la cuenta.',
   }),
+}).refine((values) => values.password === values.confirmation, {
+  path: ['confirmation'],
+  message: 'Las contraseñas no coinciden.',
 })
 
 type FormInput = z.input<typeof schema>
@@ -53,10 +58,10 @@ export function RegisterPage() {
     formState: { errors, isSubmitting },
   } = useForm<FormInput, unknown, FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { firstName: '', lastName: '', email: '', password: '', consentAccepted: false },
+    defaultValues: { firstName: '', lastName: '', email: '', password: '', confirmation: '', consentAccepted: false },
   })
 
-  const onSubmit = handleSubmit(async (values) => {
+  const onSubmit = handleSubmit(async ({ confirmation: _confirmation, ...values }) => {
     setFormError(null)
     try {
       await registerVolunteer({ ...values, consentVersion: CONSENT_VERSION })
@@ -82,7 +87,7 @@ export function RegisterPage() {
           ]}
         />
       }
-      title="Únete como estudiante"
+      title="Únete como postulante"
       description="Toma un minuto. Luego armas tu perfil y a postular."
     >
       <form onSubmit={onSubmit} noValidate className="space-y-5">
@@ -109,13 +114,18 @@ export function RegisterPage() {
           error={errors.email?.message}
           {...register('email')}
         />
-        <TextField
+        <PasswordField
           label="Contraseña"
-          type="password"
+          showRequirements
           autoComplete="new-password"
-          placeholder="Mínimo 10 caracteres"
           error={errors.password?.message}
           {...register('password')}
+        />
+        <PasswordField
+          label="Repite la contraseña"
+          autoComplete="new-password"
+          error={errors.confirmation?.message}
+          {...register('confirmation')}
         />
         <div className="space-y-3">
           <CheckboxField

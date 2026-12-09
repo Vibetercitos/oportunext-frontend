@@ -103,7 +103,7 @@ export const REPORT_REASON_LABEL: Record<ReportReason, string> = {
 }
 
 export const ROLE_LABEL: Record<ListableRole, string> = {
-  volunteer: 'Estudiante',
+  volunteer: 'Postulante',
   manager: 'Gestor',
 }
 

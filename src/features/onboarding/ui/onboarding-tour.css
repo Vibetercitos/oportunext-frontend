@@ -1,0 +1,9 @@
+.onboarding-highlight {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 5px;
+  border-radius: 0.5rem;
+}
+
+.driver-active-element.onboarding-highlight {
+  outline: 3px solid var(--color-brand);
+}

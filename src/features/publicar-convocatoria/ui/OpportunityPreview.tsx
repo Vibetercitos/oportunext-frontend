@@ -20,7 +20,7 @@ export interface OpportunityPreviewProps {
   galleryCount: number
 }
 
-/** "Así la verán los estudiantes": updates while the manager writes. */
+/** "Así la verán los postulantes": updates while the manager writes. */
 export function OpportunityPreview({
   title,
   category,

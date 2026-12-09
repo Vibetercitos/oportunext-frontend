@@ -26,13 +26,12 @@ function Demand({ title, items }: { title: string; items: Array<{ name: string; 
   </div>
 }
 
-export function MetricsDashboard({ scope, organizations = [] }: {
-  scope: 'manager' | 'admin'
-  organizations?: Array<{ id: string; name: string }>
+export function MetricsDashboard({ opportunities = [] }: {
+  opportunities?: Array<{ id: string; title: string }>
 }) {
   const [draft, setDraft] = useState(defaultMetricsRange)
   const [range, setRange] = useState(defaultMetricsRange)
-  const [organizationId, setOrganizationId] = useState<string | null>(null)
+  const [opportunityId, setOpportunityId] = useState<string | null>(null)
   const [report, setReport] = useState<MetricsReport | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -41,12 +40,12 @@ export function MetricsDashboard({ scope, organizations = [] }: {
 
   useEffect(() => {
     const controller = new AbortController()
-    metricsApi.get(scope, range, organizationId, controller.signal).then(
+    metricsApi.get(range, opportunityId, controller.signal).then(
       value => { setReport(value); setLoading(false) },
       cause => { if (!controller.signal.aborted) { setError(describeError(cause)); setLoading(false) } },
     )
     return () => controller.abort()
-  }, [scope, range, organizationId])
+  }, [range, opportunityId])
 
   const n = report?.native
   const matching = n?.matching
@@ -67,14 +66,14 @@ export function MetricsDashboard({ scope, organizations = [] }: {
   return <div className="mx-auto max-w-7xl space-y-7">
     <header>
       <h1 className="font-display text-4xl font-extrabold">Métricas</h1>
-      <p className="mt-2 text-muted">{scope === 'manager' ? 'Actividad de tu organización' : 'Actividad de la plataforma'}. Las fechas se interpretan en hora de Perú.</p>
+      <p className="mt-2 text-muted">Actividad de tus voluntariados. Las fechas se interpretan en hora de Perú.</p>
     </header>
     <form onSubmit={event => { event.preventDefault(); if (valid) { setLoading(true); setError(null); setReport(null); setRange({ ...draft }) } }} className="flex flex-wrap items-end gap-3 rounded-xl border border-line bg-surface p-4">
       <label className="grid gap-1 text-sm font-semibold">Desde<input type="date" value={draft.from} onChange={event => setDraft({ ...draft, from: event.target.value })} className="rounded-md border border-line p-2" /></label>
       <label className="grid gap-1 text-sm font-semibold">Hasta<input type="date" value={draft.to} onChange={event => setDraft({ ...draft, to: event.target.value })} className="rounded-md border border-line p-2" /></label>
       <button type="submit" disabled={!valid} className="rounded-md bg-brand px-5 py-2.5 font-semibold text-white disabled:opacity-50">Aplicar</button>
       {!valid && <p role="alert" className="text-sm text-danger-text">Elige hasta 90 días dentro de los últimos 12 meses.</p>}
-      {scope === 'admin' && organizations.length > 0 && <label className="grid gap-1 text-sm font-semibold">Organización<select value={organizationId ?? ''} onChange={event => { setLoading(true); setError(null); setReport(null); setOrganizationId(event.target.value || null) }} className="rounded-md border border-line p-2"><option value="">Toda la plataforma</option>{organizations.map(org => <option key={org.id} value={org.id}>{org.name}</option>)}</select></label>}
+      {opportunities.length > 0 && <label className="grid gap-1 text-sm font-semibold">Voluntariado<select value={opportunityId ?? ''} onChange={event => { setLoading(true); setError(null); setReport(null); setOpportunityId(event.target.value || null) }} className="rounded-md border border-line p-2"><option value="">Todos mis voluntariados</option>{opportunities.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>}
     </form>
     {loading && <p role="status">Cargando métricas…</p>}
     {error && <p role="alert" className="rounded-xl bg-danger-soft p-4 text-danger-text">{error}</p>}

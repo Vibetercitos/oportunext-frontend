@@ -36,8 +36,8 @@ describe('Definir la primera contraseña', () => {
   it('Definir contraseña con enlace vigente: confirma y lleva al login', async () => {
     await open(managerLink())
 
-    await page.getByLabelText('Nueva contraseña').fill(PASSWORD)
-    await page.getByLabelText('Repite la contraseña').fill(PASSWORD)
+    await page.getByLabelText('Nueva contraseña', { exact: true }).fill(PASSWORD)
+    await page.getByLabelText('Repite la contraseña', { exact: true }).fill(PASSWORD)
     await page.getByRole('button', { name: 'Guardar contraseña' }).click()
 
     await expect.element(page.getByTestId('notice')).toHaveTextContent('Tu contraseña fue definida')
@@ -49,8 +49,8 @@ describe('Definir la primera contraseña', () => {
     const token = managerLink()
     backend.issueLink(backend.addUser({ email: 'x@correo.com' }), 'password_reset')
     await open(token)
-    await page.getByLabelText('Nueva contraseña').fill(PASSWORD)
-    await page.getByLabelText('Repite la contraseña').fill(PASSWORD)
+    await page.getByLabelText('Nueva contraseña', { exact: true }).fill(PASSWORD)
+    await page.getByLabelText('Repite la contraseña', { exact: true }).fill(PASSWORD)
     await page.getByRole('button', { name: 'Guardar contraseña' }).click()
     await expect.element(page.getByTestId('location')).toBeInTheDocument()
 
@@ -59,7 +59,7 @@ describe('Definir la primera contraseña', () => {
 
     await expect.element(page.getByRole('alert')).toHaveTextContent('Este enlace ya no es válido')
     await expect.element(page.getByRole('link', { name: 'recuperar contraseña' })).toBeVisible()
-    await expect.element(page.getByLabelText('Nueva contraseña')).not.toBeInTheDocument()
+    await expect.element(page.getByLabelText('Nueva contraseña', { exact: true })).not.toBeInTheDocument()
   })
 
   it('sin token en el enlace lo trata como no válido', async () => {
@@ -72,7 +72,7 @@ describe('Definir la primera contraseña', () => {
   it('Token fuera de la barra de direcciones: reemplaza la entrada del historial sin el token', async () => {
     const { router } = await open(managerLink())
 
-    await expect.element(page.getByLabelText('Nueva contraseña')).toBeVisible()
+    await expect.element(page.getByLabelText('Nueva contraseña', { exact: true })).toBeVisible()
     expect(router.state.location.hash).toBe('')
     expect(router.state.historyAction).toBe('REPLACE')
   })
@@ -80,8 +80,8 @@ describe('Definir la primera contraseña', () => {
   it('pide que las dos contraseñas coincidan', async () => {
     await open(managerLink())
 
-    await page.getByLabelText('Nueva contraseña').fill(PASSWORD)
-    await page.getByLabelText('Repite la contraseña').fill('otra-contrasena')
+    await page.getByLabelText('Nueva contraseña', { exact: true }).fill(PASSWORD)
+    await page.getByLabelText('Repite la contraseña', { exact: true }).fill('otra-contrasena')
     await page.getByRole('button', { name: 'Guardar contraseña' }).click()
 
     await expect.element(page.getByText('Las contraseñas no coinciden.')).toBeVisible()

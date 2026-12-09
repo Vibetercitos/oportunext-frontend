@@ -1,3 +1,2 @@
-export { OnboardingPanel } from './ui/OnboardingPanel'
-export { onboardingDestination } from './model/return'
+export { OnboardingTour } from './ui/OnboardingTour'
 export type { Action, OnboardingRole, Progress } from './api/onboarding-api'

@@ -22,7 +22,8 @@ async function fillForm(email: string, password: string, accept = true, names = 
   await page.getByLabelText('Nombres').fill(names.firstName)
   await page.getByLabelText('Apellidos').fill(names.lastName)
   await page.getByLabelText('Correo').fill(email)
-  await page.getByLabelText('Contraseña').fill(password)
+  await page.getByLabelText('Contraseña', { exact: true }).fill(password)
+  await page.getByLabelText('Repite la contraseña', { exact: true }).fill(password)
   if (accept) await page.getByLabelText('Acepto el tratamiento de mis datos personales y los términos de uso.').click()
   await page.getByRole('button', { name: 'Crear mi cuenta' }).click()
 }
@@ -79,10 +80,46 @@ describe('Registro de voluntario', () => {
     expect(backend.requestsTo('/auth/register')).toHaveLength(0)
   })
 
-  it('Contraseña que no cumple la política: más de 72 bytes por las tildes', async () => {
-    await fillForm('ana@correo.com', 'á'.repeat(40))
+  it('requiere que las dos contraseñas coincidan', async () => {
+    await page.getByLabelText('Nombres').fill('Ana')
+    await page.getByLabelText('Apellidos').fill('Torres')
+    await page.getByLabelText('Correo').fill('ana@correo.com')
+    await page.getByLabelText('Contraseña', { exact: true }).fill(PASSWORD)
+    await page.getByLabelText('Repite la contraseña', { exact: true }).fill('otra-contrasena')
+    await page.getByLabelText('Acepto el tratamiento de mis datos personales y los términos de uso.').click()
+    await page.getByRole('button', { name: 'Crear mi cuenta' }).click()
 
-    await expect.element(page.getByText(/La contraseña es demasiado larga/)).toBeVisible()
+    await expect.element(page.getByText('Las contraseñas no coinciden.')).toBeVisible()
+    expect(backend.requestsTo('/auth/register')).toHaveLength(0)
+  })
+
+  it('muestra la contraseña y explica los requisitos', async () => {
+    const password = page.getByLabelText('Contraseña', { exact: true })
+    await password.fill(PASSWORD)
+    await expect.element(password).toHaveAttribute('type', 'password')
+
+    await page.getByRole('button', { name: 'Mostrar contraseña' }).click()
+    await expect.element(password).toHaveAttribute('type', 'text')
+    await expect.element(password).toHaveValue(PASSWORD)
+    await page.getByRole('button', { name: 'Ocultar contraseña' }).click()
+    await expect.element(password).toHaveAttribute('type', 'password')
+
+    await page.getByLabelText('Requisitos de contraseña').click()
+    await expect.element(page.getByRole('tooltip')).toHaveTextContent('entre 10 y 64 caracteres')
+    await expect.element(page.getByRole('tooltip')).toHaveTextContent('mayúscula, una minúscula, un número y un símbolo')
+  })
+
+  it('rechaza una contraseña de más de 64 caracteres', async () => {
+    await fillForm('ana@correo.com', 'Áa1!' + 'á'.repeat(61))
+
+    await expect.element(page.getByText('La contraseña debe tener como máximo 64 caracteres.')).toBeVisible()
+    expect(backend.requestsTo('/auth/register')).toHaveLength(0)
+  })
+
+  it('explica la combinación que falta antes de enviar', async () => {
+    await fillForm('ana@correo.com', 'contrasena1!')
+
+    await expect.element(page.getByText('Incluye al menos una letra mayúscula.')).toBeVisible()
     expect(backend.requestsTo('/auth/register')).toHaveLength(0)
   })
 

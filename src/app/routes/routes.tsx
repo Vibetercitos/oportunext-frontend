@@ -6,7 +6,6 @@ import {
   AdminDenunciasPage,
   AdminOrganizacionesPage,
   AdminUsuariosPage,
-  AdminMetricasPage,
 } from '@/pages/admin-panel'
 import { BuscarConvocatoriasPage } from '@/pages/buscar-convocatorias'
 import { ConvocatoriaDetallePage } from '@/pages/convocatoria-detalle'
@@ -179,7 +178,6 @@ export const routes: RouteObject[] = [
           </RequireSession>
         ),
       },
-      { path: ROUTES.adminMetrics, element: <RequireSession roles={['admin']}><AdminMetricasPage /></RequireSession> },
     ],
   },
   { path: '*', element: <NotFoundPage /> },

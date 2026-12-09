@@ -10,7 +10,7 @@ import { renderRoute } from '@test/support/render-route'
 import { ForgotPasswordPage } from './ForgotPasswordPage'
 import { ResetPasswordPage } from './ResetPasswordPage'
 
-const NEW_PASSWORD = 'nueva-contrasena-1'
+const NEW_PASSWORD = 'Nueva-contrasena-1!'
 
 let backend: IdentityBackend
 
@@ -64,12 +64,25 @@ describe('Definir una nueva contraseña desde la recuperación', () => {
     const user = backend.addUser({ email: 'ana@correo.com' })
     await open(backend.issueLink(user, 'password_reset'))
 
-    await page.getByLabelText('Nueva contraseña').fill(NEW_PASSWORD)
-    await page.getByLabelText('Repite la contraseña').fill(NEW_PASSWORD)
+    await page.getByLabelText('Nueva contraseña', { exact: true }).fill(NEW_PASSWORD)
+    await page.getByLabelText('Repite la contraseña', { exact: true }).fill(NEW_PASSWORD)
     await page.getByRole('button', { name: 'Cambiar contraseña' }).click()
 
     await expect.element(page.getByTestId('notice')).toHaveTextContent('Tu contraseña fue cambiada')
     expect(backend.passwordOf('ana@correo.com')).toBe(NEW_PASSWORD)
+  })
+
+  it('permite ver la nueva contraseña y consultar sus requisitos', async () => {
+    const user = backend.addUser({ email: 'ana@correo.com' })
+    await open(backend.issueLink(user, 'password_reset'))
+
+    const password = page.getByLabelText('Nueva contraseña', { exact: true })
+    await password.fill(NEW_PASSWORD)
+    await page.getByRole('button', { name: 'Mostrar nueva contraseña' }).click()
+    await expect.element(password).toHaveAttribute('type', 'text')
+    await page.getByLabelText('Requisitos de contraseña').click()
+    await expect.element(page.getByRole('tooltip')).toHaveTextContent('entre 10 y 64 caracteres')
+    await expect.element(page.getByRole('tooltip')).toHaveTextContent('mayúscula, una minúscula, un número y un símbolo')
   })
 
   it('Enlace de recuperación vencido o ya usado: lo indica y ofrece pedir uno nuevo', async () => {
