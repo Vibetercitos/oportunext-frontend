@@ -14,7 +14,7 @@
 
 ## 3. Paneles
 
-- [x] 3.1 Panel de gestor: rango de fechas, difusión, postulaciones, aceptación, demanda, retiro y embudo de matching, únicamente de su organización.
+- [x] 3.1 Panel de gestor: rango de fechas, difusión, postulaciones, aceptación, retiro y embudo de matching, únicamente de su organización.
 - [x] 3.2 Panel de administrador: las seis áreas globales, desglose por organización y bloque externo separado.
 - [x] 3.3 Estados de carga, error, cero, tasa sin denominador y periodo anterior a `availableFrom`; etiquetas de visitante único estimado y tasas de cohorte actuales.
 - [ ] 3.4 Pruebas de componentes con Vitest Browser Mode y MSW para filtros, roles, fórmulas presentadas, cobertura histórica y grupos suprimidos.

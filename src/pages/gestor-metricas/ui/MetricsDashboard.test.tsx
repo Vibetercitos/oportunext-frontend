@@ -18,7 +18,6 @@ const report = {
     views: 4, uniqueVisitors: 3, applications: 5, accepted: 2, rejected: 1, withdrawn: 1,
     acceptance: { numerator: 2, denominator: 3, rate: 2 / 3 },
     withdrawal: { numerator: 1, denominator: 5, rate: 0.2 },
-    demand: { causes: [{ name: 'education', count: 2 }], skills: [{ name: 'Matemática', count: 1 }] },
     matching: {
       impressions: 10, clicks: 3, attributedApplications: 1, attributedAcceptances: 1,
       clickThrough: { numerator: 3, denominator: 10, rate: 0.3 },
