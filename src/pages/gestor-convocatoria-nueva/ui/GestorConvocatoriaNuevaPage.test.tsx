@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { createOpportunityBackend, type OpportunityBackend } from '@test/msw/opportunity-backend'
 import { worker } from '@test/msw/worker'
@@ -6,11 +6,16 @@ import { renderRoute } from '@test/support/render-route'
 import { endSession, startSession } from '@/entities/session'
 import { configureApi } from '@/shared/api'
 import { ROUTES } from '@/shared/config'
+import { recognizePlace, recognizePoster } from '../model/publication-models'
 import { GestorConvocatoriaNuevaPage } from './GestorConvocatoriaNuevaPage'
+
+vi.mock('../model/publication-models', () => ({ recognizePlace: vi.fn(), recognizePoster: vi.fn() }))
 
 let backend: OpportunityBackend
 
 beforeEach(() => {
+  vi.mocked(recognizePlace).mockReset().mockResolvedValue(undefined)
+  vi.mocked(recognizePoster).mockReset()
   backend = createOpportunityBackend()
   worker.use(...backend.handlers)
   configureApi({ getAccessToken: () => 'access-token', refreshSession: async () => false, onSessionExpired: endSession })
@@ -28,6 +33,46 @@ const bothRoutes = (initialEntry: string) => ({
 })
 
 describe('Nueva convocatoria (página)', () => {
+  it('solo analiza a pedido y aplica sugerencias a campos vacíos sin crear un borrador', async () => {
+    vi.mocked(recognizePlace).mockResolvedValue('Arequipa')
+    await renderRoute(<GestorConvocatoriaNuevaPage />, bothRoutes(ROUTES.newOpportunity))
+    await page.getByText('Importar desde una publicación', { exact: true }).click()
+    await page.getByLabelText('Requisitos *').fill('Un requisito escrito por el gestor')
+    await page.getByLabelText('Texto de la publicación').fill('Voluntariado en Arequipa\nCupos: 17\nRequisitos: Otro requisito')
+
+    expect(recognizePlace).not.toHaveBeenCalled()
+    expect(recognizePoster).not.toHaveBeenCalled()
+    await page.getByRole('button', { name: 'Analizar publicación' }).click()
+    await expect.element(page.getByText('Lugar (solo referencia)')).toBeVisible()
+    await expect.element(page.getByText('Arequipa', { exact: true }).last()).toBeVisible()
+    await expect.element(page.getByLabelText('Cupos *')).toHaveValue(null)
+
+    await page.getByRole('button', { name: 'Aplicar a campos vacíos' }).click()
+    await expect.element(page.getByLabelText('Cupos *')).toHaveValue(17)
+    await expect.element(page.getByLabelText('Requisitos *')).toHaveValue('Un requisito escrito por el gestor')
+    await expect.element(page.getByLabelText('Departamento *')).toHaveValue('')
+    expect(backend.all()).toEqual([])
+  })
+
+  it('permite corregir un afiche que el OCR no pudo procesar y volver a analizar', async () => {
+    vi.mocked(recognizePoster).mockRejectedValueOnce(new Error('OCR')).mockResolvedValueOnce('Horario: Sábados')
+    await renderRoute(<GestorConvocatoriaNuevaPage />, bothRoutes(ROUTES.newOpportunity))
+    await page.getByText('Importar desde una publicación', { exact: true }).click()
+    const file = page.getByLabelText('Afiche (JPG, PNG o WebP, hasta 5 MB)')
+    const analyze = page.getByRole('button', { name: 'Analizar publicación' })
+    await file.upload(new File(['x'], 'texto.txt', { type: 'text/plain' }))
+    await analyze.click()
+    await expect.element(page.getByRole('alert')).toHaveTextContent('Elige un afiche JPG, PNG o WebP')
+    expect(recognizePoster).not.toHaveBeenCalled()
+    await file.upload(new File(['fixture'], 'afiche.webp', { type: 'image/webp' }))
+    await analyze.click()
+    await expect.element(page.getByRole('alert')).toHaveTextContent('No pudimos leer el afiche')
+    await analyze.click()
+    await page.getByRole('button', { name: 'Aplicar a campos vacíos' }).click()
+    await expect.element(page.getByLabelText('Horario *')).toHaveValue('Sábados')
+    expect(backend.all()).toEqual([])
+  })
+
   it('al guardar el borrador pasa a su URL de edición y conserva lo escrito', async () => {
     const { router } = await renderRoute(<GestorConvocatoriaNuevaPage />, bothRoutes(ROUTES.newOpportunity))
     await page.getByLabelText('Título *').fill('Taller de lectura')
