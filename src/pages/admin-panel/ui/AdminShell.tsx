@@ -40,13 +40,15 @@ export function AdminShell({ children, wide = false }: { children: ReactNode; wi
       adminApi.listOpportunities(undefined, 1, 1),
       adminApi.listUsers(undefined, 1, 1),
       adminApi.listPendingReports(),
-    ]).then(([organizations, opportunities, users, reports]) => {
+      adminApi.fieldReviewQueue(1, 1),
+    ]).then(([organizations, opportunities, users, reports, areas]) => {
       if (cancelled) return
       setCounts({
         organizations: organizations.status === 'fulfilled' ? organizations.value.total : undefined,
         opportunities: opportunities.status === 'fulfilled' ? opportunities.value.total : undefined,
         users: users.status === 'fulfilled' ? users.value.total : undefined,
         reports: reports.status === 'fulfilled' ? reports.value.reduce((sum, group) => sum + group.count, 0) : undefined,
+        areas: areas.status === 'fulfilled' ? areas.value.total : undefined,
       })
     })
     return () => { cancelled = true }
@@ -66,7 +68,7 @@ export function AdminShell({ children, wide = false }: { children: ReactNode; wi
               <Link key={item.to} to={item.to} aria-current={active ? 'page' : undefined}
                 className={`flex min-w-0 items-center justify-between gap-2 rounded-xl px-3 py-3 font-semibold transition ${active ? 'bg-brand text-white' : 'text-white/60 hover:bg-white/10 hover:text-white'}`}>
                 <span className="flex min-w-0 items-center gap-3"><NavIcon kind={item.key} /><span className="truncate">{item.label}</span></span>
-                {counts[item.key] !== undefined && <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${item.key === 'reports' && counts.reports ? 'bg-danger text-white' : 'bg-white/15 text-white/80'}`}>{counts[item.key]}</span>}
+                {counts[item.key] !== undefined && <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${(item.key === 'reports' && counts.reports) || (item.key === 'areas' && counts.areas) ? (item.key === 'areas' ? 'bg-warning text-ink' : 'bg-danger text-white') : 'bg-white/15 text-white/80'}`}>{counts[item.key]}</span>}
               </Link>
             )
           })}

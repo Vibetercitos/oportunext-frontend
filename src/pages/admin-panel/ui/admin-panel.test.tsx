@@ -489,11 +489,11 @@ describe('Distribución del panel de administración', () => {
 })
 
 describe('Panel de administración: áreas', () => {
-  const item = (id: string, title: string, fields: string[], confidence: number | null) => ({
-    id,
+  const item = (id: string, title: string, fields: string[], confidence: number | null, source = 'fundacion_carolina') => ({
+    id: `${id}0000000-0000-4000-8000-000000000000`.slice(0, 36),
     title,
     institution: 'Fundación Carolina (España)',
-    source: 'fundacion_carolina',
+    source,
     officialUrl: `https://www.fundacioncarolina.es/${id}`,
     fields,
     confidence,
@@ -505,7 +505,7 @@ describe('Panel de administración: áreas', () => {
     const saved: { id: string; fields: string[] }[] = []
     worker.use(
       http.get(`${API_URL}/admin/opportunities/field-review`, () =>
-        HttpResponse.json({ items, total: items.length, page: 1, pageSize: 10 }),
+        HttpResponse.json({ items, total: items.length, page: 1, pageSize: 20 }),
       ),
       http.put(`${API_URL}/admin/opportunities/:id/fields`, async ({ params, request }) => {
         saved.push({ id: String(params.id), ...((await request.json()) as { fields: string[] }) })
@@ -515,44 +515,53 @@ describe('Panel de administración: áreas', () => {
     return saved
   }
 
-  it('lista la cola con el área sugerida y la confianza', async () => {
-    areasBackend([item('a1', 'Convocatoria 2026', [], 0.31), item('a2', 'Research Grants in Germany', ['any_field'], null)])
+  const row = (title: string) => page.getByRole('row').filter({ hasText: title })
+
+  it('muestra la cola como tabla: fuente, sugerencia, confianza y versión del modelo', async () => {
+    areasBackend([
+      item('a1', 'Convocatoria 2026', [], 0.17),
+      item('a2', 'Study Scholarships - Architecture', ['engineering'], null, 'daad'),
+    ])
     await renderRoute(<AdminAreasPage />, { path: '/admin/areas' })
 
-    const first = page.getByRole('listitem').filter({ hasText: 'Convocatoria 2026' })
-    await expect.element(first).toHaveTextContent('Sin área')
-    await expect.element(first).toHaveTextContent('Confianza: 31 %')
-    await expect
-      .element(page.getByRole('listitem').filter({ hasText: 'Research Grants in Germany' }))
-      .toHaveTextContent('Confianza: Reglas')
     await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('2 pendientes')
+    await expect.element(page.getByText('Modelo fields-v1')).toBeVisible()
+    await expect.element(row('Convocatoria 2026')).toHaveTextContent('Fundación Carolina')
+    await expect.element(row('Convocatoria 2026')).toHaveTextContent('Sin área')
+    await expect.element(row('Convocatoria 2026')).toHaveTextContent('0,17')
+    await expect.element(row('Study Scholarships')).toHaveTextContent('DAAD')
+    await expect.element(row('Study Scholarships')).toHaveTextContent('Reglas')
+    await expect.element(page.getByRole('combobox', { name: 'Área de Study Scholarships - Architecture', exact: true })).toHaveValue('engineering')
+    await expect.element(page.getByText('Lo que corrijas queda como manual', { exact: false })).toBeVisible()
   })
 
-  it('corrige el área: la envía al backend y la quita de la cola', async () => {
-    const saved = areasBackend([item('a1', 'Máster en Historia', ['humanities'], 0.42)])
+  it('guarda dos áreas y quita la fila', async () => {
+    const saved = areasBackend([item('a1', 'Gerontología', [], 0.3)])
     await renderRoute(<AdminAreasPage />, { path: '/admin/areas' })
 
-    const editor = page.getByRole('group', { name: 'Área de Máster en Historia' })
-    await editor.getByRole('button', { name: 'Ciencias Sociales' }).click()
-    await page.getByRole('button', { name: 'Guardar área' }).click()
+    await page.getByRole('combobox', { name: 'Área de Gerontología', exact: true }).selectOptions('medical_sciences')
+    await page.getByRole('button', { name: '+ 2.ª área' }).click()
+    await page.getByRole('combobox', { name: 'Segunda área de Gerontología' }).selectOptions('social_sciences')
+    await page.getByRole('button', { name: 'Guardar', exact: true }).click()
 
     await expect.element(page.getByRole('status')).toHaveTextContent('Área guardada')
-    expect(saved).toEqual([{ id: 'a1', fields: ['humanities', 'social_sciences'] }])
+    expect(saved).toEqual([{ id: item('a1', '', [], 0).id, fields: ['medical_sciences', 'social_sciences'] }])
     await expect.element(page.getByText('No hay áreas por revisar.')).toBeVisible()
   })
 
-  it('no deja elegir una tercera área y «Abierta a todas» va sola', async () => {
+  it('la segunda área no ofrece la primera ni «Abierta a todas», y con «Abierta a todas» no hay segunda', async () => {
     areasBackend([item('a1', 'Gerontología', ['medical_sciences', 'social_sciences'], 0.4)])
     await renderRoute(<AdminAreasPage />, { path: '/admin/areas' })
 
-    const editor = page.getByRole('group', { name: 'Área de Gerontología' })
-    await editor.getByRole('button', { name: 'Ciencias Naturales' }).click()
-    await expect.element(page.getByText('Máximo 2 áreas')).toBeVisible()
-    await expect.element(editor.getByRole('button', { name: 'Ciencias Naturales' })).toHaveAttribute('aria-pressed', 'false')
+    const second = page.getByRole('combobox', { name: 'Segunda área de Gerontología' })
+    await expect.element(second).toHaveValue('social_sciences')
+    const options = second.getByRole('option').elements().map((option) => option.getAttribute('value'))
+    expect(options).not.toContain('medical_sciences')
+    expect(options).not.toContain('any_field')
 
-    await editor.getByRole('button', { name: 'Abierta a todas las carreras' }).click()
-    await expect.element(editor.getByRole('button', { name: 'Abierta a todas las carreras' })).toHaveAttribute('aria-pressed', 'true')
-    await expect.element(editor.getByRole('button', { name: 'Ciencias de la Salud' })).toHaveAttribute('aria-pressed', 'false')
+    await page.getByRole('combobox', { name: 'Área de Gerontología', exact: true }).selectOptions('any_field')
+    expect(page.getByRole('combobox', { name: 'Segunda área de Gerontología' }).elements()).toHaveLength(0)
+    expect(page.getByRole('button', { name: '+ 2.ª área' }).elements()).toHaveLength(0)
   })
 
   it('cola vacía: lo dice', async () => {
