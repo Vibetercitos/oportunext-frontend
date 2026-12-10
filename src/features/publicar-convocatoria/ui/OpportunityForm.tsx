@@ -217,8 +217,8 @@ export function OpportunityForm({
   }
 
   return (
-    <div className="mt-7 grid gap-6 lg:grid-cols-[1fr_380px]">
-      <form className="grid gap-5" noValidate onSubmit={publish}>
+    <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <form className="grid min-w-0 grid-cols-1 gap-5" noValidate onSubmit={publish}>
         {renderImport?.(applyImport)}
         <section className="rounded-xl border border-line bg-surface p-7">
           <SectionHeader

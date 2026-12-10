@@ -4,8 +4,10 @@ export async function recognizePoster(file: File) {
   // Normalize browser-supported formats (including WebP) and bound OCR work.
   const bitmap = await createImageBitmap(file)
   const canvas = document.createElement('canvas')
+  const maxSide = Math.max(bitmap.width, bitmap.height)
+  const smallPoster = maxSide < 1000
   try {
-    const scale = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height))
+    const scale = Math.min(2400 / maxSide, smallPoster ? Math.min(3, 1450 / maxSide) : 1)
     canvas.width = Math.max(1, Math.round(bitmap.width * scale))
     canvas.height = Math.max(1, Math.round(bitmap.height * scale))
     const context = canvas.getContext('2d', { alpha: false })!
@@ -15,7 +17,7 @@ export async function recognizePoster(file: File) {
   } finally {
     bitmap.close()
   }
-  const { createWorker } = await import('tesseract.js')
+  const { createWorker, PSM } = await import('tesseract.js')
   const worker = await new Promise<Awaited<ReturnType<typeof createWorker>>>((resolve, reject) => {
     void createWorker('spa', 1, {
       workerPath: ocrWorker,
@@ -24,6 +26,7 @@ export async function recognizePoster(file: File) {
     }).then(resolve, reject)
   })
   try {
+    if (smallPoster) await worker.setParameters({ tessedit_pageseg_mode: PSM.AUTO })
     const { data } = await worker.recognize(canvas)
     return data.text.trim()
   } finally {
@@ -61,7 +64,9 @@ export async function recognizePlace(text: string) {
   const places = new Map<string, string>()
   for (const chunk of chunks) {
     for (const entity of await classify(chunk, { aggregation_strategy: 'simple' })) {
-      if (entity.entity_group === 'LOC' && entity.score >= 0.65) {
+      const name = entity.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      // Reject partial subwords, e.g. “Are” detected inside “Arequipa”.
+      if (entity.entity_group === 'LOC' && entity.score >= 0.65 && new RegExp(`(?<![\\p{L}\\p{M}])${name}(?![\\p{L}\\p{M}])`, 'iu').test(chunk)) {
         places.set(entity.word.toLowerCase(), entity.word)
       }
     }
