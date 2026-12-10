@@ -7,6 +7,7 @@ import { renderRoute } from '@test/support/render-route'
 import { endSession, startSession } from '@/entities/session'
 import { configureApi } from '@/shared/api'
 import { API_URL } from '@/shared/config'
+import { AdminAreasPage } from './AdminAreasPage'
 import { AdminConvocatoriasPage } from './AdminConvocatoriasPage'
 import { AdminConvocatoriaDetailPage } from './AdminConvocatoriaDetailPage'
 import { AdminDenunciasPage } from './AdminDenunciasPage'
@@ -484,5 +485,89 @@ describe('Distribución del panel de administración', () => {
     expect(sidebar.bottom).toBeLessThanOrEqual(list.top + 1)
     expect(list.bottom).toBeLessThanOrEqual(detail.top + 1)
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
+  })
+})
+
+describe('Panel de administración: áreas', () => {
+  const item = (id: string, title: string, fields: string[], confidence: number | null, source = 'fundacion-carolina') => ({
+    id: `${id}0000000-0000-4000-8000-000000000000`.slice(0, 36),
+    title,
+    institution: 'Fundación Carolina (España)',
+    source,
+    officialUrl: `https://www.fundacioncarolina.es/${id}`,
+    fields,
+    confidence,
+    modelVersion: confidence === null ? 'rules-v1' : 'fields-v1',
+    classifiedAt: '2026-12-10T19:51:00.000Z',
+  })
+
+  function areasBackend(items: ReturnType<typeof item>[]) {
+    const saved: { id: string; fields: string[] }[] = []
+    worker.use(
+      http.get(`${API_URL}/admin/opportunities/field-review`, () =>
+        HttpResponse.json({ items, total: items.length, page: 1, pageSize: 20 }),
+      ),
+      http.put(`${API_URL}/admin/opportunities/:id/fields`, async ({ params, request }) => {
+        saved.push({ id: String(params.id), ...((await request.json()) as { fields: string[] }) })
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    return saved
+  }
+
+  const row = (title: string) => page.getByRole('row').filter({ hasText: title })
+
+  it('muestra la cola como tabla: fuente, sugerencia, confianza y versión del modelo', async () => {
+    areasBackend([
+      item('a1', 'Convocatoria 2026', [], 0.17),
+      item('a2', 'Study Scholarships - Architecture', ['engineering'], null, 'daad'),
+    ])
+    await renderRoute(<AdminAreasPage />, { path: '/admin/areas' })
+
+    await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('2 pendientes')
+    await expect.element(page.getByText('Modelo fields-v1')).toBeVisible()
+    await expect.element(row('Convocatoria 2026')).toHaveTextContent('Fundación Carolina')
+    await expect.element(row('Convocatoria 2026')).toHaveTextContent('Sin área')
+    await expect.element(row('Convocatoria 2026')).toHaveTextContent('0,17')
+    await expect.element(row('Study Scholarships')).toHaveTextContent('DAAD')
+    await expect.element(row('Study Scholarships')).toHaveTextContent('Reglas')
+    await expect.element(page.getByRole('combobox', { name: 'Área de Study Scholarships - Architecture', exact: true })).toHaveValue('engineering')
+    await expect.element(page.getByText('Lo que guardes aquí queda fijo.', { exact: false })).toBeVisible()
+    expect(page.getByText(item('a1', '', [], 0).id.slice(0, 8)).elements()).toHaveLength(0)
+  })
+
+  it('guarda dos áreas y quita la fila', async () => {
+    const saved = areasBackend([item('a1', 'Gerontología', [], 0.3)])
+    await renderRoute(<AdminAreasPage />, { path: '/admin/areas' })
+
+    await page.getByRole('combobox', { name: 'Área de Gerontología', exact: true }).selectOptions('medical_sciences')
+    await page.getByRole('button', { name: '+ 2.ª área' }).click()
+    await page.getByRole('combobox', { name: 'Segunda área de Gerontología' }).selectOptions('social_sciences')
+    await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+
+    await expect.element(page.getByRole('status')).toHaveTextContent('Área guardada')
+    expect(saved).toEqual([{ id: item('a1', '', [], 0).id, fields: ['medical_sciences', 'social_sciences'] }])
+    await expect.element(page.getByText('No hay áreas por revisar.')).toBeVisible()
+  })
+
+  it('la segunda área no ofrece la primera ni «Abierta a todas», y con «Abierta a todas» no hay segunda', async () => {
+    areasBackend([item('a1', 'Gerontología', ['medical_sciences', 'social_sciences'], 0.4)])
+    await renderRoute(<AdminAreasPage />, { path: '/admin/areas' })
+
+    const second = page.getByRole('combobox', { name: 'Segunda área de Gerontología' })
+    await expect.element(second).toHaveValue('social_sciences')
+    const options = second.getByRole('option').elements().map((option) => option.getAttribute('value'))
+    expect(options).not.toContain('medical_sciences')
+    expect(options).not.toContain('any_field')
+
+    await page.getByRole('combobox', { name: 'Área de Gerontología', exact: true }).selectOptions('any_field')
+    expect(page.getByRole('combobox', { name: 'Segunda área de Gerontología' }).elements()).toHaveLength(0)
+    expect(page.getByRole('button', { name: '+ 2.ª área' }).elements()).toHaveLength(0)
+  })
+
+  it('cola vacía: lo dice', async () => {
+    areasBackend([])
+    await renderRoute(<AdminAreasPage />, { path: '/admin/areas' })
+    await expect.element(page.getByText('No hay áreas por revisar.')).toBeVisible()
   })
 })

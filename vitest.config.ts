@@ -25,6 +25,7 @@ export default defineConfig((env) =>
         'vitest-browser-react',
         'leaflet',
         'react-leaflet',
+        'unpdf',
       ],
     },
     test: {

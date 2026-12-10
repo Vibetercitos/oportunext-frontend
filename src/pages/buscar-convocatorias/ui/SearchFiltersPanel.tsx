@@ -1,8 +1,19 @@
 import { useEffect, useId, useState } from 'react'
-import { type Modality, MODALITY_LABEL, OPPORTUNITY_TYPES, OPPORTUNITY_TYPE_LABEL, TIME_SLOT_LABEL, TIME_SLOTS, type TimeSlot } from '@/entities/convocatoria'
+import {
+  FIELD_LABEL,
+  type Modality,
+  MODALITY_LABEL,
+  OPPORTUNITY_FIELDS,
+  OPPORTUNITY_TYPES,
+  OPPORTUNITY_TYPE_LABEL,
+  type OpportunityType,
+  TIME_SLOT_LABEL,
+  TIME_SLOTS,
+  type TimeSlot,
+} from '@/entities/convocatoria'
 import { type Area, type District, locationApi } from '@/entities/ubicacion'
 import { Chip, Toggle } from '@/shared/ui'
-import { RADII_KM, type SearchFilters } from '../model/search-filters'
+import { onlyVolunteering, RADII_KM, type SearchFilters, showsCauses } from '../model/search-filters'
 
 const MODALITIES: Modality[] = ['in_person', 'remote', 'hybrid']
 
@@ -16,6 +27,16 @@ export interface SearchFiltersPanelProps {
 
 function toggle<T>(values: T[], value: T): T[] {
   return values.includes(value) ? values.filter((v) => v !== value) : [...values, value]
+}
+
+/** Choosing a type also drops the filters that no longer apply to it. */
+function typeChange(filters: SearchFilters, type: OpportunityType): Partial<SearchFilters> {
+  const types = toggle(filters.types, type)
+  return {
+    types,
+    ...(onlyVolunteering(types) && { fields: [] }),
+    ...(!showsCauses(types) && { categories: [] }),
+  }
 }
 
 function Select({
@@ -146,9 +167,26 @@ export function SearchFiltersPanel({ filters, onChange, onClear, nearStatus }: S
         <div className="mt-4">
           <p className="mb-2 text-sm font-semibold text-muted">Tipo de oportunidad</p>
           <div role="group" aria-label="Tipo de oportunidad" className="flex flex-wrap gap-2">
-            {OPPORTUNITY_TYPES.map((type) => <Chip key={type} selected={filters.types.includes(type)} aria-pressed={filters.types.includes(type)} onClick={() => onChange({ types: toggle(filters.types, type) })}>{OPPORTUNITY_TYPE_LABEL[type]}</Chip>)}
+            {OPPORTUNITY_TYPES.map((type) => <Chip key={type} selected={filters.types.includes(type)} aria-pressed={filters.types.includes(type)} onClick={() => onChange(typeChange(filters, type))}>{OPPORTUNITY_TYPE_LABEL[type]}</Chip>)}
           </div>
         </div>
+        {!onlyVolunteering(filters.types) && (
+          <div className="mt-4">
+            <p className="mb-2 text-sm font-semibold text-muted">Área</p>
+            <div role="group" aria-label="Área académica" className="flex flex-wrap gap-2">
+              {OPPORTUNITY_FIELDS.map((field) => (
+                <Chip
+                  key={field}
+                  selected={filters.fields.includes(field)}
+                  aria-pressed={filters.fields.includes(field)}
+                  onClick={() => onChange({ fields: toggle(filters.fields, field), page: 1 })}
+                >
+                  {FIELD_LABEL[field]}
+                </Chip>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="mt-4">
           <p className="mb-2 text-sm font-semibold text-muted">Modalidad</p>
           <div role="group" aria-label="Modalidad" className="flex flex-wrap gap-2">

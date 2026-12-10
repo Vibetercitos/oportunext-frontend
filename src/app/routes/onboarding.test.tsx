@@ -56,7 +56,9 @@ describe('Recorrido guiado', () => {
 
     await button('Siguiente').click()
     await expect.element(guide()).toHaveTextContent('Ajusta los resultados')
-    await expect.element(page.getByRole('group', { name: 'Causas de voluntariado' })).toHaveClass(/onboarding-highlight/)
+    // The anchor wraps causes and views: it stays visible when the causes are hidden (only academic types).
+    await expect.poll(() => document.querySelector('[data-onboarding-target="tour-filters"]')?.className).toMatch(/onboarding-highlight/)
+    await expect.element(page.getByRole('group', { name: 'Causas de voluntariado' })).toBeVisible()
     await button('Siguiente').click()
     await expect.element(guide()).toHaveTextContent('Prepara tu perfil')
     expect(router.state.location.pathname).toBe('/profile')

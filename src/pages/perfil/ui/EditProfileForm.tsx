@@ -10,6 +10,7 @@ import {
   type SaveProfilePayload,
   type VolunteerProfile,
 } from '../model/profile'
+import { CvSkillSuggestions } from './CvSkillSuggestions'
 import { ProfileLocationFields } from './ProfileLocationFields'
 import { SkillTagInput } from './SkillTagInput'
 
@@ -165,6 +166,7 @@ export function EditProfileForm({
         <div className="mt-5">
           <p className="mb-2 text-sm font-semibold text-ink">Habilidades</p>
           <SkillTagInput skills={selectedSkills} onChange={setSelectedSkills} />
+          <CvSkillSuggestions skills={selectedSkills} onAdd={setSelectedSkills} />
         </div>
 
         <label className="mt-5 block space-y-1 text-sm font-semibold text-ink">

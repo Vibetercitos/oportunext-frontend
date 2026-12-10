@@ -1,4 +1,5 @@
 import type { CategoryValue } from '@/entities/categoria/@x/convocatoria'
+import type { OpportunityField } from './field'
 
 /**
  * Types of the opportunities API contract. Source of truth: the "Contrato de
@@ -161,6 +162,8 @@ export interface OpportunitySummary {
   eligibility: string | null
   /** The deadline (`endDate`) repeats the source's previous cycle a year later. Absent on older APIs. */
   deadlineEstimated?: boolean
+  /** Academic fields (backend ADR-026); [] or absent when it has none. Natives never have them. */
+  fields?: OpportunityField[]
   place: { district: string; province: string; department: string } | null
   point: { lat: number; lng: number } | null
   coverImage: { url: string } | null

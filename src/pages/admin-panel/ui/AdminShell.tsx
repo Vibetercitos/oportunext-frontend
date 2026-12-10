@@ -11,6 +11,7 @@ const NAV = [
   { label: 'Convocatorias', to: '/admin/opportunities', key: 'opportunities' },
   { label: 'Usuarios', to: '/admin/users', key: 'users' },
   { label: 'Denuncias', to: '/admin/reports', key: 'reports' },
+  { label: 'Áreas', to: '/admin/areas', key: 'areas' },
 ] as const
 
 type Counts = Partial<Record<(typeof NAV)[number]['key'], number>>
@@ -22,6 +23,7 @@ function NavIcon({ kind }: { kind: (typeof NAV)[number]['key'] }) {
     {kind === 'opportunities' && <><rect x="4" y="3" width="16" height="18" rx="1" /><path d="M4 8h16M8 12h8" /></>}
     {kind === 'users' && <><circle cx="12" cy="8" r="3" /><path d="M5 21v-2a7 7 0 0 1 14 0v2" /></>}
     {kind === 'reports' && <><path d="M5 21V4m0 1c3-3 5 2 8 0s5-1 6 0v12c-3-2-5 1-8 0s-4-1-6 0" /></>}
+    {kind === 'areas' && <><path d="M4 6l8-3 8 3-8 3-8-3zM4 12l8 3 8-3M4 18l8 3 8-3" /></>}
   </svg>
 }
 
@@ -38,13 +40,15 @@ export function AdminShell({ children, wide = false }: { children: ReactNode; wi
       adminApi.listOpportunities(undefined, 1, 1),
       adminApi.listUsers(undefined, 1, 1),
       adminApi.listPendingReports(),
-    ]).then(([organizations, opportunities, users, reports]) => {
+      adminApi.fieldReviewQueue(1, 1),
+    ]).then(([organizations, opportunities, users, reports, areas]) => {
       if (cancelled) return
       setCounts({
         organizations: organizations.status === 'fulfilled' ? organizations.value.total : undefined,
         opportunities: opportunities.status === 'fulfilled' ? opportunities.value.total : undefined,
         users: users.status === 'fulfilled' ? users.value.total : undefined,
         reports: reports.status === 'fulfilled' ? reports.value.reduce((sum, group) => sum + group.count, 0) : undefined,
+        areas: areas.status === 'fulfilled' ? areas.value.total : undefined,
       })
     })
     return () => { cancelled = true }
@@ -64,7 +68,7 @@ export function AdminShell({ children, wide = false }: { children: ReactNode; wi
               <Link key={item.to} to={item.to} aria-current={active ? 'page' : undefined}
                 className={`flex min-w-0 items-center justify-between gap-2 rounded-xl px-3 py-3 font-semibold transition ${active ? 'bg-brand text-white' : 'text-white/60 hover:bg-white/10 hover:text-white'}`}>
                 <span className="flex min-w-0 items-center gap-3"><NavIcon kind={item.key} /><span className="truncate">{item.label}</span></span>
-                {counts[item.key] !== undefined && <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${item.key === 'reports' && counts.reports ? 'bg-danger text-white' : 'bg-white/15 text-white/80'}`}>{counts[item.key]}</span>}
+                {counts[item.key] !== undefined && <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${(item.key === 'reports' && counts.reports) || (item.key === 'areas' && counts.areas) ? (item.key === 'areas' ? 'bg-warning text-ink' : 'bg-danger text-white') : 'bg-white/15 text-white/80'}`}>{counts[item.key]}</span>}
               </Link>
             )
           })}

@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { generatePath, Link, useLocation, useParams } from 'react-router'
 import { CATEGORY_META, categoryOf } from '@/entities/categoria'
 import {
+  FIELD_LABEL,
+  FieldBadges,
+  fieldsOf,
   MODALITY_LABEL,
   OpportunityCover,
   OPPORTUNITY_TYPE_LABEL,
@@ -156,6 +159,7 @@ export function ConvocatoriaDetallePage() {
 
   const o = load.opportunity
   const isExternal = o.origin === 'external'
+  const fields = isExternal ? fieldsOf(o) : []
   const officialUrl = o.officialUrl && /^https?:\/\//i.test(o.officialUrl) ? o.officialUrl : null
   const meta = o.category ? CATEGORY_META[categoryOf(o.category)] : null
   const images = [...(o.coverImage ? [o.coverImage] : []), ...o.gallery]
@@ -238,6 +242,12 @@ export function ConvocatoriaDetallePage() {
             <Stat label="Financiamiento" value={o.funding === 'full' ? 'Completo' : o.funding === 'partial' ? 'Parcial' : o.funding === 'none' ? 'Sin financiamiento' : 'Consultar bases'} className="bg-cat-animales-soft text-cat-animales-text" />
             <Stat label="Destino" value={o.destinationCountry ?? 'Consultar bases'} className="bg-cat-ambiente-soft text-cat-ambiente-text" />
             <Stat label={o.deadlineEstimated ? 'Cierre estimado' : 'Cierre'} value={o.endDate ? formatDate(o.endDate) : 'Consultar bases'} className="bg-cat-cultura-soft text-cat-cultura-text" />
+            {fields.length > 0 && (
+              <div className="col-span-full flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3">
+                <span className="text-sm font-semibold text-muted">Área</span>
+                <FieldBadges fields={fields} />
+              </div>
+            )}
           </div> : <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Stat
               label="A qué distancia"
@@ -340,6 +350,23 @@ export function ConvocatoriaDetallePage() {
               </>
             )}
           </div>
+          {isExternal && fields.length > 0 && (
+            <nav aria-label="Más de esta área" className="rounded-[20px] border border-line bg-surface p-5">
+              <p className="text-sm font-bold">{o.type === 'scholarship' ? 'Más becas de esta área' : 'Más oportunidades de esta área'}</p>
+              <ul className="mt-3 grid gap-2">
+                {fields.map((field) => (
+                  <li key={field}>
+                    <Link
+                      to={`${ROUTES.search}?type=${o.type}&field=${field}`}
+                      className="font-semibold text-brand-deep hover:underline"
+                    >
+                      {FIELD_LABEL[field]} →
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
           {!isVisitor && <button type="button" disabled={session.user?.role !== 'volunteer'} title={session.user?.role === 'volunteer' ? undefined : 'Inicia sesión como postulante para denunciar'} onClick={() => setReportOpen(true)} className="min-h-12 rounded-xl border border-danger/40 bg-surface text-sm font-semibold text-danger-text disabled:opacity-60">
             🚩 Denunciar
           </button>}

@@ -1,4 +1,6 @@
 import type { Opportunity, OpportunityStatus } from '@/entities/convocatoria'
+import type { OpportunityField } from '@/entities/convocatoria'
+import type { FieldReviewItem } from '../model/field-review'
 import { apiRequest, type Page } from '@/shared/api'
 import type { AdminOrganization, AdminOrganizationOverview, AdminReportGroup, AdminUser, AdminUserOverview, AuditEvent, ListableRole, StatusChange } from '../model/admin'
 
@@ -12,6 +14,12 @@ const query = (params: Record<string, string | number | undefined>) => {
 
 /** Contract of identidad, organizaciones, auditoría and moderación for the admin panel. */
 export const adminApi = {
+  /** Academic fields the classifier left empty or unsure, least confident first. */
+  fieldReviewQueue: (page = 1, pageSize = 20) =>
+    apiRequest<Page<FieldReviewItem>>(`/admin/opportunities/field-review?${query({ page, pageSize })}`),
+  /** Sets the fields by hand: the classifier never changes them again. */
+  setOpportunityFields: (id: string, fields: OpportunityField[]) =>
+    apiRequest<void>(`/admin/opportunities/${id}/fields`, { method: 'PUT', body: { fields } }),
   listOrganizations: (page = 1, pageSize = 50) =>
     apiRequest<Page<AdminOrganization>>(`/admin/organizations?${query({ page, pageSize })}`),
   getOrganizationOverview: (id: string) => apiRequest<AdminOrganizationOverview>(`/admin/organizations/${id}/overview`),
