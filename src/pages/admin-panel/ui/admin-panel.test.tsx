@@ -532,7 +532,8 @@ describe('Panel de administración: áreas', () => {
     await expect.element(row('Study Scholarships')).toHaveTextContent('DAAD')
     await expect.element(row('Study Scholarships')).toHaveTextContent('Reglas')
     await expect.element(page.getByRole('combobox', { name: 'Área de Study Scholarships - Architecture', exact: true })).toHaveValue('engineering')
-    await expect.element(page.getByText('Lo que corrijas queda como manual', { exact: false })).toBeVisible()
+    await expect.element(page.getByText('Lo que guardes aquí queda fijo.', { exact: false })).toBeVisible()
+    expect(page.getByText(item('a1', '', [], 0).id.slice(0, 8)).elements()).toHaveLength(0)
   })
 
   it('guarda dos áreas y quita la fila', async () => {
