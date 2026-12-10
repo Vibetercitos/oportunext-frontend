@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import { OPPORTUNITY_LIMITS as LIMITS } from '@/entities/convocatoria'
 import { Alert, Button } from '@/shared/ui'
-import { extractPublicationFields, PUBLICATION_FIELDS, type PublicationFields, SOURCE_TEXT_LIMIT } from '../model/publication-fields'
+import { extractPublicationFields, publicationVenue, PUBLICATION_FIELDS, type PublicationFields, SOURCE_TEXT_LIMIT } from '../model/publication-fields'
 
 type Review = { fields: PublicationFields; place?: string; placeUnavailable?: boolean }
 
@@ -11,11 +11,12 @@ async function analyzePublication(file: File | null, text: string): Promise<{ re
   if (!source) return { message: 'No encontramos texto legible. Prueba otro afiche o pega el texto.' }
 
   const fields = extractPublicationFields(source)
+  const venue = publicationVenue(source)
   let placeUnavailable = false
-  const place = await recognizePlace(source).catch(() => {
+  const place = venue.context ? await recognizePlace(venue.context).catch(() => {
     placeUnavailable = true
     return undefined
-  })
+  }) : venue.place
   if (Object.keys(fields).length || place) return { review: { fields, place, placeUnavailable } }
   return { message: placeUnavailable
     ? 'No se pudo analizar el lugar ni encontrar otros datos claros. Puedes completar el formulario manualmente.'
