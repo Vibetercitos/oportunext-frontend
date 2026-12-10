@@ -489,7 +489,7 @@ describe('Distribución del panel de administración', () => {
 })
 
 describe('Panel de administración: áreas', () => {
-  const item = (id: string, title: string, fields: string[], confidence: number | null, source = 'fundacion_carolina') => ({
+  const item = (id: string, title: string, fields: string[], confidence: number | null, source = 'fundacion-carolina') => ({
     id: `${id}0000000-0000-4000-8000-000000000000`.slice(0, 36),
     title,
     institution: 'Fundación Carolina (España)',
