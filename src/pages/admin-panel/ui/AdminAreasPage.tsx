@@ -106,12 +106,9 @@ export function AdminAreasPage() {
           </span>
         )}
       </header>
-      <div className="flex min-h-[52px] flex-wrap items-center gap-2 border-b border-line bg-surface px-7 py-2 text-sm text-muted">
-        <span>Convocatorias que el modelo dejó sin área o con poca confianza.</span>
-        <span className="rounded-full bg-success-soft px-3 py-1 text-xs font-semibold text-success-text">
-          Lo que corrijas queda como manual: ni el clasificador ni la ingesta lo cambian
-        </span>
-      </div>
+      <p className="flex min-h-[52px] items-center border-b border-line bg-surface px-7 py-2 text-sm text-muted">
+        El modelo no tuvo claro el área de estas convocatorias. Lo que guardes aquí queda fijo.
+      </p>
       {error && (
         <div className="px-7 pt-4">
           <Alert tone="error">{error}</Alert>
@@ -167,7 +164,6 @@ export function AdminAreasPage() {
                           ) : (
                             <span className="font-bold text-ink">{item.title}</span>
                           )}
-                          <p className="font-mono text-xs text-faint">{item.id.slice(0, 8)}</p>
                         </div>
                       </div>
                     </td>
