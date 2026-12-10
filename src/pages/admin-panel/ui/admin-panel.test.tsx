@@ -7,6 +7,7 @@ import { renderRoute } from '@test/support/render-route'
 import { endSession, startSession } from '@/entities/session'
 import { configureApi } from '@/shared/api'
 import { API_URL } from '@/shared/config'
+import { AdminAreasPage } from './AdminAreasPage'
 import { AdminConvocatoriasPage } from './AdminConvocatoriasPage'
 import { AdminConvocatoriaDetailPage } from './AdminConvocatoriaDetailPage'
 import { AdminDenunciasPage } from './AdminDenunciasPage'
@@ -484,5 +485,79 @@ describe('Distribución del panel de administración', () => {
     expect(sidebar.bottom).toBeLessThanOrEqual(list.top + 1)
     expect(list.bottom).toBeLessThanOrEqual(detail.top + 1)
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
+  })
+})
+
+describe('Panel de administración: áreas', () => {
+  const item = (id: string, title: string, fields: string[], confidence: number | null) => ({
+    id,
+    title,
+    institution: 'Fundación Carolina (España)',
+    source: 'fundacion_carolina',
+    officialUrl: `https://www.fundacioncarolina.es/${id}`,
+    fields,
+    confidence,
+    modelVersion: confidence === null ? 'rules-v1' : 'fields-v1',
+    classifiedAt: '2026-12-10T19:51:00.000Z',
+  })
+
+  function areasBackend(items: ReturnType<typeof item>[]) {
+    const saved: { id: string; fields: string[] }[] = []
+    worker.use(
+      http.get(`${API_URL}/admin/opportunities/field-review`, () =>
+        HttpResponse.json({ items, total: items.length, page: 1, pageSize: 10 }),
+      ),
+      http.put(`${API_URL}/admin/opportunities/:id/fields`, async ({ params, request }) => {
+        saved.push({ id: String(params.id), ...((await request.json()) as { fields: string[] }) })
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    return saved
+  }
+
+  it('lista la cola con el área sugerida y la confianza', async () => {
+    areasBackend([item('a1', 'Convocatoria 2026', [], 0.31), item('a2', 'Research Grants in Germany', ['any_field'], null)])
+    await renderRoute(<AdminAreasPage />, { path: '/admin/areas' })
+
+    const first = page.getByRole('listitem').filter({ hasText: 'Convocatoria 2026' })
+    await expect.element(first).toHaveTextContent('Sin área')
+    await expect.element(first).toHaveTextContent('Confianza: 31 %')
+    await expect
+      .element(page.getByRole('listitem').filter({ hasText: 'Research Grants in Germany' }))
+      .toHaveTextContent('Confianza: Reglas')
+    await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('2 pendientes')
+  })
+
+  it('corrige el área: la envía al backend y la quita de la cola', async () => {
+    const saved = areasBackend([item('a1', 'Máster en Historia', ['humanities'], 0.42)])
+    await renderRoute(<AdminAreasPage />, { path: '/admin/areas' })
+
+    const editor = page.getByRole('group', { name: 'Área de Máster en Historia' })
+    await editor.getByRole('button', { name: 'Ciencias Sociales' }).click()
+    await page.getByRole('button', { name: 'Guardar área' }).click()
+
+    await expect.element(page.getByRole('status')).toHaveTextContent('Área guardada')
+    expect(saved).toEqual([{ id: 'a1', fields: ['humanities', 'social_sciences'] }])
+    await expect.element(page.getByText('No hay áreas por revisar.')).toBeVisible()
+  })
+
+  it('no deja elegir una tercera área y «Abierta a todas» va sola', async () => {
+    areasBackend([item('a1', 'Gerontología', ['medical_sciences', 'social_sciences'], 0.4)])
+    await renderRoute(<AdminAreasPage />, { path: '/admin/areas' })
+
+    const editor = page.getByRole('group', { name: 'Área de Gerontología' })
+    await editor.getByRole('button', { name: 'Ciencias Naturales' }).click()
+    await expect.element(page.getByText('Máximo 2 áreas')).toBeVisible()
+    await expect.element(editor.getByRole('button', { name: 'Ciencias Naturales' })).toHaveAttribute('aria-pressed', 'false')
+
+    await editor.getByRole('button', { name: 'Abierta a todas las carreras' }).click()
+    await expect.element(editor.getByRole('button', { name: 'Abierta a todas las carreras' })).toHaveAttribute('aria-pressed', 'true')
+    await expect.element(editor.getByRole('button', { name: 'Ciencias de la Salud' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('cola vacía: lo dice', async () => {
+    areasBackend([])
+    await renderRoute(<AdminAreasPage />, { path: '/admin/areas' })
+    await expect.element(page.getByText('No hay áreas por revisar.')).toBeVisible()
   })
 })

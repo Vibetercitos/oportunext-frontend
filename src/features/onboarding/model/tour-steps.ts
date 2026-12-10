@@ -12,7 +12,7 @@ export type TourStep = {
 export const TOUR_STEPS: Record<OnboardingRole, readonly TourStep[]> = {
   volunteer: [
     { title: 'Encuentra oportunidades', description: 'Busca por tema, carrera o país. Prueba una búsqueda para descubrir convocatorias que te interesen.', path: ROUTES.search, target: 'tour-search', destination: 'Ir a Descubrir' },
-    { title: 'Ajusta los resultados', description: 'Usa las causas y los filtros para acotar la lista. También puedes cambiar entre lista, mapa y calendario.', path: ROUTES.search, target: 'tour-filters', destination: 'Ir a Descubrir' },
+    { title: 'Ajusta los resultados', description: 'Usa las causas, las áreas y los filtros para acotar la lista. También puedes cambiar entre lista, mapa y calendario.', path: ROUTES.search, target: 'tour-filters', destination: 'Ir a Descubrir' },
     { title: 'Prepara tu perfil', description: 'Abre la edición para ver los datos que faltan. Tu perfil se marca completo solo cuando guardas los datos requeridos.', path: ROUTES.profile, target: 'tour-edit-profile', destination: 'Ir a Mi perfil' },
     { title: 'Sigue tus postulaciones', description: 'Aquí verás el estado de tus postulaciones. Puedes volver a Descubrir y postular cuando quieras.', path: ROUTES.myApplications, target: 'tour-applications', destination: 'Ir a Mis postulaciones' },
   ],

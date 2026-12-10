@@ -24,6 +24,15 @@ export {
   TIME_SLOTS,
   type TimeSlot,
 } from './model/opportunity'
+export {
+  FIELD_LABEL,
+  fieldsOf,
+  MAX_FIELDS,
+  OPPORTUNITY_FIELDS,
+  type OpportunityField,
+  toggleField,
+} from './model/field'
+export { FieldBadges, type FieldBadgesProps } from './ui/FieldBadges'
 export { OpportunityCard, type OpportunityCardProps } from './ui/OpportunityCard'
 export { OpportunityCover, type OpportunityCoverProps } from './ui/OpportunityCover'
 export { OpportunityStatusBadge } from './ui/OpportunityStatusBadge'

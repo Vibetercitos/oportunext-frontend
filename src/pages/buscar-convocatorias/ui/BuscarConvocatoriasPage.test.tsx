@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
-import { createSearchBackend, fakeOpportunity, type SearchBackend, WANCHAQ } from '@test/msw/search-backend'
+import {
+  createSearchBackend,
+  type FakeOpportunity,
+  fakeOpportunity,
+  type SearchBackend,
+  WANCHAQ,
+} from '@test/msw/search-backend'
 import { worker } from '@test/msw/worker'
 import { renderRoute } from '@test/support/render-route'
 import { endSession, startSession } from '@/entities/session'
@@ -254,6 +260,69 @@ function recommended(title: string) {
   })
   return opportunity
 }
+
+describe('Área académica', () => {
+  const beca = (title: string, fields: FakeOpportunity['fields']) =>
+    fakeOpportunity({
+      title,
+      origin: 'external',
+      type: 'scholarship',
+      organization: null,
+      institutionName: 'Fundación Carolina',
+      category: null,
+      point: null,
+      place: null,
+      districtCode: null,
+      fields,
+    })
+
+  beforeEach(() => {
+    backend = createSearchBackend([
+      fakeOpportunity({ title: 'Apoyo escolar', category: 'education' }),
+      beca('Máster en Salud Pública', ['medical_sciences']),
+      beca('Máster en Historia', ['humanities']),
+      beca('Doctorado 2026', ['any_field']),
+      beca('Convocatoria sin área', []),
+    ])
+    worker.use(...backend.handlers)
+  })
+
+  it('filtra por área, lo guarda en la URL y lo envía a la API; «Abierta a todas» entra siempre', async () => {
+    const { router } = await render(`${ROUTES.search}?type=scholarship`)
+    await page.getByRole('group', { name: 'Área académica' }).getByRole('button', { name: 'Ciencias de la Salud' }).click()
+
+    await expect.poll(() => lastRequest().get('field')).toBe('medical_sciences')
+    expect(lastRequest().get('type')).toBe('scholarship')
+    await expect.poll(cardTitles).toEqual(['Doctorado 2026', 'Máster en Salud Pública'])
+    expect(router.state.location.search).toBe('?type=scholarship&field=medical_sciences')
+    await expect
+      .element(page.getByRole('article', { name: 'Máster en Salud Pública' }).getByRole('list', { name: 'Área académica' }))
+      .toHaveTextContent('Ciencias de la Salud')
+  })
+
+  it('con solo voluntariados no muestra las áreas ni las envía', async () => {
+    await render(`${ROUTES.search}?type=volunteering&field=humanities`)
+    await expect.element(page.getByRole('group', { name: 'Causas de voluntariado' })).toBeVisible()
+    expect(page.getByRole('group', { name: 'Área académica' }).elements()).toHaveLength(0)
+    await expect.poll(() => lastRequest().has('field')).toBe(false)
+  })
+
+  it('con solo becas oculta las causas y no envía la causa elegida', async () => {
+    await render(`${ROUTES.search}?category=education`)
+    await page.getByRole('group', { name: 'Tipo de oportunidad' }).getByRole('button', { name: 'Beca' }).click()
+
+    await expect.poll(() => lastRequest().get('type')).toBe('scholarship')
+    expect(lastRequest().has('category')).toBe(false)
+    expect(page.getByRole('group', { name: 'Causas de voluntariado' }).elements()).toHaveLength(0)
+  })
+
+  it('«Limpiar» también quita las áreas', async () => {
+    await render(`${ROUTES.search}?type=scholarship&field=humanities`)
+    await expect.poll(() => lastRequest().get('field')).toBe('humanities')
+    await page.getByRole('button', { name: 'Limpiar', exact: true }).click()
+    await expect.poll(() => lastRequest().has('field')).toBe(false)
+  })
+})
 
 describe('Recomendadas para ti', () => {
   it('Ver recomendaciones: cada una con su afinidad, razones y advertencias', async () => {

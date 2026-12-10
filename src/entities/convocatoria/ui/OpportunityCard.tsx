@@ -1,4 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react'
+import { fieldsOf } from '../model/field'
+import { FieldBadges } from './FieldBadges'
 import { generatePath, Link } from 'react-router'
 import { CATEGORY_META, categoryOf } from '@/entities/categoria/@x/convocatoria'
 import { ROUTES } from '@/shared/config'
@@ -76,6 +78,7 @@ export function OpportunityCard({ opportunity, variant = 'compact', number, refe
             {opportunity.organization?.name ?? opportunity.institutionName ?? 'Institución externa'}
             {when ? ` · ${when}` : ''}
           </p>
+          {opportunity.origin === 'external' && <FieldBadges fields={fieldsOf(opportunity)} className="mt-2" />}
           {variant === 'featured' && opportunity.schedule && (
             <p className="mt-2 text-sm leading-6 text-muted">{opportunity.schedule}</p>
           )}

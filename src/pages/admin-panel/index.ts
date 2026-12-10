@@ -1,5 +1,6 @@
 export { AdminConvocatoriasPage } from './ui/AdminConvocatoriasPage'
 export { AdminConvocatoriaDetailPage } from './ui/AdminConvocatoriaDetailPage'
+export { AdminAreasPage } from './ui/AdminAreasPage'
 export { AdminDenunciasPage } from './ui/AdminDenunciasPage'
 export { AdminOrganizacionesPage } from './ui/AdminOrganizacionesPage'
 export { AdminUsuariosPage } from './ui/AdminUsuariosPage'

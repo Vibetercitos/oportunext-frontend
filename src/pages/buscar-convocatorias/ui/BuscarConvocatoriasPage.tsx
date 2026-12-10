@@ -15,6 +15,7 @@ import {
   hasFilters,
   paramsFrom,
   type SearchFilters,
+  showsCauses,
 } from '../model/search-filters'
 import { DeadlineCalendar } from './DeadlineCalendar'
 import { OpportunitiesMap } from './OpportunitiesMap'
@@ -245,8 +246,9 @@ export function BuscarConvocatoriasPage() {
         </Button>
       </form>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <div role="group" aria-label="Causas de voluntariado" data-onboarding-target="tour-filters" className="flex flex-wrap gap-2">
+      <div data-onboarding-target="tour-filters" className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        {showsCauses(filters.types) ? (
+        <div role="group" aria-label="Causas de voluntariado" className="flex flex-wrap gap-2">
           <Chip
             selected={filters.categories.length === 0}
             aria-pressed={filters.categories.length === 0}
@@ -279,6 +281,9 @@ export function BuscarConvocatoriasPage() {
             )
           })}
         </div>
+        ) : (
+          <p className="text-sm text-muted">Filtra por área en «Afinar».</p>
+        )}
         {viewToggle}
       </div>
 

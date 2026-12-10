@@ -11,6 +11,7 @@ const NAV = [
   { label: 'Convocatorias', to: '/admin/opportunities', key: 'opportunities' },
   { label: 'Usuarios', to: '/admin/users', key: 'users' },
   { label: 'Denuncias', to: '/admin/reports', key: 'reports' },
+  { label: 'Áreas', to: '/admin/areas', key: 'areas' },
 ] as const
 
 type Counts = Partial<Record<(typeof NAV)[number]['key'], number>>
@@ -22,6 +23,7 @@ function NavIcon({ kind }: { kind: (typeof NAV)[number]['key'] }) {
     {kind === 'opportunities' && <><rect x="4" y="3" width="16" height="18" rx="1" /><path d="M4 8h16M8 12h8" /></>}
     {kind === 'users' && <><circle cx="12" cy="8" r="3" /><path d="M5 21v-2a7 7 0 0 1 14 0v2" /></>}
     {kind === 'reports' && <><path d="M5 21V4m0 1c3-3 5 2 8 0s5-1 6 0v12c-3-2-5 1-8 0s-4-1-6 0" /></>}
+    {kind === 'areas' && <><path d="M4 6l8-3 8 3-8 3-8-3zM4 12l8 3 8-3M4 18l8 3 8-3" /></>}
   </svg>
 }
 

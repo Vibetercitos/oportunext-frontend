@@ -1,5 +1,13 @@
 import { CATEGORY_VALUES, type CategoryValue } from '@/entities/categoria'
-import { type Modality, OPPORTUNITY_TYPES, type OpportunityType, TIME_SLOTS, type TimeSlot } from '@/entities/convocatoria'
+import {
+  type Modality,
+  OPPORTUNITY_FIELDS,
+  OPPORTUNITY_TYPES,
+  type OpportunityField,
+  type OpportunityType,
+  TIME_SLOTS,
+  type TimeSlot,
+} from '@/entities/convocatoria'
 
 export const RADII_KM = [5, 10, 25, 50] as const
 export type RadiusKm = (typeof RADII_KM)[number]
@@ -12,6 +20,8 @@ export interface SearchFilters {
   categories: CategoryValue[]
   modalities: Modality[]
   types: OpportunityType[]
+  /** Academic fields (`field`); only for external opportunities. */
+  fields: OpportunityField[]
   timeSlots: TimeSlot[]
   department: string
   province: string
@@ -36,6 +46,7 @@ export function filtersFrom(params: URLSearchParams): SearchFilters {
     categories: listOf(params, 'category', CATEGORY_VALUES),
     modalities: listOf(params, 'modality', MODALITIES),
     types: listOf(params, 'type', OPPORTUNITY_TYPES),
+    fields: listOf(params, 'field', OPPORTUNITY_FIELDS),
     timeSlots: listOf(params, 'timeSlot', TIME_SLOTS),
     department: params.get('department') ?? '',
     province: params.get('province') ?? '',
@@ -55,6 +66,7 @@ export function paramsFrom(filters: SearchFilters): URLSearchParams {
   if (filters.categories.length) params.set('category', filters.categories.join(','))
   if (filters.modalities.length) params.set('modality', filters.modalities.join(','))
   if (filters.types.length) params.set('type', filters.types.join(','))
+  if (filters.fields.length) params.set('field', filters.fields.join(','))
   if (filters.timeSlots.length) params.set('timeSlot', filters.timeSlots.join(','))
   if (filters.department) params.set('department', filters.department)
   if (filters.province) params.set('province', filters.province)
@@ -65,6 +77,16 @@ export function paramsFrom(filters: SearchFilters): URLSearchParams {
   if (filters.view !== 'lista') params.set('view', filters.view)
   if (filters.view === 'calendario' && filters.month) params.set('mes', filters.month)
   return params
+}
+
+/** Only volunteering chosen: native opportunities have no academic field. */
+export function onlyVolunteering(types: readonly OpportunityType[]): boolean {
+  return types.length > 0 && types.every((type) => type === 'volunteering')
+}
+
+/** Causes apply to volunteering: shown with no type chosen or when volunteering is among them. */
+export function showsCauses(types: readonly OpportunityType[]): boolean {
+  return types.length === 0 || types.includes('volunteering')
 }
 
 /** Current month in Lima (YYYY-MM), the calendar's default. */
@@ -102,6 +124,8 @@ export function apiQueryFrom(
 ): string | null {
   const params = paramsFrom({ ...filters, near: false, view: 'lista', ...(filters.view === 'calendario' && { page: 1 }) })
   params.set('pageSize', String(pageSize))
+  if (onlyVolunteering(filters.types)) params.delete('field')
+  if (!showsCauses(filters.types)) params.delete('category')
   // With a place, virtual ones come only if the «Virtual» modality is chosen.
   if (filters.department && filters.modalities.includes('remote')) params.set('includeRemote', 'true')
   if (filters.view === 'calendario') {
@@ -129,6 +153,7 @@ export function hasFilters(filters: SearchFilters): boolean {
     filters.categories.length > 0 ||
     filters.modalities.length > 0 ||
     filters.types.length > 0 ||
+    filters.fields.length > 0 ||
     filters.timeSlots.length > 0 ||
     filters.department !== '' ||
     filters.near
