@@ -99,6 +99,8 @@ export function createAdminBackend() {
   }).filter((group) => group.count > 0)
 
   const handlers = [
+    // Before /admin/opportunities/:id, which would match "field-review". Empty by default (menu counter).
+    http.get(url('/admin/opportunities/field-review'), ({ request }) => HttpResponse.json(page([], request))),
     http.get(url('/admin/organizations/:id/overview'), ({ params }) => {
       const organization = organizations.find((item) => item.id === params.id)
       if (!organization) return HttpResponse.json({ code: 'NOT_FOUND' }, { status: 404 })

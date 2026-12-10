@@ -15,6 +15,20 @@ export interface FieldReviewItem {
   classifiedAt: string | null
 }
 
+/** Friendly names of the ingestion sources; an unknown code is shown as is. */
+export const SOURCE_LABEL: Record<string, string> = {
+  fundacion_carolina: 'Fundación Carolina',
+  erasmus_mundus: 'Erasmus Mundus',
+  daad: 'DAAD',
+  pronabec: 'PRONABEC',
+  prociencia: 'PROCIENCIA',
+}
+
+export function sourceLabel(source: string | null): string {
+  return source ? (SOURCE_LABEL[source] ?? source) : '—'
+}
+
+/** 0.17 → "0,17"; null (keyword rules only) → "Reglas". */
 export function confidenceLabel(confidence: number | null): string {
-  return confidence === null ? 'Reglas' : `${Math.round(confidence * 100)} %`
+  return confidence === null ? 'Reglas' : confidence.toFixed(2).replace('.', ',')
 }
