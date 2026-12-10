@@ -53,7 +53,10 @@ export interface OpportunityFormProps {
   onSaved: (opportunity: Opportunity, action: 'draft' | 'published') => void
   renderImages: (slot: ImagesSlot) => ReactNode
   renderLocation: (slot: LocationSlot) => ReactElement
+  renderImport?: (apply: (fields: ImportedFields) => number) => ReactNode
 }
+
+type ImportedFields = Partial<Pick<OpportunityFormValues, 'startDate' | 'endDate' | 'slots' | 'schedule' | 'requirements'>>
 
 function TextArea({
   label,
@@ -103,6 +106,7 @@ export function OpportunityForm({
   onSaved,
   renderImages,
   renderLocation,
+  renderImport,
 }: OpportunityFormProps) {
   const [saved, setSaved] = useState(opportunity)
   const [place, setPlace] = useState<string | null>(
@@ -123,6 +127,7 @@ export function OpportunityForm({
     clearErrors,
     trigger,
     getValues,
+    setValue,
     formState: { errors },
   } = useForm<OpportunityFormValues>({
     resolver: zodResolver(opportunityFormSchema),
@@ -196,9 +201,25 @@ export function OpportunityForm({
     }
   }
 
+  function applyImport(fields: ImportedFields) {
+    const current = getValues()
+    const start = current.startDate || fields.startDate
+    const end = current.endDate || fields.endDate
+    let filled = 0
+    for (const field of ['startDate', 'endDate', 'slots', 'schedule', 'requirements'] as const) {
+      const value = fields[field]
+      if (!value || current[field].trim()) continue
+      if ((field === 'startDate' || field === 'endDate') && start && end && start > end) continue
+      setValue(field, value, { shouldDirty: true, shouldValidate: true })
+      filled++
+    }
+    return filled
+  }
+
   return (
-    <div className="mt-7 grid gap-6 lg:grid-cols-[1fr_380px]">
-      <form className="grid gap-5" noValidate onSubmit={publish}>
+    <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <form className="grid min-w-0 grid-cols-1 gap-5" noValidate onSubmit={publish}>
+        {renderImport?.(applyImport)}
         <section className="rounded-xl border border-line bg-surface p-7">
           <SectionHeader
             number={1}
