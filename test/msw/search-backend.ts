@@ -153,6 +153,7 @@ export function createSearchBackend(opportunities: FakeOpportunity[] = []) {
       const modalities = list(params, 'modality')
       const slots = list(params, 'timeSlot')
       const types = list(params, 'type')
+      const fields = list(params, 'field')
       const deadlineFrom = params.get('deadlineFrom')
       const deadlineTo = params.get('deadlineTo')
       const area = params.get('district') ?? params.get('province') ?? params.get('department')
@@ -165,6 +166,8 @@ export function createSearchBackend(opportunities: FakeOpportunity[] = []) {
         .filter((o) => !modalities.length || (o.modality && modalities.includes(o.modality)))
         .filter((o) => !slots.length || o.timeSlots.some((slot) => slots.includes(slot)))
         .filter((o) => !types.length || types.includes(o.type))
+        // Like the backend: shares a field, or is open to any field; [] never matches.
+        .filter((o) => !fields.length || (o.fields ?? []).some((f) => f === 'any_field' || fields.includes(f)))
         .filter((o) => !deadlineFrom || !deadlineTo || (o.endDate !== null && o.endDate >= deadlineFrom && o.endDate <= deadlineTo))
         .filter(
           (o) =>

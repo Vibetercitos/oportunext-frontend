@@ -100,6 +100,32 @@ describe('Detalle de una convocatoria', () => {
     await expect.element(page.getByText(/cupos/i)).not.toBeInTheDocument()
   })
 
+  it('muestra el área de una beca y enlaza a más becas de esa área', async () => {
+    const beca = fakeOpportunity({ title: 'Máster en Salud Pública', origin: 'external', type: 'scholarship', organization: null, institutionName: 'Fundación Carolina', officialUrl: 'https://www.fundacioncarolina.es/1', point: null, place: null, fields: ['medical_sciences', 'social_sciences'] })
+    backend.state.opportunities.push(beca)
+
+    await render(beca.id)
+
+    await expect.element(page.getByRole('list', { name: 'Área académica' })).toHaveTextContent('Ciencias de la SaludCiencias Sociales')
+    const more = page.getByRole('navigation', { name: 'Más de esta área' })
+    await expect.element(more).toHaveTextContent('Más becas de esta área')
+    await expect
+      .element(more.getByRole('link', { name: 'Ciencias de la Salud →' }))
+      .toHaveAttribute('href', `${ROUTES.search}?type=scholarship&field=medical_sciences`)
+    expect(page.getByText('¿No corresponde?').elements()).toHaveLength(0)
+  })
+
+  it('sin área no muestra la fila ni el bloque de más becas', async () => {
+    const beca = fakeOpportunity({ title: 'Convocatoria 2026', origin: 'external', type: 'scholarship', organization: null, institutionName: 'PRONABEC', officialUrl: 'https://www.gob.pe/beca', point: null, place: null, fields: [] })
+    backend.state.opportunities.push(beca)
+
+    await render(beca.id)
+
+    await expect.element(page.getByRole('link', { name: 'Postular en el sitio oficial' })).toBeVisible()
+    expect(page.getByRole('list', { name: 'Área académica' }).elements()).toHaveLength(0)
+    expect(page.getByRole('navigation', { name: 'Más de esta área' }).elements()).toHaveLength(0)
+  })
+
   it('Convocatoria que ya no está disponible: avisa y ofrece volver a buscar', async () => {
     await render('00000000-0000-4000-8000-999999999999')
     await expect.element(page.getByRole('status')).toHaveTextContent('Esta convocatoria ya no está disponible')
