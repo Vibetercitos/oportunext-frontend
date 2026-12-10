@@ -5,28 +5,33 @@ import { extractPublicationFields, publicationVenue, PUBLICATION_FIELDS, type Pu
 
 type Review = { fields: PublicationFields; place?: string; placeUnavailable?: boolean }
 
-async function analyzePublication(file: File | null, text: string): Promise<{ review: Review } | { message: string }> {
-  const { recognizePoster, recognizePlace } = await import('../model/publication-models')
-  const source = (file ? await recognizePoster(file) : text.trim()).slice(0, SOURCE_TEXT_LIMIT)
-  if (!source) return { message: 'No encontramos texto legible. Prueba otro afiche o pega el texto.' }
+async function readPoster(file: File) {
+  const { recognizePoster } = await import('../model/publication-models')
+  return (await recognizePoster(file)).slice(0, SOURCE_TEXT_LIMIT)
+}
+
+async function analyzePublication(text: string): Promise<{ review: Review } | { message: string }> {
+  const source = text.trim()
+  if (!source) return { message: 'No encontramos texto legible en el afiche.' }
 
   const fields = extractPublicationFields(source)
   const venue = publicationVenue(source)
   let placeUnavailable = false
-  const place = venue.context ? await recognizePlace(venue.context).catch(() => {
+  const place = venue.context ? await import('../model/publication-models').then(({ recognizePlace }) => recognizePlace(venue.context)).catch(() => {
     placeUnavailable = true
     return undefined
   }) : venue.place
   if (Object.keys(fields).length || place) return { review: { fields, place, placeUnavailable } }
   return { message: placeUnavailable
     ? 'No se pudo analizar el lugar ni encontrar otros datos claros. Puedes completar el formulario manualmente.'
-    : 'No encontramos datos claros. Puedes completar el formulario manualmente.' }
+    : 'No encontramos datos claros. Revisa el texto o completa el formulario manualmente.' }
 }
 
 export function PublicationImport({ onApply }: { onApply: (fields: PublicationFields) => number }) {
   const id = useId()
   const fileInput = useRef<HTMLInputElement>(null)
   const [text, setText] = useState('')
+  const [posterText, setPosterText] = useState<string | null>(null)
   const [poster, setPoster] = useState<{ file: File; url: string } | null>(null)
   const [previewFailed, setPreviewFailed] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -52,21 +57,29 @@ export function PublicationImport({ onApply }: { onApply: (fields: PublicationFi
       return
     }
     setPreviewFailed(false)
+    setPosterText(null)
     setPoster({ file, url: URL.createObjectURL(file) })
     resetReview()
   }
 
   async function analyze() {
     resetReview()
-    const file = poster?.file ?? null
+    const fileToRead = posterText === null ? poster?.file : undefined
+    let source = posterText ?? text
+    let detected: string | null = null
     setBusy(true)
     try {
-      const result = await analyzePublication(file, text)
+      if (fileToRead) {
+        source = await readPoster(fileToRead)
+        detected = source
+      }
+      const result = await analyzePublication(source)
       if ('review' in result) setReview(result.review)
       else setNotice({ tone: 'info', text: result.message })
     } catch {
       setNotice({ tone: 'error', text: 'No pudimos leer el afiche. Prueba otro archivo, pega el texto o completa el formulario manualmente.' })
     }
+    if (detected !== null) setPosterText(detected)
     setBusy(false)
   }
 
@@ -80,6 +93,7 @@ export function PublicationImport({ onApply }: { onApply: (fields: PublicationFi
   }
 
   const fields = Object.keys(review?.fields ?? {}) as (keyof PublicationFields)[]
+  const hasPosterText = posterText !== null
 
   return (
     <details className="min-w-0 rounded-xl border border-line bg-surface p-4 sm:p-7">
@@ -123,6 +137,7 @@ export function PublicationImport({ onApply }: { onApply: (fields: PublicationFi
             {poster && (
               <Button fullWidth={false} variant="ghost" disabled={busy} onClick={() => {
                 setPoster(null)
+                setPosterText(null)
                 resetReview()
                 document.getElementById(`${id}-pick`)?.focus()
               }}>
@@ -160,9 +175,11 @@ export function PublicationImport({ onApply }: { onApply: (fields: PublicationFi
           </div>
         )}
         {notice && <Alert tone={notice.tone}>{notice.text}</Alert>}
-        <Button fullWidth={false} className="w-full sm:w-auto sm:justify-self-start" loading={busy} loadingText="Analizando…" disabled={!poster && !text.trim()} onClick={() => void analyze()}>
-          Analizar publicación
-        </Button>
+        {!hasPosterText && (
+          <Button fullWidth={false} className="w-full sm:w-auto sm:justify-self-start" loading={busy} loadingText="Analizando…" disabled={!poster && !text.trim()} onClick={() => void analyze()}>
+            Analizar publicación
+          </Button>
+        )}
         {review && (fields.length > 0 || review.place) && (
           <div className="grid gap-3 rounded-lg border border-line bg-paper p-4">
             <h2 className="font-semibold text-ink">Sugerencias para revisar</h2>
@@ -178,6 +195,41 @@ export function PublicationImport({ onApply }: { onApply: (fields: PublicationFi
             {review.placeUnavailable && <p className="text-sm text-muted">No pudimos analizar el lugar. Puedes indicarlo manualmente.</p>}
             {fields.length > 0 && <Button fullWidth={false} className="justify-self-start" onClick={apply}>Aplicar a campos vacíos</Button>}
           </div>
+        )}
+        {hasPosterText && (
+          <details key={poster?.url} className="min-w-0 border-t border-line pt-2">
+            <summary className="focus-ring w-fit cursor-pointer rounded-sm py-2 text-sm font-semibold text-brand-deep hover:underline">
+              Corregir texto detectado
+            </summary>
+            <div className="mt-2 grid gap-2">
+              <label htmlFor={`${id}-detected`} className="text-sm font-semibold text-ink">Texto detectado en el afiche</label>
+              <p id={`${id}-text-hint`} className="text-sm text-muted">La lectura automática puede contener errores. Corrige o añade lo que falte y vuelve a analizar.</p>
+              <textarea
+                id={`${id}-detected`}
+                aria-describedby={`${id}-text-hint`}
+                className="focus-ring min-h-48 w-full resize-y rounded-sm border border-line px-4 py-3 text-sm leading-relaxed text-ink disabled:bg-paper sm:min-h-56"
+                placeholder="Escribe los datos que ves en el afiche"
+                maxLength={SOURCE_TEXT_LIMIT}
+                disabled={busy}
+                value={posterText}
+                onChange={(event) => {
+                  setPosterText(event.target.value)
+                  resetReview()
+                }}
+              />
+              <Button variant="outline" fullWidth={false} className="w-full sm:w-auto sm:justify-self-start" loading={busy} loadingText="Analizando…" disabled={!posterText.trim()} onClick={() => void analyze()}>
+                Volver a analizar texto
+              </Button>
+            </div>
+          </details>
+        )}
+        {hasPosterText && notice?.tone === 'info' && !review && (
+          <Button variant="ghost" fullWidth={false} className="justify-self-start" onClick={(event) => {
+            const title = event.currentTarget.form?.elements.namedItem('title')
+            if (title instanceof HTMLElement) title.focus()
+          }}>
+            Completar formulario manualmente
+          </Button>
         )}
       </div>
     </details>

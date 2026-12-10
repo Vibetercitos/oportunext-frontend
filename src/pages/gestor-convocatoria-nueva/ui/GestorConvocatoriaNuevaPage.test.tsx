@@ -93,6 +93,32 @@ describe('Nueva convocatoria (página)', () => {
     expect(backend.all()).toEqual([])
   })
 
+  it('permite corregir el texto detectado y extraer de nuevo sin repetir el OCR', async () => {
+    vi.mocked(recognizePoster).mockResolvedValue('Voluntarios\nLUNES VIERNES\nDE Y DE\nAGO. AGO.')
+    await renderRoute(<GestorConvocatoriaNuevaPage />, bothRoutes(ROUTES.newOpportunity))
+    await page.getByText('Importar desde una publicación', { exact: true }).click()
+    await page.getByLabelText('Afiche (JPG, PNG o WebP, hasta 5 MB)').upload(new File(['fixture'], 'afiche.webp', { type: 'image/webp' }))
+    await page.getByRole('button', { name: 'Analizar publicación' }).click()
+
+    const detectedText = page.getByLabelText('Texto detectado en el afiche')
+    await expect.element(page.getByText(/No encontramos datos claros/)).toBeVisible()
+    await expect.element(detectedText).not.toBeVisible()
+    await page.getByRole('button', { name: 'Completar formulario manualmente' }).click()
+    await expect.element(page.getByLabelText('Título *')).toHaveFocus()
+    await page.getByText('Corregir texto detectado', { exact: true }).click()
+    await expect.element(detectedText).toHaveValue('Voluntarios\nLUNES VIERNES\nDE Y DE\nAGO. AGO.')
+    await detectedText.fill('Inicio: 17/08/2026\nLugar: Palacio de la Cultura\nHorario: 8:00 a.m.')
+    await page.getByRole('button', { name: 'Volver a analizar texto' }).click()
+    await expect.element(page.getByText('Palacio de la Cultura', { exact: true })).toBeVisible()
+    await detectedText.fill('Inicio: 17/08/2026\nLugar: Palacio de la Cultura\nHorario: 9:00 a.m.')
+    await expect.element(page.getByRole('button', { name: 'Aplicar a campos vacíos' })).not.toBeInTheDocument()
+    await page.getByRole('button', { name: 'Volver a analizar texto' }).click()
+    await page.getByRole('button', { name: 'Aplicar a campos vacíos' }).click()
+    await expect.element(page.getByLabelText('Horario *')).toHaveValue('9:00 a.m.')
+    expect(recognizePoster).toHaveBeenCalledTimes(1)
+    expect(backend.all()).toEqual([])
+  })
+
   it('al guardar el borrador pasa a su URL de edición y conserva lo escrito', async () => {
     const { router } = await renderRoute(<GestorConvocatoriaNuevaPage />, bothRoutes(ROUTES.newOpportunity))
     await page.getByLabelText('Título *').fill('Taller de lectura')
