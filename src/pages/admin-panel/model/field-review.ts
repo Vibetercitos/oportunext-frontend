@@ -15,9 +15,12 @@ export interface FieldReviewItem {
   classifiedAt: string | null
 }
 
-/** Friendly names of the ingestion sources; an unknown code is shown as is. */
+/**
+ * Friendly names of the ingestion sources, by the codes the backend stores
+ * (they mix hyphens and underscores); an unknown code is shown as is.
+ */
 export const SOURCE_LABEL: Record<string, string> = {
-  fundacion_carolina: 'Fundación Carolina',
+  'fundacion-carolina': 'Fundación Carolina',
   erasmus_mundus: 'Erasmus Mundus',
   daad: 'DAAD',
   pronabec: 'PRONABEC',
