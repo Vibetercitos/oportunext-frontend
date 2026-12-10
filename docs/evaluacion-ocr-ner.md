@@ -20,3 +20,12 @@ Las pruebas unitarias y de interfaz usan ejemplos sintéticos. No sustituyen el 
 Chromium 153, build de producción servido con `npm run preview`. Un afiche WebP **sintético** decía «Voluntariado en Arequipa» y «Cupos: 17». Tesseract devolvió ambas líneas sin cambios (CER 0 en este único ejemplo). El modelo NER identificó «Arequipa» como lugar.
 
 Tiempos observados en una ejecución de escritorio con caché vacía: OCR **1,10 s**, primera inferencia NER incluida la descarga **15,19 s**, segunda inferencia NER en la misma pestaña **31 ms**. Son tiempos de una prueba individual, no estimaciones para móviles ni para el corpus real.
+
+## Prueba exploratoria con dos afiches municipales
+
+| Afiche | Sugerencias sin editar | Limitaciones observadas |
+| --- | --- | --- |
+| Puente Piedra | 8:00 a. m., DNI físico y dos fotos tamaño carnet. | El OCR omitió los días y la sede. Al añadirlos al texto detectado y volver a analizar, el formulario recibió las fechas del 17 y el 28 de agosto de 2026; «Palacio de la Cultura - Piso 1» se mostró como referencia. |
+| Magdalena del Mar | Periodo del 3/11/2025 al 30/04/2026, horario de lunes a viernes y parte de los requisitos. | Hubo errores de transcripción en requisitos y no se sugirió una sede. El plazo de entrega de documentos no se confundió con el periodo. |
+
+Estos afiches se usaron para ajustar el extractor; no son un conjunto de evaluación independiente. Al medir resultados automáticos, no mezclar las sugerencias previas a la edición con las obtenidas tras corregir el texto detectado.
