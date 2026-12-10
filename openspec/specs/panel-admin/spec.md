@@ -148,3 +148,34 @@ El sistema SHALL mostrar el registro de auditoría del usuario en páginas, con 
 #### Scenario: Cambiar de usuario
 - **WHEN** el administrador selecciona otro usuario
 - **THEN** el registro comienza en la primera página de ese usuario
+
+### Requirement: Revisión del área académica
+El panel del administrador SHALL ofrecer la pantalla «Áreas». Lista, paginada, la cola de revisión del backend: las oportunidades externas sin área o con confianza baja, de la menor confianza a la mayor. De cada una muestra el título, la institución, el área sugerida y la confianza, y enlaza a la página oficial. El administrador SHALL poder fijar 1 o 2 áreas, o «Abierta a todas las carreras» sola; al guardar, la oportunidad sale de la cola.
+
+#### Scenario: Corregir un área
+- **WHEN** el administrador elige «Ciencias Sociales» para una oportunidad de la cola y guarda
+- **THEN** se envía `PUT /admin/opportunities/:id/fields` con `{ "fields": ["social_sciences"] }`, se confirma el cambio y la oportunidad deja de aparecer
+
+#### Scenario: Selección inválida
+- **WHEN** el administrador intenta elegir una tercera área, o «Abierta a todas las carreras» junto con otra
+- **THEN** la interfaz no lo permite y explica la regla
+
+#### Scenario: Cola vacía
+- **WHEN** no hay oportunidades por revisar
+- **THEN** la pantalla lo dice
+
+### Requirement: Revisión de áreas en tabla
+La revisión de áreas SHALL mostrar la cola como una tabla con el estilo de «Convocatorias»: una fila por convocatoria, con su fuente, la sugerencia del modelo, la confianza y el área correcta, y la acción «Guardar». El ítem «Áreas» del menú SHALL mostrar el número de pendientes.
+
+#### Scenario: Ver la tabla
+- **WHEN** el administrador abre «Áreas» con dos convocatorias en la cola
+- **THEN** ve una fila por convocatoria con su título (que enlaza a la página oficial), su fuente, la sugerencia, la confianza (barra y número, o «Reglas» si no hay) y el desplegable del área correcta
+- **AND** el encabezado dice «2 pendientes» y muestra la versión del modelo, y una línea avisa que lo guardado queda fijo
+
+#### Scenario: Dos áreas
+- **WHEN** el administrador elige «Ciencias de la Salud», pulsa «+ 2.ª área», elige «Ciencias Sociales» y guarda
+- **THEN** se envía `{ "fields": ["medical_sciences", "social_sciences"] }` y la fila sale de la tabla
+
+#### Scenario: Abierta a todas sola
+- **WHEN** el área correcta elegida es «Abierta a todas las carreras»
+- **THEN** no se ofrece una segunda área, y la segunda nunca ofrece la primera ni «Abierta a todas»
