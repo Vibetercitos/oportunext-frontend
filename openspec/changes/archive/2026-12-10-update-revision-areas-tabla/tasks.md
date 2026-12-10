@@ -6,4 +6,8 @@
 - [x] 1.4 Contador de pendientes en el ítem «Áreas» de `AdminShell` (D5), y la cola vacía por defecto en el fake de MSW del administrador.
 - [x] 2.1 Pruebas de componentes (Vitest Browser Mode + MSW) en `admin-panel.test.tsx`: tabla con fuente, sugerencia y confianza; guardar con dos áreas; con «Abierta a todas» no hay segunda; la segunda no ofrece la primera; cola vacía.
 - [x] 2.2 `tsc`, `oxlint`, `steiger`, `npm test` y `vite build` en verde.
-- [ ] 3.1 En Railway `development`, después de fusionar: la tabla se ve como «Convocatorias» y el contador del menú coincide con la cola.
+- [x] 3.1 En Railway `development`, después de fusionar: la tabla se ve como «Convocatorias» y el contador del menú coincide con la cola.
+  - Hecho el 10/12/2026 en `development`:
+    - la tabla se ve como «Convocatorias»;
+    - el contador del menú (2) coincide con la cola;
+    - la fuente se corrigió en #51 y el texto en #52.

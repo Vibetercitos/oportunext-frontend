@@ -31,8 +31,12 @@
 
 ## 6. Verificación integrada
 
-- [ ] 6.1 En Railway `development`, después de fusionar:
+- [x] 6.1 En Railway `development`, después de fusionar:
   - Descubrir con «Beca» + «Ciencias de la Salud» muestra becas de salud;
   - el detalle muestra el área;
   - el administrador ve la cola y corrige un área.
   - Se verifica con las comprobaciones anotadas en el PR.
+  - Hecho el 10/12/2026 en `development` y en producción (oxtunity.com):
+    - «Beca» + «Ciencias de la Salud» devolvió 80;
+    - el detalle mostró el área y «Más becas de esta área»;
+    - un administrador usó «Revisión de áreas» y un gestor fue redirigido.
