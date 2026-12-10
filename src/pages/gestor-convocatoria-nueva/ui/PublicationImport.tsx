@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { type ChangeEvent, useEffect, useId, useRef, useState } from 'react'
 import { OPPORTUNITY_LIMITS as LIMITS } from '@/entities/convocatoria'
 import { Alert, Button } from '@/shared/ui'
 import { extractPublicationFields, publicationVenue, PUBLICATION_FIELDS, type PublicationFields, SOURCE_TEXT_LIMIT } from '../model/publication-fields'
@@ -27,22 +27,38 @@ export function PublicationImport({ onApply }: { onApply: (fields: PublicationFi
   const id = useId()
   const fileInput = useRef<HTMLInputElement>(null)
   const [text, setText] = useState('')
-  const [file, setFile] = useState<File | null>(null)
+  const [poster, setPoster] = useState<{ file: File; url: string } | null>(null)
+  const [previewFailed, setPreviewFailed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [review, setReview] = useState<Review | null>(null)
   const [notice, setNotice] = useState<{ tone: 'info' | 'error' | 'success'; text: string } | null>(null)
+
+  const previewUrl = poster?.url
+  useEffect(() => {
+    if (previewUrl) return () => URL.revokeObjectURL(previewUrl)
+  }, [previewUrl])
 
   function resetReview() {
     setReview(null)
     setNotice(null)
   }
 
-  async function analyze() {
-    resetReview()
-    if (file && (!file.size || file.size > LIMITS.imageMaxBytes || !(LIMITS.imageTypes as readonly string[]).includes(file.type))) {
+  function selectPoster(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0]
+    event.currentTarget.value = ''
+    if (!file) return
+    if (!file.size || file.size > LIMITS.imageMaxBytes || !(LIMITS.imageTypes as readonly string[]).includes(file.type)) {
       setNotice({ tone: 'error', text: 'Elige un afiche JPG, PNG o WebP de hasta 5 MB.' })
       return
     }
+    setPreviewFailed(false)
+    setPoster({ file, url: URL.createObjectURL(file) })
+    resetReview()
+  }
+
+  async function analyze() {
+    resetReview()
+    const file = poster?.file ?? null
     setBusy(true)
     try {
       const result = await analyzePublication(file, text)
@@ -66,50 +82,87 @@ export function PublicationImport({ onApply }: { onApply: (fields: PublicationFi
   const fields = Object.keys(review?.fields ?? {}) as (keyof PublicationFields)[]
 
   return (
-    <details className="rounded-xl border border-line bg-surface p-7">
+    <details className="min-w-0 rounded-xl border border-line bg-surface p-4 sm:p-7">
       <summary className="focus-ring cursor-pointer font-display text-xl font-bold text-ink">Importar desde una publicación</summary>
       <div className="mt-4 grid gap-4">
         <p className="text-sm text-muted">
           Pega el texto de una publicación o elige un afiche. El análisis se hace en tu navegador y no adjunta el archivo.
           La primera vez se descarga un modelo de unos 135 MB para detectar lugares.
         </p>
-        <label className="grid gap-1 text-sm font-semibold text-ink" htmlFor={`${id}-text`}>
-          Texto de la publicación
-          <textarea
-            id={`${id}-text`}
-            className="focus-ring rounded-sm border border-line px-4 py-3 font-normal disabled:bg-paper"
-            rows={4}
-            maxLength={SOURCE_TEXT_LIMIT}
-            disabled={busy || !!file}
-            value={text}
-            onChange={(event) => { setText(event.target.value); resetReview() }}
-          />
-        </label>
-        <label className="grid gap-1 text-sm font-semibold text-ink" htmlFor={`${id}-file`}>
-          Afiche (JPG, PNG o WebP, hasta 5 MB)
+        <div className="grid gap-3">
+          {poster && (
+            <figure className="flex min-w-0 flex-wrap items-center gap-3">
+              {!previewFailed && (
+                <img
+                  key={poster.url}
+                  src={poster.url}
+                  alt="Vista previa del afiche"
+                  onError={() => setPreviewFailed(true)}
+                  className="h-28 w-24 max-w-full rounded-sm bg-paper object-contain sm:h-32 sm:w-28"
+                />
+              )}
+              <figcaption className="min-w-0 flex-1 text-sm text-ink [overflow-wrap:anywhere]">
+                <span className="block font-semibold">Afiche seleccionado</span>
+                <span className="block">{poster.file.name}</span>
+                {previewFailed && <span className="block text-muted">Vista previa no disponible.</span>}
+              </figcaption>
+            </figure>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button
+              id={`${id}-pick`}
+              variant="outline"
+              fullWidth={false}
+              aria-describedby={`${id}-formats`}
+              disabled={busy}
+              iconLeft={<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4" /></svg>}
+              onClick={() => fileInput.current?.click()}
+            >
+              {poster ? 'Cambiar afiche' : 'Subir afiche'}
+            </Button>
+            {poster && (
+              <Button fullWidth={false} variant="ghost" disabled={busy} onClick={() => {
+                setPoster(null)
+                resetReview()
+                document.getElementById(`${id}-pick`)?.focus()
+              }}>
+                Quitar afiche
+              </Button>
+            )}
+          </div>
           <input
-            id={`${id}-file`}
             ref={fileInput}
-            className="focus-ring max-w-full font-normal"
+            hidden
             type="file"
+            aria-label="Afiche (JPG, PNG o WebP, hasta 5 MB)"
             accept={LIMITS.imageTypes.join(',')}
             disabled={busy}
-            onChange={(event) => { setFile(event.target.files?.[0] ?? null); resetReview() }}
+            onChange={selectPoster}
           />
-        </label>
-        {file && (
-          <Button className="justify-self-start" fullWidth={false} size="sm" variant="outline" disabled={busy} onClick={() => {
-            if (fileInput.current) fileInput.current.value = ''
-            setFile(null)
-            resetReview()
-          }}>
-            Quitar afiche
-          </Button>
+          <p id={`${id}-formats`} className="text-sm text-muted">JPG, PNG o WebP · Hasta 5 MB</p>
+        </div>
+        {!poster && (
+          <div className="grid gap-1 border-t border-line pt-4">
+            <label className="text-sm font-semibold text-ink" htmlFor={`${id}-text`}>Texto de la publicación</label>
+            <textarea
+              id={`${id}-text`}
+              className="focus-ring w-full rounded-sm border border-line px-4 py-3 text-sm text-ink disabled:bg-paper"
+              placeholder="O pega aquí el texto de la publicación"
+              rows={4}
+              maxLength={SOURCE_TEXT_LIMIT}
+              disabled={busy}
+              value={text}
+              onChange={(event) => {
+                setText(event.target.value)
+                resetReview()
+              }}
+            />
+          </div>
         )}
-        <Button fullWidth={false} className="justify-self-start" loading={busy} loadingText="Analizando…" disabled={!file && !text.trim()} onClick={() => void analyze()}>
+        {notice && <Alert tone={notice.tone}>{notice.text}</Alert>}
+        <Button fullWidth={false} className="w-full sm:w-auto sm:justify-self-start" loading={busy} loadingText="Analizando…" disabled={!poster && !text.trim()} onClick={() => void analyze()}>
           Analizar publicación
         </Button>
-        {notice && <Alert tone={notice.tone}>{notice.text}</Alert>}
         {review && (fields.length > 0 || review.place) && (
           <div className="grid gap-3 rounded-lg border border-line bg-paper p-4">
             <h2 className="font-semibold text-ink">Sugerencias para revisar</h2>
